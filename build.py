@@ -47,6 +47,17 @@ def main():
     ricette = carica_ricette(cartella)
     if not ricette:
         sys.exit("Nessuna ricetta trovata: index.html non aggiornato.")
+    # Se ricette e pagina non sono cambiate, non tocca il file (niente pubblicazione inutile)
+    if os.path.exists(uscita):
+        vecchio = open(uscita, encoding="utf-8").read()
+        m = re.search(r'<script type="application/json" id="offline">(.*?)</script>', vecchio, re.S)
+        try:
+            prima = json.loads(m.group(1))["ricette"] if m else None
+        except ValueError:
+            prima = None
+        if prima == ricette and corpo in vecchio:
+            print(f"{uscita}: nessuna modifica ({len(ricette)} ricette)")
+            return
     oggi = datetime.date.today()
     dati = {"creata": f"{oggi.day} {MESI[oggi.month - 1]} {oggi.year}", "ricette": ricette, "pubblica": True}
     js = json.dumps(dati, ensure_ascii=False).replace("<", "\\u003c")
