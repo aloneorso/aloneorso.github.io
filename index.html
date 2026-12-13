@@ -566,5 +566,8 @@ g("tgFclr").onclick=()=>{extra=[];cmpL=[];sel=0;g("tgFclr").hidden=true;g("tgFst
 (async()=>{for(const u of["alimenti.json","tabelle/alimenti.json"]){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();FOOD=j.alimenti||[];g("tgFl").innerHTML=[...P.map(p=>p[0]),...FOOD.map(a=>a.n)].map(n=>`<option value="${hx(n)}">`).join("");return}catch{}}})();
 }
 </script>
-
+<footer class="band vis" hidden><div class="in"><span>Visitatori del sito</span><b id="visN"></b><small>persone diverse, conteggio senza cookie con GoatCounter</small></div></footer>
+<style>.vis{background:var(--panel);color:var(--ink);border-top:1px solid var(--line);padding-block:16px}.vis .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.vis b{font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--red)}.vis small{color:var(--mute);font-size:13px}</style>
+<script data-goatcounter="https://aloneorso.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>fetch("https://aloneorso.goatcounter.com/counter/TOTAL.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count){document.getElementById("visN").textContent=j.count;document.querySelector(".vis").hidden=false}}).catch(()=>{})</script>
 </body></html>

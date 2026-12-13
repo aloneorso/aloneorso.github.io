@@ -13,7 +13,7 @@ import re, sys
 # del sito GoatCounter, cioè la parte prima di .goatcounter.com (es. "aloneorso"), e rigenerando la home.
 # Su GoatCounter, in Settings, va attivato "Allow adding visitor counts on your website".
 # Per non contare le proprie visite: aprire una volta https://aloneorso.github.io/#toggle-goatcounter da ogni dispositivo.
-GOATCOUNTER = ""
+GOATCOUNTER = "aloneorso"
 
 src = open(sys.argv[1], encoding="utf-8").read()
 out = sys.argv[2] if len(sys.argv) > 2 else "index.html"
