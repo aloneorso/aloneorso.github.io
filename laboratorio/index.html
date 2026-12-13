@@ -216,7 +216,7 @@ button:disabled{opacity:.45;cursor:default}
 .paybtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#ffc439;color:#111;font:700 15px Barlow,sans-serif;text-decoration:none;flex:none}.paybtn span{flex:none}.paybtn:hover{filter:brightness(.95)}.paybtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 /* LABORATORIO */
 .lab{padding-top:0}
-.lab section{scroll-margin-top:72px}
+.lab section{scroll-margin-top:110px}
 .lbin{max-width:1240px;margin:auto;display:grid;gap:clamp(28px,4vw,48px)}
 .lab h2{font-size:clamp(28px,4vw,42px);margin-bottom:10px}
 .lab h3{font-size:22px;margin-bottom:8px}
@@ -311,6 +311,7 @@ button:disabled{opacity:.45;cursor:default}
 .lbkey .eq{font:700 19px/1.25 "Barlow Condensed",sans-serif;color:var(--red);margin:2px 0 6px}
 @media(min-width:800px){.lbkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lbinn dl{margin:6px 0 0;display:grid;gap:2px}.lbinn dt{font-weight:600;font-size:14px;color:var(--red);margin-top:6px}.lbinn dd{margin:0;font-size:15px}
+.lbcome ol,.lbcome ul{margin:0;padding-left:20px}.lbcome li{margin-bottom:8px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 </head><body>
@@ -325,7 +326,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
 <script>{const F="https://docs.google.com/forms/d/e/1FAIpQLScts2NJiZ-BcWz77TYoUwKRyyugApnciWFdttUelrUgiQTC9Q/viewform";if(/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(F)){document.getElementById("dltA").href=F;document.querySelector(".dlt").classList.remove("off")}}</script>
 <div class="band lab"><div class="lbin">
-<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Biga, poolish, madre, licoli</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbFonti">Fonti</button></nav>
+<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Biga, poolish, madre, licoli</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
 
 <section class="lbmec" id="lbMec" aria-labelledby="lbMecH">
   <h2 id="lbMecH">Una lievitazione è una catena: gli enzimi tagliano, i lieviti respirano, i batteri acidificano</h2>
@@ -500,6 +501,32 @@ button:disabled{opacity:.45;cursor:default}
           <li><b>Lo scarto</b> non va per forza buttato: crêpe, crackers, pastelle, pizza.</li>
         </ul>
       </div>
+    </div>
+  </div>
+</section>
+
+<section id="lbCome" class="lbcome" aria-labelledby="lbComeH">
+  <h2 id="lbComeH">Come funziona la guida del licoli</h2>
+  <p class="lbsub">Cosa fa la pagina quando prepari il tuo licoli, e dove finiscono i dati che scrivi.</p>
+  <div class="lbtwo">
+    <div class="panel">
+      <h3>La preparazione</h3>
+      <ol>
+        <li><b>Scegli l'innesco.</b> “Con che cosa lo fai partire?” cambia il piano giorno per giorno: ogni innesco ha i suoi primi giorni (dosi, cosa aggiungere, quando), poi tutti arrivano agli stessi rinfreschi 1:1:1 e agli stessi segni di maturità.</li>
+        <li><b>Calcola il rinfresco.</b> Il calcolatore moltiplica: con rapporto 1:R:R e idratazione H, la farina è R volte il licoli e l'acqua è la farina per H/100. In modalità “Mi serve una quantità” fa il contrario: divide il totale per 1 + R + R×H/100 per trovare quanto licoli tenere.</li>
+        <li><b>Annota.</b> Nel diario ci sono due tipi di voce: <b>rinfresco</b> (grammi di licoli, farina e acqua, temperatura, farina usata) e <b>osservazione</b> (quanto è cresciuto, odore, liquido, note). Con “Prendi i numeri dal calcolatore” i grammi si copiano da soli.</li>
+        <li><b>Leggi i progressi.</b> Il giorno si conta dal calendario a partire dalla prima voce (il giorno della prima voce è il giorno 1). Per ogni osservazione la pagina calcola quante ore sono passate dall'ultimo rinfresco: così vedi se raddoppia in 6–8 ore. Il barattolo disegna l'ultima crescita annotata rispetto all'elastico, e il conto “ultimo rinfresco … fa” si aggiorna ogni 30 secondi.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>Il salvataggio</h3>
+      <ul>
+        <li><b>Dove:</b> nome, innesco scelto e diario si salvano da soli a ogni modifica nella memoria del browser (localStorage), sotto la voce “lab-licoli-v1”. Non serve premere “salva”.</li>
+        <li><b>Chi li vede:</b> solo tu, su quel browser e quel dispositivo. Non vengono inviati a nessun server, nemmeno a me: il sito non ha un database.</li>
+        <li><b>Quando si perdono:</b> se cancelli i dati di navigazione del sito, se usi la finestra in incognito, o se cambi browser o dispositivo. Il Laboratorio dentro Claude e quello su aloneorso.github.io hanno memorie separate.</li>
+        <li><b>La copia di sicurezza:</b> “Scarica il planner in Excel” crea un file con tre fogli (Licoli, Piano, Diario); “Copia il diario” lo copia come testo. Il file Excel serve da archivio: non si ricarica nella pagina.</li>
+        <li><b>Cancellare:</b> “Elimina” toglie una voce (con “Annulla” la riprendi); “Ricomincia da zero” chiede una conferma e svuota il diario, ma tiene il nome.</li>
+      </ul>
     </div>
   </div>
 </section>
