@@ -52,7 +52,7 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function apri(key){
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(D.iv)},key,b64(D.ct));
   const html=new TextDecoder().decode(pt);
-  const cnt='<div id="contatore-accessi" style="position:fixed;left:10px;bottom:10px;z-index:99999;font:600 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:999px;background:#1d3f6e;color:#fff;opacity:.85;pointer-events:none">Accessi: …</div><script>fetch("https://abacus.jasoncameron.dev/hit/aloneorso-ricettario/accessi").then(r=>r.json()).then(d=>{const e=document.getElementById("contatore-accessi");if(e&&typeof d.value==="number")e.textContent="Accessi: "+d.value.toLocaleString("it-IT")}).catch(()=>{const e=document.getElementById("contatore-accessi");if(e)e.remove()})<\\/script>';
+  const cnt='<style>#gusto{display:none!important}</style><div id="contatore-accessi" style="position:fixed;left:10px;bottom:10px;z-index:99999;font:600 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:999px;background:#1d3f6e;color:#fff;opacity:.85;pointer-events:none">Accessi: …</div><script>fetch("https://abacus.jasoncameron.dev/hit/aloneorso-ricettario/accessi").then(r=>r.json()).then(d=>{const e=document.getElementById("contatore-accessi");if(e&&typeof d.value==="number")e.textContent="Accessi: "+d.value.toLocaleString("it-IT")}).catch(()=>{const e=document.getElementById("contatore-accessi");if(e)e.remove()})<\\/script>';
   const html2=html.includes("</body>")?html.replace(/<\\/body>(?![\\s\\S]*<\\/body>)/,cnt+"</body>"):html+cnt;
   document.open();document.write(html2);document.close();
 }
