@@ -27,14 +27,14 @@ gusto = uno(r'<section class="band tg" id="gusto".*?</div></section>')
 cubo = uno(r'<script data-own>\s*\{\s*const g=id=>document\.getElementById\(id\);.*?</script>')
 
 # Link del sito statico: le pagine sono cartelle.
-pagine = pagine.replace('href="#ricettario"', 'href="ricettario/"').replace('href="#tabelle"', 'href="tabelle/"')
+pagine = pagine.replace('href="#ricettario"', 'href="ricettario/"').replace('href="#tabelle"', 'href="tabelle/"').replace('href="#laboratorio"', 'href="laboratorio/"')
 home_hl = home_hl.replace(' data-view="home"', "")
 pagine = pagine.replace(' data-view="home"', "")
 gusto = gusto.replace(' data-view="home"', "")
 cubo = cubo.replace("<script data-own>", "<script>")
 
 dlt = re.search(r'<!--tm:dlt-->(.*?)<!--/tm:dlt-->', src, flags=re.S)
-dlt = dlt.group(1).replace(' data-view="home tabelle"', "").replace("<script data-own>", "<script>") if dlt else ""
+dlt = re.sub(r' data-view="[^"]*"', "", dlt.group(1), count=1).replace("<script data-own>", "<script>") if dlt else ""
 
 html = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
@@ -49,7 +49,7 @@ html = f"""<!DOCTYPE html>
   {home_hl}
   {logo}
 </div></header>
-<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="tabelle/">Tabelle merceologiche</a></div></nav>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="tabelle/">Tabelle merceologiche</a><a href="laboratorio/">Laboratorio</a></div></nav>
 {dlt}
 {pagine}
 {gusto}
