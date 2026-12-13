@@ -305,6 +305,11 @@ button:disabled{opacity:.45;cursor:default}
 .lbfonti a,.lab .lbnote a{color:var(--red)}
 @media(max-width:480px){.lbjar{grid-template-columns:minmax(0,120px) minmax(0,1fr)}}
 .lbtab td:nth-child(2){white-space:nowrap}
+.lbkh{margin:18px 0 10px!important;font-size:24px!important}
+.lbkey article{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 5%,var(--bg))}
+.lbkey h3{font-size:30px}
+.lbkey .eq{font:700 19px/1.25 "Barlow Condensed",sans-serif;color:var(--red);margin:2px 0 6px}
+@media(min-width:800px){.lbkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head><body>
 <header class="band"><div class="in">
@@ -336,6 +341,9 @@ button:disabled{opacity:.45;cursor:default}
 <section id="lbEnz" aria-labelledby="lbEnzH">
   <h2 id="lbEnzH">Gli enzimi della panificazione</h2>
   <p class="lbsub">Gli enzimi sono proteine che velocizzano una reazione senza consumarsi. Alcuni sono già nella farina (vengono dal chicco), altri arrivano col malto o sono aggiunti dai mulini e dai miglioratori. Tutti si spengono con il calore della cottura.</p>
+  <h3 class="lbkh">I quattro da conoscere: amilasi, lipasi, proteasi, lattasi</h3>
+  <div class="lbenz lbkey" id="lbEnzKey"></div>
+  <h3 class="lbkh">Gli altri enzimi</h3>
   <div class="lbenz" id="lbEnzList"></div>
   <p class="lbnote">Il <b>malto diastasico</b> (orzo germogliato, essiccato a bassa temperatura) porta α- e β-amilasi attive; il malto “non diastasico” è tostato e porta solo zucchero e colore. L'attività amilasica di una farina si misura con il <b>falling number</b> (indice di Hagberg): più è basso, più amilasi c'è.</p>
 </section>
@@ -491,7 +499,8 @@ button:disabled{opacity:.45;cursor:default}
   <h2 id="lbFontiH">Fonti</h2>
   <ul>
     <li>Miguel Â.S.M. et al., <a href="https://core.ac.uk/download/322419645.pdf" target="_blank" rel="noopener">Enzymes in Bakery: Current and Future Trends</a>, IntechOpen, 2013 (enzimi).</li>
-    <li>Ingredients for the Canadian Baker, <a href="https://opentextbc.ca/ingredients/chapter/yeast/" target="_blank" rel="noopener">Yeast</a>, BCcampus Open Education (tipi di lievito, acqua, reidratazione, conversioni).</li>
+    <li>Ingredients for the Canadian Baker, <a href="https://opentextbc.ca/ingredients/chapter/yeast/" target="_blank" rel="noopener">Yeast</a> e <a href="https://opentextbc.ca/ingredients/chapter/milk-in-bread-baking/" target="_blank" rel="noopener">Milk in bread baking</a>, BCcampus Open Education (tipi di lievito, conversioni, lattosio nel pane).</li>
+    <li>Brevetto US 4522832, <a href="https://patents.google.com/patent/US4522832" target="_blank" rel="noopener">Lactase-containing baking formulations</a> (lattasi negli impasti con latticini).</li>
     <li>McKenney E.A. et al., <a href="https://peerj.com/articles/16163" target="_blank" rel="noopener">Sourdough starters exhibit similar succession patterns but develop flour-specific climax communities</a>, PeerJ, 2023 (cosa succede nei primi 14 giorni, pH).</li>
     <li>Carbonetto B. et al., <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7074792/" target="_blank" rel="noopener">Interactions between Kazachstania humilis yeast species and lactic acid bacteria in sourdough</a>, Microorganisms, 2020 (lieviti e batteri lattici, omo ed eterofermentanti).</li>
     <li>American Society for Microbiology, <a href="https://asm.org/articles/2020/june/the-sourdough-microbiome" target="_blank" rel="noopener">The Sourdough Microbiome</a>, 2020.</li>
@@ -509,19 +518,21 @@ const num=(v,d=0)=>Number(v).toLocaleString("it-IT",{maximumFractionDigits:d,min
 
 document.querySelectorAll(".lbgo [data-go]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.go).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})));
 
+const KEYENZ=[
+ ["Amilasi","amido → destrine, maltosio e glucosio","Nella farina, nel malto diastasico; aggiunte da funghi (Aspergillus) o batteri","Sono le forbici dell'amido. L'<b>α-amilasi</b> taglia le catene di amido in un punto qualsiasi e le spezza in pezzi più corti (destrine); la <b>β-amilasi</b> stacca maltosio, due glucosi alla volta, dalle estremità delle catene. Lavorano insieme, soprattutto sull'amido danneggiato dalla macinazione.","Danno da mangiare al lievito per tutta la lievitazione, più colore alla crosta e più volume. Troppa α-amilasi (grano germinato) dà mollica appiccicosa; quella fungina resiste meno al calore di quella del malto, per questo i mulini la usano per correggere le farine."],
+ ["Lipasi","grassi (trigliceridi) → acidi grassi, mono- e digliceridi","Nella farina; aggiunta da funghi","Taglia i grassi in pezzi più piccoli. Alcuni di questi pezzi si comportano da emulsionanti: stanno a metà tra acqua e grasso e stabilizzano le bollicine di gas.","Impasto più forte e stabile, più volume, mollica più fine e morbida; secondo alcuni studi rallenta anche il raffermamento."],
+ ["Proteasi","proteine del glutine → pezzi più corti (peptidi)","Nella farina (poca); aggiunta da funghi o batteri","Taglia le proteine. Nel pane le proteine sono soprattutto glutenine e gliadine, quelle che formano la rete del glutine.","Impasto più estensibile e meno tenace, impastamento più breve: utile in biscotti, crackers e cialde. Dove serve forza (pane, grandi lievitati) è un difetto: troppa proteasi, o un lievito naturale troppo acido e lungo, rende l'impasto molle e appiccicoso."],
+ ["Lattasi","lattosio → glucosio e galattosio","Non c'è nella farina: viene da lieviti (Kluyveromyces) o muffe (Aspergillus)","Taglia il lattosio, lo zucchero del latte. È lo stesso enzima che si usa per il latte “senza lattosio” e che manca a chi è intollerante al lattosio.","Il lievito di birra non fermenta il lattosio: nei pani al latte resta intatto e fa scurire di più la crosta in forno. Con la lattasi diventa glucosio e galattosio, che il lievito può usare: serve meno zucchero aggiunto. Nella panificazione comune si usa poco, più spesso in impasti con latte o siero in polvere."]
+];
+$("lbEnzKey").innerHTML=KEYENZ.map(([n,eq,o,c,e])=>`<article><h3>${n}</h3><p class="eq">${eq}</p><p class="o">${o}</p><dl><dt>Che cosa fa</dt><dd>${c}</dd><dt>Che cosa cambia nell'impasto</dt><dd>${e}</dd></dl></article>`).join("");
 const ENZ=[
- ["α-amilasi","Farina (poca nel grano sano), malto, funghi (Aspergillus), batteri","Taglia le catene di amido in un punto qualsiasi, in pezzi più corti (destrine).","Più zuccheri per il lievito, crosta più colorata, più volume. Troppa (grano germinato) dà mollica appiccicosa. Quella fungina resiste meno al calore di quella del malto, per questo i mulini la usano per correggere le farine."],
- ["β-amilasi","Già nella farina","Stacca maltosio, due glucosi alla volta, dalle estremità delle catene.","È la fonte principale di maltosio per il lievito. Lavora soprattutto sull'amido danneggiato e sui pezzi lasciati dall'α-amilasi."],
  ["Amilasi maltogenica","Batterica, aggiunta","Modifica l'amido mentre il pane cuoce.","È l'antiraffermo più efficace: il pane resta morbido più a lungo."],
- ["Lipasi","Farina, aggiunta","Taglia i grassi (trigliceridi) in parti più piccole che si comportano da emulsionanti.","Impasto più forte, più volume, mollica più morbida e fine."],
- ["Proteasi","Farina (poca), funghi, batteri","Taglia le proteine del glutine.","Impasto più estensibile e meno tenace, impastamento più breve. Utile in biscotti e crackers, dannosa dove serve forza."],
  ["Glucosio ossidasi","Funghi, aggiunta","Ossida il glucosio e produce acqua ossigenata.","L'acqua ossigenata crea legami tra le proteine: glutine più forte. Usata al posto del bromato di potassio, vietato in Europa."],
  ["Xilanasi (emicellulasi)","Farina, aggiunta","Taglia gli arabinoxilani, le fibre delle pareti del chicco.","Tolgono le fibre insolubili che disturbano il glutine: impasto più lavorabile, più volume. Utili con le farine integrali."],
  ["Transglutaminasi","Aggiunta","Lega le proteine tra loro.","Rete proteica più robusta, anche con farine deboli o senza glutine."],
  ["Lipossigenasi","Farina di soia o di fave","Ossida grassi e pigmenti gialli (carotenoidi).","Mollica più bianca e glutine più forte; in eccesso dà aromi sgradevoli."],
  ["Asparaginasi","Aggiunta","Trasforma l'asparagina, un amminoacido.","Riduce l'acrilammide che si forma nella crosta in cottura."]
-];
-$("lbEnzList").innerHTML=ENZ.map(([n,o,c,e])=>`<article><h3>${n}</h3><p class="o">${o}</p><dl><dt>Che cosa taglia</dt><dd>${c}</dd><dt>Che cosa fa all'impasto</dt><dd>${e}</dd></dl></article>`).join("");
+];$("lbEnzList").innerHTML=ENZ.map(([n,o,c,e])=>`<article><h3>${n}</h3><p class="o">${o}</p><dl><dt>Che cosa taglia</dt><dd>${c}</dd><dt>Che cosa fa all'impasto</dt><dd>${e}</dd></dl></article>`).join("");
 
 const PRE=[
  ["Biga","Pre-impasto con lievito di birra","44%","1% di lievito fresco sul peso della farina; farina forte (W oltre 300).","Corta: 16 ore a 18–20 °C. Lunga: 24 ore a 4–5 °C più 24 ore a 18–20 °C. Sono le dosi dello standard di Piergiorgio Giorilli.","Grumosa e asciutta. Profumo di yogurt e sapore pieno (acido lattico), alveoli grandi e irregolari.","Pizza in teglia, focacce morbide, pagnotte, grandi lievitati.",0],
