@@ -125,6 +125,12 @@ button:disabled{opacity:.45;cursor:default}
 .tgchips button{font-weight:500;font-size:14px;padding:0 12px;border-color:var(--line)}
 .tgchips button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
 .tgme{margin-top:18px}
+.tgfood input{flex:1 1 12em;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.tgbar{position:relative}.tgdots{position:absolute;left:8px;right:8px;top:-2px;height:0;pointer-events:none}
+.tgdots i{position:absolute;top:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);border:2px solid var(--bg)}
+.tgdots i.on{background:var(--red);width:14px;height:14px;margin-left:-7px;top:-2px}
+.tgwhen{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:2px}
+.tgwhen li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:3px 0}.tgwhen b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .nav.band{background:#0b0f14;padding-block:0}
 .nav .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:4px}
 .nav a{color:#f1f4f7;text-decoration:none;font:600 16px Barlow,sans-serif;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-bottom:3px solid transparent}
@@ -265,10 +271,12 @@ button:disabled{opacity:.45;cursor:default}
     <canvas id="tgCv" tabindex="0" aria-label="Spazio del gusto in tre dimensioni: trascina o usa le frecce per ruotarlo, tocca un ingrediente per leggerne la posizione"></canvas>
     <div class="tgctl">
       <div class="row" style="margin:0"><button type="button" id="tgSpin">Ferma la rotazione</button><button type="button" class="main" id="tgPlay">Assaggia e aspetta</button></div>
+      <div class="tgfood"><label for="tgF">Scrivi un alimento e mettilo nel cubo</label><div class="row" style="margin:4px 0 0"><input type="search" id="tgF" list="tgFl" placeholder="Es. riso in bianco, acciughe sotto sale" autocomplete="off"><button type="button" id="tgFgo">Mettilo nel cubo</button><button type="button" id="tgFclr" hidden>Togli gli alimenti scritti</button></div><datalist id="tgFl"></datalist><p class="status" id="tgFst" style="margin:4px 0 0">Posizione con valori approssimati, secondo le Tabelle merceologiche (CREA).</p></div>
       <label for="tgT">Secondi dopo l'assaggio: <span id="tgTv">0</span></label>
-      <input type="range" id="tgT" min="0" max="30" step="0.5" value="0">
+      <div class="tgbar"><input type="range" id="tgT" min="0" max="30" step="0.5" value="0" style="width:100%"><div class="tgdots" id="tgDots" aria-hidden="true"></div></div>
+      <ul class="tgwhen" id="tgWhen" aria-label="Quando scompare ogni gusto"></ul>
       <p id="tgInfo" aria-live="polite"></p>
-      <p class="sample" style="margin:0">L'alone dorato è l'umami. Con il passare dei secondi i sapori senza umami svaniscono, quelli che felpano la bocca restano. Le posizioni degli ingredienti sono indicative, d'esempio.</p>
+      <p class="sample" style="margin:0">L'alone dorato è l'umami. Con il passare dei secondi i sapori senza umami svaniscono, quelli che felpano la bocca restano. Le posizioni degli ingredienti sono indicative, d'esempio. Quelli scritti da te si collocano con le tabelle CREA: il sodio dà il salato, gli zuccheri il dolce, grassi e amido il rotondo; amaro, acido e umami non sono nei valori nutrizionali e li stimo dal tipo di alimento. Il puntino sulla barra segna quando il gusto scompare.</p>
       <div class="tgchips" id="tgList"></div>
     </div>
     <aside class="tgnin" aria-labelledby="tgNinH">
@@ -289,10 +297,44 @@ const hx=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const AX=[["Salato","Insipido"],["Dolce","Amaro"],["Acido","Rotondo"]];
 const AXL=[["salato","insipido"],["dolce, fino allo stucchevole","amaro"],["acido","rotondo"]];
 const P=[["Brodo della nonna",.15,.1,-.1,.85],["Zuppa dello svezzamento",.15,.4,-.35,.8],["Spinaci",-.25,-.6,.25,.15],["Ragù della domenica",.3,.2,.2,.9],["Parmigiano 36 mesi",.75,.15,.1,.95],["Acciughe sotto sale",.95,-.1,.1,.9],["Salsa di soia",.9,.1,.1,1],["Porcini secchi",.4,-.1,-.3,.9],["Pomodoro maturo",.2,.35,.45,.7],["Aceto balsamico",.1,.55,.75,.35],["Limone",-.2,-.1,.95,.05],["Miele",-.3,.95,.1,.1],["Panna montata zuccherata",-.5,.85,-.6,.15],["Riso in bianco",-.8,.1,-.4,.15],["Radicchio tardivo",-.1,-.75,0,.1],["Caffè espresso",-.1,-.85,.3,.25],["Cioccolato fondente 70%",-.2,-.5,.15,.2]];
+/* GUSTO DAGLI ALIMENTI: regole trasparenti sui dati CREA + profili per categoria e nome */
+const tn=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const tnum=v=>typeof v==="number"?v:(v==="tr"?0:null);
+const cm=v=>String(v).replace(".",",");
+const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
+const KW=(t,list)=>{for(const [re,v] of list)if(re.test(t))return v;return null};
+const BITTER=[[/caffe|espresso/,.9],[/radicchio|cicori|catalogna|puntarell|tarassaco|indivia|scarola/,.75],[/cacao/,.8],[/fondente/,.55],[/carciof|rucola|cime di rapa|broccolett|friariell/,.55],[/pompelm|chinotto/,.5],[/^te\b|te, foglie|^tè/,.55],[/birra/,.45],[/olive|oliva/,.35],[/spinac|biet|cavol|broccol|cavolfior|verza|melanzan/,.3],[/vermouth|amaro|grappa|whisky|brandy/,.4],[/noci|mandorl|nocciol|pistacch|anacard|pinol/,.15]];
+const ACID=[[/limon|lime|aceto/,1],[/pompelm|ribes|lampon|ananas|kiwi|sottacet|crauti/,.65],[/arance|arancia|mandarin|clementin|fragol|mirtill|more\b|amarene|yogurt|kefir|vino|spumante/,.5],[/pomodor/,.4],[/mele|mela\b|ciliegie|albicocc|prugne|susine|uva\b|pesche/,.3]];
+const SALT=[[/sotto sale|sotto-sale|salat|salamoia|in salamoia|dadi da brodo|salsa di soia|soia, salsa|bottarga|capperi/,.95],[/prosciutto crudo|salame|speck|bresaola|coppa|pancetta|soppressat|olive/,.7],[/pecorino|parmigian|grana|feta/,.65]];
+const UMAMI_N=[[/soia, salsa|salsa di soia|dadi da brodo|brodo/,1],[/parmigian|grana|pecorino|bottarga|acciug|alici/,.92],[/porcin.*secc|pomodori.*secc/,.9],[/funghi|porcin|ovul/,.75],[/ragu|amatriciana|carbonara|parmigiana|cacio e pepe|burro e parmigiano/,.75],[/prosciutto crudo|salame|speck|culatello|coppa|bresaola/,.75],[/tonno|sgombr|sardin|aringa|salmone affumicato/,.65],[/pomodor|passata|conserva|sugo/,.6],[/vongol|cozz|calamar|polp|seppi|gamber/,.6],[/brasat|spezzatino|arrost|cotto, al forno|cotto, in padella|alla griglia/,.6],[/stagionat|gorgonzola|taleggio|provolone|fontina|groviera|emmenthal|cheddar|caciocavallo/,.7]];
+const UMAMI_C={"Formaggi e latticini":.5,"Carni trasformate e conservate":.65,"Carni fresche":.5,"Frattaglie":.55,"Prodotti della pesca":.5,"Ricette Italiane":.45,"Alimenti Etnici":.45,"Fast-food a base di carne":.55,"Uova":.35,"Latte e yogurt":.2,"Legumi":.2,"Verdure e ortaggi":.1,"Frutta":.04,"Cereali e derivati":.1,"Dolci":.05,"Oli e grassi":.05,"Bevande alcoliche":.08,"Frutta secca a guscio e semi oleaginosi":.12,"Prodotti vari":.2};
+function tasteOf(a){
+  const t=tn(a.n),v=a.v||{},why=[];
+  // X salato <-> insipido: sodio su scala logaritmica (5 mg = insipido, 200 mg ~ centro, 1600 mg = salato pieno)
+  let na=tnum(v.na),x;
+  const ks=KW(t,SALT);
+  if(na!=null){x=clamp((Math.log10(Math.max(na,1))-2.3)/0.9);why.push(`sodio ${cm(na)} mg`)}
+  else{x=a.cat==="Frutta"||a.cat==="Verdure e ortaggi"?-.7:-.2;why.push("sodio non indicato: stima per categoria")}
+  if(ks!=null&&ks>x){x=ks;why.push("conservato col sale o stagionato")}
+  // Y dolce <-> amaro: zuccheri per il dolce, profilo amaro dal nome
+  const zu=tnum(v.zuc),sw=zu==null?0:clamp(zu/25,0,1),bi=KW(t,BITTER)||0;
+  const y=clamp(sw-bi);
+  if(zu!=null)why.push(`zuccheri ${cm(zu)} g`);if(bi)why.push("amaro dal tipo di alimento");
+  // Z acido <-> rotondo: acidità dal nome, rotondità da grassi e amido
+  const ac=KW(t,ACID)||0,lip=tnum(v.lip)||0,am=tnum(v.amido)||0,rd=clamp(lip/40+am/70,0,1);
+  const z=clamp(ac-.8*rd);
+  if(ac)why.push("acidità dal tipo di alimento");if(rd>.15)why.push(`grassi ${cm(lip)} g e amido ${cm(am)} g arrotondano`);
+  // alfa umami: profilo per nome, altrimenti per categoria; le proteine lo alzano un po'
+  let u=KW(t,UMAMI_N);
+  if(u==null){u=UMAMI_C[a.cat]??.2;const pr=tnum(v.prot)||0;u=clamp(u+pr/200,0,1);why.push("umami stimato per categoria e proteine")}else why.push("umami dal tipo di alimento");
+  return {x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),u:+u.toFixed(2),why};
+}
+
+let extra=[],cmpL=[],FOOD=[];
 let yaw=-.62,pitch=.38,t=0,sel=0,mine=null,raf=0,play=0,scr=[];
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let spin=!still;
-const items=()=>mine?[...P,mine]:P;
+const items=()=>mine?[...P,...extra,mine]:[...P,...extra];
 const tau=u=>1.5+28*u*u;
 const nf=v=>Math.abs(v).toFixed(2).replace(".",",");
 const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
@@ -341,7 +383,14 @@ function info(){
   if(!it){b.textContent="Tocca un ingrediente nel cubo o nell'elenco.";return}
   const [n,x,y,z,u]=it,dd=Math.hypot(x,y,z),q=(v,i)=>`${AXL[i][v>=0?0:1].split(",")[0]} ${nf(v)}`;
   const ps=Math.max(1,Math.round(tau(u)*2.3));
-  b.innerHTML=`<b>${hx(n)}</b><br>${[q(x,0),q(y,1),q(z,2)].map(hx).join(" · ")} · umami ${Math.round(u*100)}%<br>${dd<.3?"Dentro la comfort zone":`Distanza dalla comfort zone ${nf(dd)}`} · resta sul palato circa ${ps} secondi`;
+  b.innerHTML=`<b>${hx(n)}</b><br>${[q(x,0),q(y,1),q(z,2)].map(hx).join(" · ")} · umami ${Math.round(u*100)}%<br>${dd<.3?"Dentro la comfort zone":`Distanza dalla comfort zone ${nf(dd)}`} · ${ps>30?"resta sul palato oltre 30 secondi":`resta sul palato circa ${ps} secondi`}${it[5]?`<br><small><b>Valori approssimati secondo le tabelle CREA</b> (${hx(it[5].join(", "))}). Lo stesso piatto cambia con gli ingredienti scelti: una caprese con cacao amaro o con un fondente monorigine non ha lo stesso gusto.</small>`:""}`;
+  dots();
+}
+const gone=u=>tau(u)*Math.log(10);
+function dots(){
+  const all=items(),cur=all[sel],show=cmpL.filter(x=>all.includes(x));if(cur&&!show.includes(cur))show.push(cur);
+  g("tgDots").innerHTML=show.map(it=>`<i class="${it===cur?"on":""}" style="left:${(Math.min(30,gone(it[4]))/30*100).toFixed(1)}%"></i>`).join("");
+  g("tgWhen").innerHTML=show.slice().sort((a,b)=>gone(a[4])-gone(b[4])).map(it=>{const s=gone(it[4]);return`<li><span>${it===cur?"<b>":""}${hx(it[0])}${it===cur?"</b>":""}</span><b>${s>30?"oltre 30 s":`scompare a ${Math.max(1,Math.round(s))} s`}</b></li>`}).join("");
 }
 function chips(){
   g("tgList").innerHTML=items().map((it,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sel}">${hx(it[0])}</button>`).join("");
@@ -362,7 +411,7 @@ function setT(v){t=v;g("tgT").value=v;g("tgTv").textContent=Math.round(v);draw()
 g("tgT").oninput=e=>{cancelAnimationFrame(play);setT(+e.target.value)};
 g("tgPlay").onclick=()=>{cancelAnimationFrame(play);if(still){setT(30);return}const t0=performance.now();const st=n=>{const v=Math.min(30,(n-t0)/200);setT(v);if(v<30)play=requestAnimationFrame(st)};play=requestAnimationFrame(st)};
 const M=["tgX","tgY","tgZ","tgU"];
-function upMine(){const v=M.map(id=>+g(id).value/100);mine=["Il tuo assaggio",v[0],v[1],v[2],Math.max(0,v[3])];sel=P.length;M.forEach((id,i)=>g(id+"v").textContent=i<3?`${v[i]>=0?AXL[i][0].split(",")[0]:AXL[i][1]} ${nf(v[i])}`:`${Math.round(v[3]*100)}%`);info();chips();draw()}
+function upMine(){const v=M.map(id=>+g(id).value/100);mine=["Il tuo assaggio",v[0],v[1],v[2],Math.max(0,v[3])];sel=P.length+extra.length;M.forEach((id,i)=>g(id+"v").textContent=i<3?`${v[i]>=0?AXL[i][0].split(",")[0]:AXL[i][1]} ${nf(v[i])}`:`${Math.round(v[3]*100)}%`);info();chips();draw()}
 M.forEach(id=>g(id).oninput=upMine);
 g("tgReset").onclick=()=>{mine=null;sel=0;M.forEach((id,i)=>{g(id).value=i<3?0:50;g(id+"v").textContent=i<3?"centro":"50%"});info();chips();draw()};
 const roT=new ResizeObserver(draw);roT.observe(tc);
@@ -370,6 +419,29 @@ const moT=new MutationObserver(draw);moT.observe(document.documentElement,{attri
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",draw);
 document.fonts?.ready.then(draw);
 info();chips();draw();setSpin(spin);
+const fq=s=>tn(s).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
+function findFood(q){
+  const w=fq(q);if(!w.length)return null;const k=w.join(" ");
+  const ex=P.find(p=>fq(p[0]).join(" ")===k);if(ex)return{p:ex};
+  const fx=FOOD.find(a=>fq(a.n).join(" ")===k);if(fx)return{a:fx};
+  const sw=w.map(x=>x.length>4?x.slice(0,-1):x);
+  const hit=h=>{const f=fq(h).join(" ");return sw.every(x=>f.includes(x))};
+  const pe=P.find(p=>hit(p[0]));if(pe)return{p:pe};
+  const c=FOOD.filter(a=>hit(a.n)).sort((a,b)=>a.n.length-b.n.length);return c[0]?{a:c[0]}:null;
+}
+function addFood(){
+  const q=g("tgF").value.trim(),st=g("tgFst");if(!q)return;
+  const r=findFood(q);
+  if(!r){st.textContent=FOOD.length?`Non trovo «${q}» nelle tabelle: prova con un nome più semplice.`:"Le tabelle non sono ancora caricate, riprova tra un attimo.";return}
+  let it;
+  if(r.p){it=r.p;st.textContent=`«${r.p[0]}» è tra gli esempi del cubo: aggiunto al confronto.`}
+  else{it=extra.find(e=>e[0]===r.a.n);if(!it){const T=tasteOf(r.a);it=[r.a.n,T.x,T.y,T.z,T.u,T.why];extra.push(it);if(extra.length>8)extra.shift()}st.textContent=fq(r.a.n).join(" ")===fq(q).join(" ")?"Collocato con i dati CREA.":`Ho preso «${r.a.n}» dalle tabelle CREA.`}
+  if(!cmpL.includes(it)){cmpL.push(it);if(cmpL.length>8)cmpL.shift()}
+  cancelAnimationFrame(play);setT(0);sel=items().indexOf(it);g("tgF").value="";g("tgFclr").hidden=!cmpL.length;info();chips();draw();
+}
+g("tgFgo").onclick=addFood;g("tgF").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addFood()}};
+g("tgFclr").onclick=()=>{extra=[];cmpL=[];sel=0;g("tgFclr").hidden=true;g("tgFst").textContent="";info();chips();draw()};
+(async()=>{for(const u of["alimenti.json","tabelle/alimenti.json"]){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();FOOD=j.alimenti||[];g("tgFl").innerHTML=[...P.map(p=>p[0]),...FOOD.map(a=>a.n)].map(n=>`<option value="${hx(n)}">`).join("");return}catch{}}})();
 }
 </script>
 </body></html>
