@@ -25,6 +25,9 @@ hl = uno(r'<!--tm:hl-->(.*?)<!--/tm:hl-->').replace(' data-view="tabelle" hidden
 sec = uno(r'<!--tm:sec-->(.*?)<!--/tm:sec-->').replace(' data-view="tabelle" hidden', "")
 js = uno(r'<!--tm:js-->(.*?)<!--/tm:js-->').replace("<script data-own>", "<script>")
 
+dlt = re.search(r'<!--tm:dlt-->(.*?)<!--/tm:dlt-->', src, flags=re.S)
+dlt = dlt.group(1).replace(' data-view="home tabelle"', "").replace("<script data-own>", "<script>") if dlt else ""
+
 html = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -40,6 +43,7 @@ html = f"""<!DOCTYPE html>
   {logo}
 </div></header>
 <nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="./" aria-current="page">Tabelle merceologiche</a></div></nav>
+{dlt}
 {sec}
 {js}
 </body></html>

@@ -33,6 +33,9 @@ pagine = pagine.replace(' data-view="home"', "")
 gusto = gusto.replace(' data-view="home"', "")
 cubo = cubo.replace("<script data-own>", "<script>")
 
+dlt = re.search(r'<!--tm:dlt-->(.*?)<!--/tm:dlt-->', src, flags=re.S)
+dlt = dlt.group(1).replace(' data-view="home tabelle"', "").replace("<script data-own>", "<script>") if dlt else ""
+
 html = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -47,6 +50,7 @@ html = f"""<!DOCTYPE html>
   {logo}
 </div></header>
 <nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="tabelle/">Tabelle merceologiche</a></div></nav>
+{dlt}
 {pagine}
 {gusto}
 {cubo}

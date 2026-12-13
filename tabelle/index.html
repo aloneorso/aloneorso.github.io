@@ -208,6 +208,8 @@ button:disabled{opacity:.45;cursor:default}
 .tmnote{font-size:14px;color:var(--mute);max-width:90ch}
 .tmnote p{margin:0 0 6px}
 .tmmore{justify-self:center}
+.dlt{background:var(--panel);border-bottom:1px solid var(--line);padding-block:10px}.dlt.off{display:none!important}.dlt .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.dlt span{flex:1 1 20em;font-size:15px}
+.dltbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--bg);font:700 15px Barlow,sans-serif;text-decoration:none;flex:none}.dltbtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .tmt,.tmdet,#tmN{-webkit-user-select:none;user-select:none}
 .tmcafe{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:15px}.tmcafe span{flex:1 1 22em}
 .paybtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#ffc439;color:#111;font:700 15px Barlow,sans-serif;text-decoration:none;flex:none}.paybtn span{flex:none}.paybtn:hover{filter:brightness(.95)}.paybtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -222,6 +224,8 @@ button:disabled{opacity:.45;cursor:default}
   </div>
 </div></header>
 <nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="./" aria-current="page">Tabelle merceologiche</a></div></nav>
+<div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
+<script>{const F="";if(/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(F)){document.getElementById("dltA").href=F;document.querySelector(".dlt").classList.remove("off")}}</script>
 <div class="band"><div class="tm" id="tm">
   <div class="tmbar">
     <div><label class="lb" for="tmQ">Cerca un alimento</label><input type="search" id="tmQ" placeholder="Es. ceci, parmigiano, salmone" autocomplete="off"></div>
