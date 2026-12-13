@@ -132,8 +132,9 @@ button:disabled{opacity:.45;cursor:default}
 .tgme{margin-top:18px}
 .tgfood input{flex:1 1 12em;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
 .tgbar{position:relative}.tgdots{position:absolute;left:8px;right:8px;top:-2px;height:0;pointer-events:none}
-.tgdots i{position:absolute;top:0;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#ffd21f;border:1.5px solid #6b5200}
-.tgdots i.on{width:15px;height:15px;margin-left:-7.5px;top:-2px;border-width:2px}
+.tgdots i{position:absolute;top:0;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#ffd21f;border:1.5px solid #6b5200;opacity:.35}
+.tgwhen li:not(:has(b+b)){opacity:1}.tgwhen li.old{opacity:.5}
+.tgdots i.on{opacity:1;z-index:1;width:15px;height:15px;margin-left:-7.5px;top:-2px;border-width:2px}
 .tgwhen{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:2px}
 .tgwhen li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:3px 0}.tgwhen b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .nav.band{background:#0b0f14;padding-block:0}
@@ -208,8 +209,11 @@ button:disabled{opacity:.45;cursor:default}
 .tmnote{font-size:14px;color:var(--mute);max-width:90ch}
 .tmnote p{margin:0 0 6px}
 .tmmore{justify-self:center}
+.dlt{background:var(--panel);border-bottom:1px solid var(--line);padding-block:10px}.dlt.off{display:none!important}.dlt .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.dlt span{flex:1 1 20em;font-size:15px}
+.dltbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--bg);font:700 15px Barlow,sans-serif;text-decoration:none;flex:none}.dltbtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .tmt,.tmdet,#tmN{-webkit-user-select:none;user-select:none}
-a.filebtn{text-decoration:none;background:#ffd21f;color:#1a1400;border-color:#ffd21f}
+.tmcafe{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:15px}.tmcafe span{flex:1 1 22em}
+.paybtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#ffc439;color:#111;font:700 15px Barlow,sans-serif;text-decoration:none;flex:none}.paybtn span{flex:none}.paybtn:hover{filter:brightness(.95)}.paybtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style>
 </head><body>
 <header class="band"><div class="in">
@@ -220,6 +224,8 @@ a.filebtn{text-decoration:none;background:#ffd21f;color:#1a1400;border-color:#ff
   </div>
 </div></header>
 <nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="tabelle/">Tabelle merceologiche</a></div></nav>
+<div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
+<script>{const F="https://docs.google.com/forms/d/e/1FAIpQLScts2NJiZ-BcWz77TYoUwKRyyugApnciWFdttUelrUgiQTC9Q/viewform";if(/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(F)){document.getElementById("dltA").href=F;document.querySelector(".dlt").classList.remove("off")}}</script>
 <section class="band" aria-labelledby="pgH"><div class="pages">
   <h2 id="pgH">Le pagine</h2>
   <div class="pglist">
@@ -398,7 +404,7 @@ const gone=u=>tau(u)*Math.log(10);
 function dots(){
   const all=items(),cur=all[sel],show=cmpL.filter(x=>all.includes(x));if(cur&&!show.includes(cur))show.push(cur);
   g("tgDots").innerHTML=show.map(it=>`<i class="${it===cur?"on":""}" style="left:${(Math.min(30,gone(it[4]))/30*100).toFixed(1)}%"></i>`).join("");
-  g("tgWhen").innerHTML=show.slice().sort((a,b)=>gone(a[4])-gone(b[4])).map(it=>{const s=gone(it[4]);return`<li><span>${it===cur?"<b>":""}${hx(it[0])}${it===cur?"</b>":""}</span><b>${s>30?"oltre 30 s":`scompare a ${Math.max(1,Math.round(s))} s`}</b></li>`}).join("");
+  g("tgWhen").innerHTML=show.slice().sort((a,b)=>gone(a[4])-gone(b[4])).map(it=>{const s=gone(it[4]);return`<li${it===cur?"":" class=\"old\""}><span>${it===cur?"<b>":""}${hx(it[0])}${it===cur?"</b>":""}</span><b>${s>30?"oltre 30 s":`scompare a ${Math.max(1,Math.round(s))} s`}</b></li>`}).join("");
 }
 function chips(){
   g("tgList").innerHTML=items().map((it,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sel}">${hx(it[0])}</button>`).join("");
