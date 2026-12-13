@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Laboratorio · alone.orso</title>
+<meta name="description" content="Enzimi della panificazione (amilasi, lipasi, proteasi, glucosio ossidasi), lieviti e batteri lattici, lievito di birra fresco e secco con convertitore, biga, poolish, lievito madre e licoli. Guida giorno per giorno, calcolatore dei rinfreschi e diario per far nascere il proprio licoli.">
+<style>:root{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, cucina professionale
+   IDEA la comanda appesa al passe: ingredienti come ciotole della mise en place, ognuna con la sua lettera
+   PICTURE la scheda ricetta stessa, grande, con le lettere come gettoni
+   COLOUR bianco farina, inchiostro nero, blu profondo, verde basilico, giallo burro per la cottura
+   TYPE Barlow Condensed + Barlow
+   LAYOUT laptop: colonna stretta (incolla + archivio) e comanda larga; telefono: titolo, comanda, incolla, archivio */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151515);--ink:light-dark(#141414,#f2f0ec);--mute:light-dark(#5e5e5e,#a9a6a0);--line:light-dark(#dedad3,#34322f);--panel:light-dark(#f5f3ef,#1e1d1b);--red:light-dark(#1d3f6e,#7fa8e0);--band:light-dark(#1d3f6e,#14294a);--green:light-dark(#2f6b2a,#7cc46f);--heat:light-dark(#fff1c2,#3a3016);--heatink:light-dark(#6b4a00,#ffd36b);--chip:light-dark(#141414,#f2f0ec);--chipink:light-dark(#fff,#151515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:#fff;padding-block:22px 18px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
+header h1{font-size:clamp(34px,5vw,48px)}
+header p{margin:0;max-width:52ch;opacity:.92}
+header .in{align-items:center}
+.hl{flex:1 1 320px}
+.logo{display:flex;align-items:center;gap:12px;background:#0b0f14;border-radius:14px;padding:10px 18px 10px 12px;flex:none}
+.logo svg{width:76px;height:69px;display:block}
+.wm{font:800 24px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.5px;display:flex;align-items:center;white-space:nowrap}
+.wm i{display:block;width:10px;height:22px;background:#39ff88;margin-left:4px}
+@media(max-width:480px){.logo svg{width:56px;height:51px}.wm{font-size:19px}.wm i{height:18px;width:8px}}
+main{max-width:1240px;margin:auto;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,360px) minmax(0,1fr)}#side{order:0}#card{order:1}}
+@media(max-width:899px){#card{order:0}#side{order:1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel h2{font-size:22px;margin-bottom:8px}
+textarea{width:100%;min-height:180px;font:16px/1.45 Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+input[type=search]{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,.filebtn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.main{background:var(--ink);color:var(--bg)}
+button:hover,.filebtn:hover{border-color:var(--red)}
+button:focus-visible,.filebtn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.status{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.4em}
+.status.err{color:var(--red)}
+#list{list-style:none;margin:10px 0 0;padding:0;max-height:420px;overflow:auto}
+#list li{border-top:1px solid var(--line)}
+#list button{width:100%;border:0;border-radius:0;justify-content:space-between;background:none;padding:0 4px;text-align:left;font-weight:500}
+#list button[aria-current=true]{color:var(--red);font-weight:700}
+.ast{color:#e8590c;font-weight:800;font-size:20px;line-height:0;margin-left:4px;vertical-align:-2px}
+#list small{color:var(--mute);font-weight:400;white-space:nowrap}
+.empty{color:var(--mute);font-size:15px;margin:10px 0 0}
+/* comanda */
+.ticket{border:1.5px solid var(--ink);border-radius:4px;background:var(--bg);position:relative;padding:22px clamp(16px,3vw,32px) 28px}
+.ticket::before{content:"";position:absolute;left:50%;top:-9px;width:62px;height:16px;margin-left:-31px;background:var(--line);border-radius:3px}
+.thead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:start;border-bottom:2px dashed var(--line);padding-bottom:14px}
+.thead h2{font-size:clamp(32px,4.4vw,46px)}
+.tag{font:600 13px Barlow,sans-serif;color:var(--green);margin-bottom:4px}
+.heat{display:flex;flex-wrap:wrap;gap:8px}
+.heat span{background:var(--heat);color:var(--heatink);font:700 20px "Barlow Condensed",sans-serif;padding:6px 12px;border-radius:6px;white-space:nowrap}
+.cols{display:grid;gap:24px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.cols h3{font-size:22px;margin-bottom:10px}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.ing li.cont{border-top:0;margin-top:-1px;padding-top:2px}
+.ing li:has(+li.cont){border-bottom-style:dotted}
+.l.blank{background:none}
+.ing b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.l{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--chipink);font:700 18px/1 "Barlow Condensed",sans-serif;flex:none}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:17px}
+.steps li::before{content:counter(s);font:700 22px/1.2 "Barlow Condensed",sans-serif;color:var(--red)}
+.steps .l{width:27px;height:27px;font-size:16px;vertical-align:-6px;margin:0 1px}
+.steps li.cook{background:var(--heat);color:var(--heatink);border-radius:6px;padding-inline:8px;border-bottom:0;margin-top:4px;font-weight:600}
+.cott{margin-top:18px;border:2px solid var(--heatink);border-radius:8px;padding:12px 16px 14px;background:var(--heat);color:var(--heatink)}
+.cott h3{margin:0 0 6px;color:inherit}
+.cott ul{list-style:none;margin:0;padding:0}
+.cott li{padding:4px 0;font-size:16px}
+.cott li.hot{font:700 22px/1.25 "Barlow Condensed",sans-serif}
+.notes{margin-top:16px;font-size:15px;background:var(--heat);color:var(--heatink);padding:8px 12px;border-radius:6px}
+#list .grp{font:700 18px "Barlow Condensed",sans-serif;color:var(--red);padding:12px 4px 4px;border-top:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.f{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+.f small{font-weight:400;color:var(--mute);display:block}
+.f input,.f textarea{display:block;width:100%;margin-top:4px;font:16px/1.45 Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.f textarea{min-height:0;resize:vertical}
+.two{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(12em,1fr))}
+#lock{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:grid;place-items:center;padding:16px;z-index:10}
+#lock[hidden]{display:none}
+.nutri{margin-top:22px;border-top:2px dashed var(--line);padding-top:16px}
+.nutri h3{font-size:22px;margin-bottom:10px}
+.nutri h4{font:700 17px "Barlow Condensed",sans-serif;margin:0 0 8px}
+.ngrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.ngrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.ntab{border-collapse:collapse;width:100%;font-size:15px;border:1.5px solid var(--ink)}
+.ntab caption{text-align:left;font-weight:600;padding:0 0 6px}
+.ntab th,.ntab td{padding:5px 10px;border-top:1px solid var(--line);text-align:left;font-weight:500}
+.ntab td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ntab tr.sub th{padding-left:22px;font-weight:400;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.alg{background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:4px 10px;border-radius:999px}
+.lockbox{background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;padding:20px;width:min(360px,100%)}
+.lockbox h2{font-size:26px;margin-bottom:12px}
+.lockbox input{width:100%;font:18px Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sample{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:600px){.ticket{padding-inline:14px}.steps li{font-size:16px}}
+.tgl{color:#fff;font-weight:600;text-underline-offset:3px}
+.tg{background:var(--panel);border-top:1px solid var(--line)}
+.tg>.in{max-width:1240px;margin:auto;display:grid;gap:24px 40px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.tg>.in{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.tg .cube{position:sticky;top:16px}}
+.tg h2{font-size:clamp(32px,4.4vw,48px);margin-bottom:10px}
+.tg h3{font-size:22px;margin-bottom:8px}
+.tg .by{color:var(--mute);margin:0 0 14px}
+.tgtxt p{max-width:62ch}
+.axes{list-style:none;padding:0;margin:16px 0}
+.axes li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.axes .k{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.cube{background:var(--bg);border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+#tgCv{display:block;width:100%;aspect-ratio:1/1;max-height:620px;touch-action:none;cursor:grab}
+#tgCv:active{cursor:grabbing}#tgCv:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.tgctl{display:grid;gap:8px;padding:14px 16px 16px;border-top:2px dashed var(--line)}
+.tg label{font-weight:600;font-size:15px}.tg label span{font-weight:400;color:var(--mute)}
+.tg input[type=range]{width:100%;accent-color:var(--red);min-height:32px;margin:0 0 6px}
+#tgInfo{min-height:4.6em;margin:0;font-size:15px}
+.tgchips{display:flex;flex-wrap:wrap;gap:6px}
+.tgchips button{font-weight:500;font-size:14px;padding:0 12px;border-color:var(--line)}
+.tgchips button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
+.tgme{margin-top:18px}
+.tgfood input{flex:1 1 12em;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.tgbar{position:relative}.tgdots{position:absolute;left:8px;right:8px;top:-2px;height:0;pointer-events:none}
+.tgdots i{position:absolute;top:0;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#ffd21f;border:1.5px solid #6b5200;opacity:.35}
+.tgwhen li:not(:has(b+b)){opacity:1}.tgwhen li.old{opacity:.5}
+.tgdots i.on{opacity:1;z-index:1;width:15px;height:15px;margin-left:-7.5px;top:-2px;border-width:2px}
+.tgwhen{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:2px}
+.tgwhen li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:3px 0}.tgwhen b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.nav.band{background:#0b0f14;padding-block:0}
+.nav .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:4px}
+.nav a{color:#f1f4f7;text-decoration:none;font:600 16px Barlow,sans-serif;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-bottom:3px solid transparent}
+.nav a:hover{color:#39ff88}.nav a[aria-current=page]{border-bottom-color:#39ff88}
+.nav a:focus-visible{outline:3px solid #39ff88;outline-offset:-3px}
+.pages{max-width:1240px;margin:auto}.pages h2{font-size:30px;margin-bottom:12px}
+.pglist{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.pg{display:block;border:1.5px solid var(--ink);border-radius:4px;padding:18px 20px;color:var(--ink);text-decoration:none;background:var(--bg)}
+.pg:hover{border-color:var(--red)}.pg:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pg h3{font-size:28px}.pg p{margin:6px 0 0;color:var(--mute)}
+.hen{position:relative;background:var(--heat);color:var(--heatink);font-weight:700;padding:0 4px;border-radius:4px;cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.hen:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hen .pop{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:5;width:min(270px,78vw);background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:10px 12px;font-weight:400;font-size:14px;line-height:1.45;box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 18%,transparent)}
+.hen .pop svg{display:block;width:100%;height:auto;color:var(--red);margin-bottom:6px}
+.hen:hover .pop,.hen:focus .pop{display:block}
+.tgtime{list-style:none;padding:0;margin:10px 0 0;border-left:2px solid var(--red)}
+.tgtime li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:6px 0 6px 14px}
+.tgtime b{font:700 19px/1.2 "Barlow Condensed",sans-serif;color:var(--red)}
+@media(max-width:480px){.tgtime li{grid-template-columns:minmax(0,1fr);gap:0}}
+.tgnin{margin:0;padding:16px 18px 18px;border-top:2px dashed var(--line);background:color-mix(in srgb,var(--green) 9%,var(--bg))}
+.tgnin h3{color:var(--green)}.tgnin p{margin:0 0 10px;font-size:16px;line-height:1.7}
+.tgbal td{text-align:left;white-space:normal}.tgbal thead th{font-weight:700;background:var(--bg)}.tgbal tbody th{font-weight:600}
+/* TABELLE MERCEOLOGICHE */
+.tm{max-width:1240px;margin:auto;display:grid;gap:18px}
+.tmbar{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.tmbar{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.tm select,.tm input[type=number]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.tm label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.tmalg{display:flex;flex-wrap:wrap;gap:6px}
+.tmalg button{font-weight:500;font-size:14px;min-height:38px;padding:0 12px;border-color:var(--line)}
+.tmalg button[data-s="senza"]{border-color:var(--green);color:var(--green);font-weight:700}
+.tmalg button[data-s="con"]{background:var(--ink);color:var(--bg);font-weight:700}
+.tmrng{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tmrng select{flex:1 1 14em}.tmrng input{width:7em}
+.tm details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+.tm summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;min-height:48px;display:flex;align-items:center}
+.tm summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tmcols{display:grid;gap:14px 24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));padding-bottom:16px}
+.tmcols fieldset{border:0;margin:0;padding:0}
+.tmcols legend{font:700 17px "Barlow Condensed",sans-serif;color:var(--red);margin-bottom:4px;padding:0}
+.tmcols label{display:flex;gap:8px;align-items:center;min-height:32px;font-size:15px;cursor:pointer}
+.tmcols input{width:18px;height:18px;accent-color:var(--red);flex:none}
+.tmpre{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px}
+.tmpre button{font-size:14px;min-height:38px}
+.tmhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.tmhead p{margin:0;font-weight:600}
+.tmwrap{overflow:auto;max-height:75vh;border:1.5px solid var(--ink);border-radius:4px}
+.tmt{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tmt th,.tmt td{padding:6px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.tmt thead th{position:sticky;top:0;background:var(--panel);z-index:1;border-top:0;vertical-align:bottom;white-space:normal;min-width:5.5em;font-weight:600}
+.tmt thead th button{all:unset;cursor:pointer;display:block;text-align:inherit}
+.tmt thead th button:focus-visible{outline:3px solid var(--red)}
+.tmt thead th small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.tmt th[aria-sort=ascending] button::after{content:" ▲";color:var(--red)}.tmt th[aria-sort=descending] button::after{content:" ▼";color:var(--red)}
+.tmt .n{text-align:left;white-space:normal;min-width:12em}
+.tmt tbody .n button{all:unset;cursor:pointer;font-weight:600;color:var(--ink)}
+.tmt tbody .n button:hover{color:var(--red)}.tmt tbody .n button:focus-visible{outline:3px solid var(--red)}
+.tmt tbody .n small{display:block;color:var(--mute);font-size:13px}
+.tmt td.a{text-align:left;white-space:normal;min-width:10em;font-size:13px}
+.tmt tbody tr:hover{background:color-mix(in srgb,var(--red) 6%,transparent)}
+.tmt .tr{color:var(--mute)}
+.tmdet{background:var(--bg);border:1.5px solid var(--ink);border-radius:4px;padding:18px clamp(14px,3vw,28px)}
+.tmdet h2{font-size:clamp(28px,4vw,40px)}
+.tmdet .meta{color:var(--mute);margin:4px 0 14px}
+.tmdg{display:grid;gap:18px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.tmdg table{border-collapse:collapse;width:100%;font-size:15px}
+.tmdg caption{text-align:left;font:700 18px "Barlow Condensed",sans-serif;color:var(--red);padding-bottom:4px}
+.tmdg th,.tmdg td{padding:4px 6px;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.tmdg td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tmnote{font-size:14px;color:var(--mute);max-width:90ch}
+.tmnote p{margin:0 0 6px}
+.tmmore{justify-self:center}
+.dlt{background:var(--panel);border-bottom:1px solid var(--line);padding-block:10px}.dlt.off{display:none!important}.dlt .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.dlt span{flex:1 1 20em;font-size:15px}
+.dltbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--bg);font:700 15px Barlow,sans-serif;text-decoration:none;flex:none}.dltbtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tmt,.tmdet,#tmN{-webkit-user-select:none;user-select:none}
+.tmcafe{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:15px}.tmcafe span{flex:1 1 22em}
+.paybtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#ffc439;color:#111;font:700 15px Barlow,sans-serif;text-decoration:none;flex:none}.paybtn span{flex:none}.paybtn:hover{filter:brightness(.95)}.paybtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* LABORATORIO */
+.lab{padding-top:0}
+.lab section{scroll-margin-top:72px}
+.lbin{max-width:1240px;margin:auto;display:grid;gap:clamp(28px,4vw,48px)}
+.lab h2{font-size:clamp(28px,4vw,42px);margin-bottom:10px}
+.lab h3{font-size:22px;margin-bottom:8px}
+.lbsub{max-width:70ch;margin:0 0 18px;font-size:17px}
+.lbnote{font-size:14px;color:var(--mute);max-width:80ch;margin:12px 0 0}
+.lbgo{display:flex;gap:6px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){.lbgo{position:sticky;top:0;z-index:3}}
+.lbgo button{flex:none;font-weight:500;font-size:15px;border-color:var(--line)}
+.lbmec{background:var(--band);color:#fff;border-radius:10px;padding:clamp(20px,3vw,36px)}
+.lbmec h2{max-width:24ch}.lbmec .lbsub{opacity:.92}
+.lbchain{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));counter-reset:c}
+.lbchain li{counter-increment:c;position:relative;background:#0b0f14;border:1.5px solid #39ff88;border-radius:10px;padding:14px 14px 16px}
+.lbchain li::before{content:counter(c);font:700 15px "JetBrains Mono",monospace;color:#39ff88}
+.lbchain b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:4px 0 6px}
+.lbchain span{font-size:15px;color:#cfd6dd}
+.lbchain li.e{border-color:#ffd36b}.lbchain li.e::before{color:#ffd36b}
+.lbchain li.y{border-color:#7fa8e0}.lbchain li.y::before{color:#7fa8e0}
+.lbchain li.b{border-color:#f29f8a}.lbchain li.b::before{color:#f29f8a}
+.lbenz{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.lbenz article{border:1.5px solid var(--ink);border-radius:4px;padding:14px 16px;background:var(--bg)}
+.lbenz h3{font-size:24px;margin-bottom:2px}
+.lbenz .o{color:var(--green);font-weight:600;font-size:14px;margin:0 0 8px}
+.lbenz dl{margin:0;display:grid;gap:4px}.lbenz dt{font-weight:600;font-size:14px;color:var(--red)}.lbenz dd{margin:0 0 4px;font-size:15px}
+.lbtwo{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.lbtwo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lbtwo p{margin:0 0 10px}
+.lbtab th,.lbtab td{text-align:left;white-space:normal;vertical-align:top}
+.lbtab thead th{font-weight:700;background:var(--panel)}
+.lbconvin{display:grid;gap:0 12px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+.lbconv select,.lbcalc select,.lbdiary select{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.lbconvout{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lbconvout li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
+.lbconvout b{font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbpre{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.lbpre article{border:1.5px solid var(--ink);border-radius:4px;padding:14px 16px;background:var(--bg)}
+.lbpre article.n{border-color:var(--green)}
+.lbpre .k{font-weight:600;font-size:14px;color:var(--mute);margin:0 0 8px}
+.lbpre .hy{font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--red)}.lbpre .hy small{font-size:16px;color:var(--mute);font-weight:600;margin-left:6px}
+.lbpre dl{margin:10px 0 0;display:grid;gap:2px}.lbpre dt{font-weight:600;font-size:14px;color:var(--red);margin-top:6px}.lbpre dd{margin:0;font-size:15px}
+.lbpool{margin-top:16px}
+.lbbars{display:grid;gap:6px}
+.lbbars div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.lbbars i{display:block;height:18px;background:var(--red);border-radius:3px}
+.lbbars span:last-child{font-weight:700;text-align:right}
+.lbmio{border-top:2px dashed var(--line);padding-top:clamp(20px,3vw,36px)}
+.lbmiog{display:grid;gap:24px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:960px){.lbmiog{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.lbmiog>div{display:grid;gap:18px}
+.lbdays{list-style:none;margin:0;padding:0;border-left:2px solid var(--green)}
+.lbdays li{padding:8px 0 10px 16px;position:relative}
+.lbdays li::before{content:"";position:absolute;left:-7px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--green)}
+.lbdays b{display:block;font:700 20px/1.2 "Barlow Condensed",sans-serif;color:var(--green)}
+.lbdays p{margin:2px 0 0}
+.lbsign ul,.lbkeep ul{margin:0 0 12px;padding-left:20px}.lbsign li,.lbkeep li{margin-bottom:6px}
+.lbjar{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.lbjar svg{width:100%;height:auto;display:block}
+.lbjar .lid{fill:var(--mute)}.lbjar .glass{fill:color-mix(in srgb,var(--bg) 70%,transparent);stroke:var(--ink);stroke-width:3}
+.lbjar .dough{fill:#e9dcc0;transition:y .6s,height .6s}.lbjar circle{fill:#fff8e8;stroke:#c9b48a;stroke-width:1}
+.lbjar .lvl{stroke:var(--red);stroke-width:5;stroke-linecap:round}.lbjar .lbl{font:600 13px Barlow,sans-serif;fill:var(--red)}
+@media(prefers-reduced-motion:reduce){.lbjar .dough{transition:none}}
+.lbbig{font:700 clamp(30px,4vw,40px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.lbsince{margin:0;font-size:16px}
+.lbmode{display:grid;gap:4px;margin-bottom:10px}.lbmode label,.lbck{display:flex;gap:8px;align-items:center;min-height:36px;font-weight:500;cursor:pointer}
+.lbmode input,.lbck input{width:18px;height:18px;accent-color:var(--red)}
+.lbcalc input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+.lbres{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));margin:4px 0}
+.lbres div{background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;padding:8px 10px}
+.lbres div.t{border-color:var(--red)}
+.lbres span{display:block;font-size:14px;color:var(--mute)}
+.lbres b{font:700 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.lbform{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.lbft{font:700 18px "Barlow Condensed",sans-serif;color:var(--red);margin:0 0 6px}
+.lbgrid{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.lbgrow{display:grid;gap:4px;margin-top:14px}
+.lbgrow:empty{display:none}
+.lbgrow div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px}
+.lbgrow i{display:block;height:16px;border-radius:3px;background:var(--green)}
+.lbgrow b{text-align:right;font-variant-numeric:tabular-nums}
+.lbgrow p{margin:0 0 2px;font:700 17px "Barlow Condensed",sans-serif}
+.lblog{list-style:none;margin:12px 0 0;padding:0;max-height:360px;overflow:auto}
+.lblog li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+.lblog li small{display:block;color:var(--mute)}
+.lblog li.r b{color:var(--red)}.lblog li.o b{color:var(--green)}
+.lblog button{min-height:36px;font-size:14px;padding:0 10px;border-color:var(--line)}
+.lbfonti ul{padding-left:20px;max-width:90ch}.lbfonti li{margin-bottom:6px}
+.lbfonti a,.lab .lbnote a{color:var(--red)}
+@media(max-width:480px){.lbjar{grid-template-columns:minmax(0,120px) minmax(0,1fr)}}
+.lbtab td:nth-child(2){white-space:nowrap}
+.lbkh{margin:18px 0 10px!important;font-size:24px!important}
+.lbkey article{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 5%,var(--bg))}
+.lbkey h3{font-size:30px}
+.lbkey .eq{font:700 19px/1.25 "Barlow Condensed",sans-serif;color:var(--red);margin:2px 0 6px}
+@media(min-width:800px){.lbkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lbinn dl{margin:6px 0 0;display:grid;gap:2px}.lbinn dt{font-weight:600;font-size:14px;color:var(--red);margin-top:6px}.lbinn dd{margin:0;font-size:15px}
+</style>
+</head><body>
+<header class="band"><div class="in">
+  <div class="hl"><h1>Laboratorio</h1><p>Enzimi, lieviti, biga, poolish, lievito madre e licoli: come funziona una lievitazione, e una guida con diario per far nascere il tuo licoli.</p></div>
+  <div class="logo" role="img" aria-label="Logo alone.orso: orso con cappello da cuoco">
+   <svg viewBox="40 50 320 290" aria-hidden="true"><circle cx="105" cy="162" r="38" fill="#151c24" stroke="#39ff88" stroke-width="5"/><circle cx="295" cy="162" r="38" fill="#151c24" stroke="#39ff88" stroke-width="5"/><circle cx="105" cy="162" r="17" fill="#39ff88" fill-opacity=".25"/><circle cx="295" cy="162" r="17" fill="#39ff88" fill-opacity=".25"/><ellipse cx="200" cy="232" rx="118" ry="104" fill="#151c24" stroke="#39ff88" stroke-width="5"/><ellipse cx="200" cy="274" rx="54" ry="40" fill="#1d2630" stroke="#39ff88" stroke-width="3"/><path d="M146 204 L170 218 L146 232" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M232 233 L260 233" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="round"/><ellipse cx="200" cy="254" rx="17" ry="12" fill="#39ff88"/><path d="M200 266 L200 278 M200 278 Q186 292 172 281 M200 278 Q214 292 228 281" fill="none" stroke="#39ff88" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="152" cy="108" r="28" fill="#f1f4f7"/><circle cx="248" cy="108" r="28" fill="#f1f4f7"/><circle cx="200" cy="92" r="36" fill="#f1f4f7"/><rect x="150" y="108" width="100" height="42" rx="6" fill="#f1f4f7"/><rect x="148" y="140" width="104" height="16" rx="5" fill="#cfd6dd"/><path d="M176 118 L176 140 M200 118 L200 140 M224 118 L224 140" stroke="#cfd6dd" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+   <span class="wm"><span style="color:#f1f4f7">alone</span><span style="color:#39ff88">.orso</span><i></i></span>
+  </div>
+</div></header>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="./" aria-current="page">Laboratorio</a></div></nav>
+<div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
+<script>{const F="https://docs.google.com/forms/d/e/1FAIpQLScts2NJiZ-BcWz77TYoUwKRyyugApnciWFdttUelrUgiQTC9Q/viewform";if(/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(F)){document.getElementById("dltA").href=F;document.querySelector(".dlt").classList.remove("off")}}</script>
+<div class="band lab"><div class="lbin">
+<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Biga, poolish, madre, licoli</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbFonti">Fonti</button></nav>
+
+<section class="lbmec" id="lbMec" aria-labelledby="lbMecH">
+  <h2 id="lbMecH">Una lievitazione è una catena: gli enzimi tagliano, i lieviti respirano, i batteri acidificano</h2>
+  <p class="lbsub">Nella farina c'è soprattutto amido. Il lievito non lo mangia così com'è: prima lo devono spezzare gli enzimi. Ogni anello della catena qui sotto avviene dentro l'impasto, insieme.</p>
+  <ol class="lbchain">
+    <li><b>Amido</b><span>catene lunghe di glucosio, in parte rovinate dalla macinazione (amido danneggiato)</span></li>
+    <li class="e"><b>α-amilasi e β-amilasi</b><span>tagliano le catene in destrine e maltosio</span></li>
+    <li><b>Maltosio e glucosio</b><span>zuccheri piccoli, il cibo dei microbi</span></li>
+    <li class="y"><b>Lieviti</b><span>fanno anidride carbonica (CO₂) e alcol: l'impasto si gonfia</span></li>
+    <li class="b"><b>Batteri lattici</b><span>fanno acido lattico e acetico: sapore, conservazione, a volte altra CO₂</span></li>
+    <li><b>Glutine</b><span>la rete di proteine che trattiene il gas; altri enzimi la rinforzano o la rilassano</span></li>
+  </ol>
+</section>
+
+<section id="lbEnz" aria-labelledby="lbEnzH">
+  <h2 id="lbEnzH">Gli enzimi della panificazione</h2>
+  <p class="lbsub">Gli enzimi sono proteine che velocizzano una reazione senza consumarsi. Alcuni sono già nella farina (vengono dal chicco), altri arrivano col malto o sono aggiunti dai mulini e dai miglioratori. Tutti si spengono con il calore della cottura.</p>
+  <h3 class="lbkh">I quattro da conoscere: amilasi, lipasi, proteasi, lattasi</h3>
+  <div class="lbenz lbkey" id="lbEnzKey"></div>
+  <h3 class="lbkh">Gli altri enzimi</h3>
+  <div class="lbenz" id="lbEnzList"></div>
+  <p class="lbnote">Il <b>malto diastasico</b> (orzo germogliato, essiccato a bassa temperatura) porta α- e β-amilasi attive; il malto “non diastasico” è tostato e porta solo zucchero e colore. L'attività amilasica di una farina si misura con il <b>falling number</b> (indice di Hagberg): più è basso, più amilasi c'è.</p>
+</section>
+
+<section id="lbLiev" aria-labelledby="lbLievH">
+  <h2 id="lbLievH">Che cosa sono i lieviti (e i batteri che li accompagnano)</h2>
+  <div class="lbtwo">
+    <div class="panel">
+      <h3>Lieviti</h3>
+      <p>Funghi microscopici fatti di una sola cellula. Quello del pane è <i>Saccharomyces cerevisiae</i>: lo stesso della birra e del vino, selezionato e coltivato industrialmente per il lievito di birra.</p>
+      <p>In un impasto mangia glucosio e maltosio e li trasforma soprattutto in <b>anidride carbonica</b> (che fa crescere) e <b>alcol etilico</b> (che evapora in cottura), più piccole quantità di sostanze aromatiche.</p>
+      <p>Nei lieviti naturali convivono anche altre specie, come <i>Kazachstania humilis</i>, che a differenza di <i>S. cerevisiae</i> non sa usare il maltosio.</p>
+      <p>Il calore conta: sopra i 40 °C l'attività cala, intorno ai 60 °C le cellule muoiono.</p>
+    </div>
+    <div class="panel">
+      <h3>Batteri lattici</h3>
+      <p>Batteri che trasformano gli zuccheri in <b>acido lattico</b>. Sono loro a dare l'acidità e gran parte del profumo al lievito madre e al licoli, e a proteggere l'impasto da microbi indesiderati abbassando il pH.</p>
+      <p><b>Omofermentanti</b>: fanno quasi solo acido lattico (gusto morbido, da yogurt). <b>Eterofermentanti</b>: fanno acido lattico, acido acetico, alcol e anche CO₂ (gusto più pungente).</p>
+      <p>Il più tipico del lievito naturale è <i>Fructilactobacillus sanfranciscensis</i> (prima <i>Lactobacillus sanfranciscensis</i>), eterofermentante; spesso c'è anche <i>Lactiplantibacillus plantarum</i>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="lbBirra" aria-labelledby="lbBirraH">
+  <h2 id="lbBirraH">Lievito di birra: fresco, secco attivo, istantaneo</h2>
+  <div class="lbtwo">
+    <div>
+      <table class="ntab lbtab">
+        <thead><tr><th>Tipo</th><th>Acqua</th><th>Come si usa</th></tr></thead>
+        <tbody>
+          <tr><th>Fresco (cubetto, compresso)</th><td>68–73%</td><td>in frigorifero, si scioglie o si sbriciola nell'impasto; dura poco</td></tr>
+          <tr><th>Secco attivo</th><td>circa 7%</td><td>granuli: va reidratato prima, in acqua tiepida (circa 40 °C, mai sotto 30 °C) per circa 15 minuti</td></tr>
+          <tr><th>Secco istantaneo</th><td>circa 5%</td><td>polvere fine sottovuoto, si mescola direttamente alla farina; chiuso dura circa un anno, aperto va in frigo</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel lbconv">
+      <h3>Convertitore</h3>
+      <div class="lbconvin">
+        <label class="f">Quantità<input type="number" id="lbYq" min="0" step="0.1" value="25" inputmode="decimal"></label>
+        <label class="f">di<select id="lbYt"><option value="1">lievito fresco</option><option value="0.5">secco attivo</option><option value="0.33">secco istantaneo</option></select></label>
+      </div>
+      <ul class="lbconvout" id="lbYout" aria-live="polite"></ul>
+      <p class="lbnote">Rapporti usati: fresco 1, secco attivo 0,5, istantaneo 1/3 (circa 1:3). Sono medie: per il secco attivo i manuali danno da 0,4 a 0,55 volte il fresco, per l'istantaneo da 1/4 a 1/3. Il lievito naturale non si converte con un numero: dipende da quanto è forte.</p>
+    </div>
+  </div>
+</section>
+
+<section id="lbPre" aria-labelledby="lbPreH">
+  <h2 id="lbPreH">Pre-fermenti e lieviti naturali</h2>
+  <p class="lbsub">Biga e poolish sono <b>pre-impasti</b> fatti con un po' di lievito di birra e lasciati maturare prima dell'impasto finale. Lievito madre e licoli sono <b>colture spontanee</b> di lieviti e batteri lattici, mantenute vive con i rinfreschi.</p>
+  <div class="lbpre" id="lbPreList"></div>
+  <div class="panel lbpool">
+    <h3>Poolish: quanto lievito per quante ore</h3>
+    <p class="lbnote" style="margin-top:0">Lievito di birra fresco sul peso della farina del poolish, a 20–22 °C. È maturo quando raddoppia e la superficie comincia a cedere al centro.</p>
+    <div class="lbbars" id="lbPool"></div>
+  </div>
+</section>
+
+<section class="lbmio" id="lbMio" aria-labelledby="lbMioH">
+  <h2 id="lbMioH">Il tuo licoli: crealo e fallo crescere</h2>
+  <p class="lbsub">Il licoli (lievito in coltura liquida) è farina e acqua in parti uguali, lasciate fermentare e rinfrescate finché lieviti e batteri lattici non prendono il sopravvento. Servono un barattolo di vetro, una bilancia, un elastico per segnare il livello e, di solito, da una a due settimane.</p>
+
+  <div class="lbmiog">
+    <div>
+      <div class="panel lbinn">
+        <h3>Con che cosa lo fai partire?</h3>
+        <div class="lbmode" id="lbInnS" role="radiogroup" aria-label="Innesco del licoli"></div>
+        <div id="lbInnI" aria-live="polite"></div>
+        <p class="lbnote">Uno studio su sourdough avviati con frutta, fiori e altri inneschi ha trovato che i microbi finali dipendono poco da come si parte (con le mele compaiono in più i batteri acetici): contano farina, temperatura e rinfreschi. Il poolish invece nasce sempre col lievito di birra, fresco o secco: per passare dall'uno all'altro usa il convertitore.</p>
+      </div>
+      <h3>Giorno per giorno</h3>
+      <ol class="lbdays" id="lbDays"></ol>
+      <div class="panel lbsign">
+        <h3>È maturo quando</h3>
+        <ul>
+          <li>dopo un rinfresco 1:1:1 <b>almeno raddoppia in circa 6–8 ore</b> a 21–26 °C, e lo fa per più giorni di fila;</li>
+          <li>è pieno di bolle, anche in superficie, e quando cala lascia i segni sul vetro;</li>
+          <li>profuma di acidulo e di yogurt, non di colla o di formaggio.</li>
+        </ul>
+        <h3>Cose normali e cose da buttare</h3>
+        <ul>
+          <li><b>Tante bolle nei giorni 2–3, poi più niente:</b> è normale. All'inizio crescono batteri che non servono, poi l'acidità li elimina e per qualche giorno sembra morto. Continua a rinfrescare.</li>
+          <li><b>Liquido grigio in superficie:</b> ha fame. Mescolalo o toglilo e rinfresca.</li>
+          <li><b>Odore di acetone o smalto:</b> ha fame o fa troppo caldo. Rinfreschi più frequenti o rapporto più alto (1:2:2).</li>
+          <li><b>Muffa, peli, macchie rosa o arancioni:</b> butta tutto e ricomincia con un barattolo pulito.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <div class="lbjar">
+        <svg viewBox="0 0 236 240" id="lbJar" role="img" aria-label="Barattolo del licoli"><rect x="44" y="14" width="112" height="22" rx="5" class="lid"/><path d="M40 40h120v176a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16z" class="glass"/><clipPath id="lbClip"><path d="M42 42h116v174a14 14 0 0 1-14 14H56a14 14 0 0 1-14-14z"/></clipPath><g clip-path="url(#lbClip)"><rect x="40" y="170" width="120" height="70" class="dough" id="lbDough"/><g id="lbBub"></g></g><line x1="34" x2="166" y1="170" y2="170" class="lvl" id="lbBand"/><text x="170" y="174" class="lbl" id="lbBandT">elastico</text></svg>
+        <div>
+          <p class="lbbig" id="lbDay">Non ancora iniziato</p>
+          <p class="lbsince" id="lbSince">Annota il primo rinfresco qui sotto: il diario resta in questo browser.</p>
+        </div>
+      </div>
+
+      <div class="panel lbcalc">
+        <h3>Calcolatore dei rinfreschi</h3>
+        <div class="lbmode" role="radiogroup" aria-label="Che cosa vuoi calcolare">
+          <label><input type="radio" name="lbM" value="tieni" checked> Ho del licoli da rinfrescare</label>
+          <label><input type="radio" name="lbM" value="serve"> Mi serve una quantità per la ricetta</label>
+        </div>
+        <div class="two">
+          <label class="f" id="lbQl">Licoli che tieni (g)<input type="number" id="lbQ" min="1" step="1" value="50" inputmode="numeric"></label>
+          <label class="f">Rapporto licoli : farina : acqua<select id="lbR"><option value="1">1 : 1 : 1 (veloce)</option><option value="2">1 : 2 : 2</option><option value="3">1 : 3 : 3</option><option value="5">1 : 5 : 5 (lento, per la notte)</option></select></label>
+        </div>
+        <label class="f">Idratazione del rinfresco: <output id="lbHo">100%</output><input type="range" id="lbH" min="50" max="120" step="5" value="100"><small>100% è il licoli classico; 50% è il lievito madre solido.</small></label>
+        <div class="lbres" id="lbRes" aria-live="polite"></div>
+        <p class="lbnote">Più farina dai in proporzione, più tempo ci mette a maturare. Con la stessa idratazione il licoli resta sempre al 100%: i nuovi grammi hanno lo stesso rapporto acqua/farina.</p>
+      </div>
+
+      <div class="panel lbdiary">
+        <h3>Diario</h3>
+        <label class="f lbwhen">Quando <small>Lascia vuoto per “adesso”; compilalo solo per annotare qualcosa successo prima.</small><input type="datetime-local" id="lbWhen"></label>
+        <form id="lbFr" class="lbform">
+          <p class="lbft">Rinfresco</p>
+          <div class="lbgrid">
+            <label class="f">Licoli tenuto (g)<input type="number" id="lbFs" min="0" step="1" inputmode="numeric"></label>
+            <label class="f">Farina (g)<input type="number" id="lbFf" min="0" step="1" inputmode="numeric"></label>
+            <label class="f">Acqua (g)<input type="number" id="lbFa" min="0" step="1" inputmode="numeric"></label>
+            <label class="f">Temperatura (°C)<input type="number" id="lbFt" step="0.5" inputmode="decimal" placeholder="es. 24"></label>
+          </div>
+          <label class="f">Farina usata<input type="text" id="lbFk" placeholder="es. tipo 1, integrale, segale" maxlength="60"></label>
+          <div class="row"><button class="main" type="submit">Ho rinfrescato adesso</button><button type="button" id="lbFromCalc">Prendi i numeri dal calcolatore</button></div>
+        </form>
+        <form id="lbFo" class="lbform">
+          <p class="lbft">Osservazione</p>
+          <div class="lbgrid">
+            <label class="f">Crescita<select id="lbOg"><option value="1">ferma</option><option value="1.25">+25%</option><option value="1.5">+50%</option><option value="2">raddoppiato</option><option value="2.5">due volte e mezzo</option><option value="3">triplicato o più</option></select></label>
+            <label class="f">Odore<select id="lbOo"><option value="">non annotato</option><option>farina, quasi niente</option><option>acidulo, yogurt</option><option>frutta, birra</option><option>aceto</option><option>acetone, smalto</option><option>formaggio, piedi</option></select></label>
+          </div>
+          <label class="lbck"><input type="checkbox" id="lbOl"> Liquido in superficie</label>
+          <label class="f">Note<input type="text" id="lbOn" maxlength="200" placeholder="es. bolle anche sopra, segni sul vetro"></label>
+          <div class="row"><button class="main" type="submit">Annota</button></div>
+        </form>
+        <div class="lbgrow" id="lbGrow"></div>
+        <ul class="lblog" id="lbLog"></ul>
+        <div class="row"><button type="button" id="lbCopy">Copia il diario</button><button type="button" id="lbUndo" hidden>Annulla l'ultima cancellazione</button><button type="button" id="lbReset">Ricomincia da zero</button></div>
+        <p class="status" id="lbSt" role="status"></p>
+      </div>
+
+      <div class="panel lbkeep">
+        <h3>Quando è pronto: mantenimento</h3>
+        <ul>
+          <li><b>In frigorifero:</b> rinfresca circa una volta a settimana (50 g licoli + 50 g farina + 50 g acqua), lascia 1–2 ore a temperatura ambiente, poi rimetti in frigo.</li>
+          <li><b>Prima di impastare:</b> tiralo fuori, rinfresca ogni 12 ore finché non raddoppia o triplica in 6–8 ore; al primo rinfresco può metterci fino a 12 ore a ripartire.</li>
+          <li><b>Per la ricetta:</b> tieni da parte 50 g come “madre” e rinfresca il resto fino ai grammi che ti servono (il calcolatore lo fa con “Mi serve una quantità”).</li>
+          <li><b>Lo scarto</b> non va per forza buttato: crêpe, crackers, pastelle, pizza.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lbFonti" class="lbfonti" aria-labelledby="lbFontiH">
+  <h2 id="lbFontiH">Fonti</h2>
+  <ul>
+    <li>Miguel Â.S.M. et al., <a href="https://core.ac.uk/download/322419645.pdf" target="_blank" rel="noopener">Enzymes in Bakery: Current and Future Trends</a>, IntechOpen, 2013 (enzimi).</li>
+    <li>Ingredients for the Canadian Baker, <a href="https://opentextbc.ca/ingredients/chapter/yeast/" target="_blank" rel="noopener">Yeast</a> e <a href="https://opentextbc.ca/ingredients/chapter/milk-in-bread-baking/" target="_blank" rel="noopener">Milk in bread baking</a>, BCcampus Open Education (tipi di lievito, conversioni, lattosio nel pane).</li>
+    <li>Brevetto US 4522832, <a href="https://patents.google.com/patent/US4522832" target="_blank" rel="noopener">Lactase-containing baking formulations</a> (lattasi negli impasti con latticini).</li>
+    <li>McKenney E.A. et al., <a href="https://peerj.com/articles/16163" target="_blank" rel="noopener">Sourdough starters exhibit similar succession patterns but develop flour-specific climax communities</a>, PeerJ, 2023 (cosa succede nei primi 14 giorni, pH).</li>
+    <li>Carbonetto B. et al., <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7074792/" target="_blank" rel="noopener">Interactions between Kazachstania humilis yeast species and lactic acid bacteria in sourdough</a>, Microorganisms, 2020 (lieviti e batteri lattici, omo ed eterofermentanti).</li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/27240218/" target="_blank" rel="noopener">Evolution of sourdough microbiota in spontaneous sourdoughs started with different plant materials</a>, International Journal of Food Microbiology, 2016 (innesco e flora finale).</li>
+    <li>Wink D., <a href="https://thefreshloaf.com/node/10901" target="_blank" rel="noopener">The Pineapple Juice Solution</a>, The Fresh Loaf (falso avvio da Leuconostoc, metodo col succo).</li>
+    <li>Sourdough FAQ di D. Greenwood, <a href="https://nyx.org/~dgreenw/howdowildandcommercialyeas.html" target="_blank" rel="noopener">How do wild and commercial yeast differ?</a> (lievito di birra e acidità).</li>
+    <li>Understanding Ingredients for the Canadian Baker, <a href="https://ecampusontario.pressbooks.pub/ingredients/chapter/malt/" target="_blank" rel="noopener">Malt</a> (malto diastasico, dosi nel pane).</li>
+    <li>American Society for Microbiology, <a href="https://asm.org/articles/2020/june/the-sourdough-microbiome" target="_blank" rel="noopener">The Sourdough Microbiome</a>, 2020.</li>
+    <li>King Arthur Baking, <a href="https://www.kingarthurbaking.com/recipes/sourdough-starter-recipe" target="_blank" rel="noopener">Sourdough Starter</a> e <a href="https://www.kingarthurbaking.com/recipes/feeding-and-maintaining-your-sourdough-starter-recipe" target="_blank" rel="noopener">Feeding and Maintaining Your Sourdough Starter</a> (rinfreschi giorno per giorno, maturità, frigorifero).</li>
+    <li>Dissapore, <a href="https://www.dissapore.com/cucina/biga-e-poolish-fatti-in-casa-senza-errori/" target="_blank" rel="noopener">Biga e poolish senza errori</a> (standard Giorilli, tabella del poolish) e <a href="https://www.dissapore.com/cucina/lievito-madre-come-rinfrescarlo/" target="_blank" rel="noopener">Come rinfrescare il lievito madre</a> (solido e liquido, temperature).</li>
+  </ul>
+  <p class="lbnote">Tempi e temperature sono indicazioni medie: farina, acqua, stagione e il tuo barattolo cambiano i risultati. Il diario serve proprio a imparare come si comporta il tuo.</p>
+</section>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=(v,d=0)=>Number(v).toLocaleString("it-IT",{maximumFractionDigits:d,minimumFractionDigits:0});
+
+document.querySelectorAll(".lbgo [data-go]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.go).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})));
+
+const KEYENZ=[
+ ["Amilasi","amido → destrine, maltosio e glucosio","Nella farina, nel malto diastasico; aggiunte da funghi (Aspergillus) o batteri","Sono le forbici dell'amido. L'<b>α-amilasi</b> taglia le catene di amido in un punto qualsiasi e le spezza in pezzi più corti (destrine); la <b>β-amilasi</b> stacca maltosio, due glucosi alla volta, dalle estremità delle catene. Lavorano insieme, soprattutto sull'amido danneggiato dalla macinazione.","Danno da mangiare al lievito per tutta la lievitazione, più colore alla crosta e più volume. Troppa α-amilasi (grano germinato) dà mollica appiccicosa; quella fungina resiste meno al calore di quella del malto, per questo i mulini la usano per correggere le farine."],
+ ["Lipasi","grassi (trigliceridi) → acidi grassi, mono- e digliceridi","Nella farina; aggiunta da funghi","Taglia i grassi in pezzi più piccoli. Alcuni di questi pezzi si comportano da emulsionanti: stanno a metà tra acqua e grasso e stabilizzano le bollicine di gas.","Impasto più forte e stabile, più volume, mollica più fine e morbida; secondo alcuni studi rallenta anche il raffermamento."],
+ ["Proteasi","proteine del glutine → pezzi più corti (peptidi)","Nella farina (poca); aggiunta da funghi o batteri","Taglia le proteine. Nel pane le proteine sono soprattutto glutenine e gliadine, quelle che formano la rete del glutine.","Impasto più estensibile e meno tenace, impastamento più breve: utile in biscotti, crackers e cialde. Dove serve forza (pane, grandi lievitati) è un difetto: troppa proteasi, o un lievito naturale troppo acido e lungo, rende l'impasto molle e appiccicoso."],
+ ["Lattasi","lattosio → glucosio e galattosio","Non c'è nella farina: viene da lieviti (Kluyveromyces) o muffe (Aspergillus)","Taglia il lattosio, lo zucchero del latte. È lo stesso enzima che si usa per il latte “senza lattosio” e che manca a chi è intollerante al lattosio.","Il lievito di birra non fermenta il lattosio: nei pani al latte resta intatto e fa scurire di più la crosta in forno. Con la lattasi diventa glucosio e galattosio, che il lievito può usare: serve meno zucchero aggiunto. Nella panificazione comune si usa poco, più spesso in impasti con latte o siero in polvere."]
+];
+$("lbEnzKey").innerHTML=KEYENZ.map(([n,eq,o,c,e])=>`<article><h3>${n}</h3><p class="eq">${eq}</p><p class="o">${o}</p><dl><dt>Che cosa fa</dt><dd>${c}</dd><dt>Che cosa cambia nell'impasto</dt><dd>${e}</dd></dl></article>`).join("");
+const ENZ=[
+ ["Amilasi maltogenica","Batterica, aggiunta","Modifica l'amido mentre il pane cuoce.","È l'antiraffermo più efficace: il pane resta morbido più a lungo."],
+ ["Glucosio ossidasi","Funghi, aggiunta","Ossida il glucosio e produce acqua ossigenata.","L'acqua ossigenata crea legami tra le proteine: glutine più forte. Usata al posto del bromato di potassio, vietato in Europa."],
+ ["Xilanasi (emicellulasi)","Farina, aggiunta","Taglia gli arabinoxilani, le fibre delle pareti del chicco.","Tolgono le fibre insolubili che disturbano il glutine: impasto più lavorabile, più volume. Utili con le farine integrali."],
+ ["Transglutaminasi","Aggiunta","Lega le proteine tra loro.","Rete proteica più robusta, anche con farine deboli o senza glutine."],
+ ["Lipossigenasi","Farina di soia o di fave","Ossida grassi e pigmenti gialli (carotenoidi).","Mollica più bianca e glutine più forte; in eccesso dà aromi sgradevoli."],
+ ["Asparaginasi","Aggiunta","Trasforma l'asparagina, un amminoacido.","Riduce l'acrilammide che si forma nella crosta in cottura."]
+];$("lbEnzList").innerHTML=ENZ.map(([n,o,c,e])=>`<article><h3>${n}</h3><p class="o">${o}</p><dl><dt>Che cosa taglia</dt><dd>${c}</dd><dt>Che cosa fa all'impasto</dt><dd>${e}</dd></dl></article>`).join("");
+
+const PRE=[
+ ["Biga","Pre-impasto con lievito di birra","44%","1% di lievito fresco sul peso della farina; farina forte (W oltre 300).","Corta: 16 ore a 18–20 °C. Lunga: 24 ore a 4–5 °C più 24 ore a 18–20 °C. Sono le dosi dello standard di Piergiorgio Giorilli.","Grumosa e asciutta. Profumo di yogurt e sapore pieno (acido lattico), alveoli grandi e irregolari.","Pizza in teglia, focacce morbide, pagnotte, grandi lievitati.",0],
+ ["Poolish","Pre-impasto con lievito di birra","100%","Farina e acqua in parti uguali; il lievito dipende dalle ore (vedi sotto). Farina W 280–300.","A 20–22 °C, da 1 a 16 ore.","Liquido. Sapore più pungente (acido acetico e alcol), alveoli piccoli e regolari, crosta croccante.","Pizze basse e croccanti, pizza alla pala, focacce, pani croccanti.",0],
+ ["Lievito madre solido","Coltura spontanea","circa 50%","Rinfresco: madre e farina in pari peso, acqua metà della farina. Farina tipo 1 o 2.","A 26–28 °C, se è in forma raddoppia in circa 3 ore. pH maturo 4,1–4,5.","Panetto sodo. Profumo equilibrato di yogurt, acidità moderata.","Pane, grandi lievitati come panettone e colomba.",1],
+ ["Licoli","Coltura spontanea (lievito in coltura liquida)","100%","Rinfresco 1:1:1: licoli, farina e acqua in pari peso.","A 26–28 °C circa 12 ore; quando è forte raddoppia in 6–8 ore a 21–26 °C.","Crema densa piena di bolle. Più acidulo del solido, si pesa e si mescola facilmente.","Pane, pizza, focaccia: di solito dal 10 al 20% del peso della farina della ricetta.",1]
+];
+$("lbPreList").innerHTML=PRE.map(([n,k,h,d,t,g,u,nat])=>`<article class="${nat?"n":""}"><h3>${n}</h3><p class="k">${k}</p><div class="hy">${h}<small>idratazione</small></div><dl><dt>Dosi</dt><dd>${d}</dd><dt>Tempi e temperature</dt><dd>${t}</dd><dt>Com'è</dt><dd>${g}</dd><dt>Per</dt><dd>${u}</dd></dl></article>`).join("");
+
+const POOL=[["1–2 ore",2.5],["4–5 ore",1.5],["6–7 ore",1],["8–9 ore",.5],["10–12 ore",.3],["13–14 ore",.2],["15–16 ore",.1]];
+$("lbPool").innerHTML=POOL.map(([o,p])=>`<div><span>${o}</span><i style="width:${p/2.5*100}%"></i><span>${num(p,1)}%</span></div>`).join("");
+
+const DAYS=[
+ ["Giorno 1","50 g di farina integrale (o di segale) e 50 g di acqua a temperatura ambiente. Mescola bene, copri senza chiudere ermeticamente, segna il livello con l'elastico. Lascia 24 ore, meglio tra 21 e 26 °C."],
+ ["Giorno 2","Tieni 50 g, togli il resto, aggiungi 50 g di farina e 50 g di acqua. Se vedi tante bolle non è ancora il lievito: nei primi giorni crescono batteri che poi l'acidità elimina."],
+ ["Giorni 3 e 4","Due rinfreschi al giorno, circa ogni 12 ore, sempre 50 + 50 + 50 g (da qui va bene anche farina tipo 1 o 0). Spesso sembra fermo: è il momento in cui l'acidità sale di più. Non mollare."],
+ ["Giorni 5 – 7","Continua ogni 12 ore e annota nel diario quanto cresce e dopo quante ore. Quando inizia a raddoppiare dopo il rinfresco, ci sei quasi."],
+ ["Giorni 7 – 14","Raddoppia in 6–8 ore per più giorni di fila e profuma di yogurt: è maturo. In uno studio della North Carolina State University gli starter erano stabili entro il decimo giorno."],
+ ["Poi","Passa al mantenimento (più sotto, “Quando è pronto”) e usalo nelle ricette."]
+];
+const DOPO=DAYS.slice(1);
+const INN=[
+ {id:"farina",n:"Solo farina e acqua",a:"Niente: lieviti e batteri lattici sono già nella farina, sui chicchi.",pro:"È il metodo classico e il più studiato: con rinfreschi regolari diventa stabile in circa 10–14 giorni.",con:"Nei giorni 2–3 c'è spesso il “falso avvio”: tante bolle, poi niente per qualche giorno.",d:DAYS},
+ {id:"succo",n:"Succo acido (ananas, arancia, mela)",a:"Acidità, non microbi: il succo abbassa subito il pH. I lieviti sono già nella farina.",pro:"Impedisce il falso avvio: il batterio che fa le prime bolle (Leuconostoc) non cresce in ambiente acido. È il metodo di Debra Wink, molto seguito.",con:"I primi giorni non si toglie niente, quindi il volume cresce; servono succhi senza zucchero aggiunto.",d:[
+  ["Giorni 1 – 3","Ogni giorno aggiungi 2 cucchiai di farina integrale e 2 cucchiai di succo d'ananas (o d'arancia, o sidro di mele) a quello che c'è già, senza togliere niente. Il succo è acido: abbassa subito il pH e blocca i batteri delle bolle false."],
+  ["Dal giorno 4","Una volta al giorno tieni circa 55 g e aggiungi 28 g di farina integrale e 28 g di acqua (la dose originale: 2 once di starter, 1 di farina, 1 di acqua). Di solito i lieviti si svegliano al giorno 3–4 d'estate e al 4–5 d'inverno."],
+  ["Quando cresce ogni giorno","Passa ai rinfreschi 1:1:1 ogni 12 ore, come nella versione classica, finché raddoppia in 6–8 ore per più giorni di fila."],
+  DAYS[5]]},
+ {id:"malto",n:"Malto diastasico",a:"Enzimi (α- e β-amilasi), non microbi: trasformano più amido in zuccheri.",pro:"Più cibo per lieviti e batteri, utile soprattutto con farine bianche povere di enzimi.",con:"Non porta lieviti e non evita il falso avvio. Troppo rende l'impasto molle e appiccicoso: ne basta un pizzico.",d:[
+  ["Giorno 1","50 g di farina integrale, 50 g di acqua e mezzo grammo di malto diastasico (un pizzico, circa l'1% della farina: nel pane si usa tra 0,5 e 2%). Copri e lascia 24 ore a 21–26 °C."],
+  ["Giorni 2 – 4","Come nella versione classica (tieni 50 g, aggiungi 50 + 50 g), con un pizzico di malto a ogni rinfresco."],
+  ["Dal giorno 5","Solo farina e acqua: a quel punto gli zuccheri li fanno già gli enzimi della farina e i microbi. Prosegui come nella versione classica."],
+  ...DAYS.slice(4)]},
+ {id:"yogurt",n:"Fermenti lattici vivi (yogurt)",a:"Batteri del latte (Streptococcus thermophilus, Lactobacillus bulgaricus) e un po' di acidità.",pro:"Lo yogurt è acido: come il succo abbassa il pH all'inizio.",con:"Sono batteri adattati al latte, non quelli tipici del lievito naturale: nessuno studio dimostra che restino nel licoli. La flora finale la decidono farina e rinfreschi.",d:[
+  ["Giorno 1","50 g di farina integrale, 40 g di acqua e un cucchiaio (circa 15 g) di yogurt bianco intero con fermenti vivi, senza zucchero. Copri e lascia 24 ore a 21–26 °C."],
+  ...DOPO]},
+ {id:"birra",n:"Lievito di birra (fresco o secco)",a:"Saccharomyces cerevisiae coltivato: il lievito del commercio.",pro:"Cresce già dal primo giorno.",con:"All'inizio è lievito di birra, non licoli: il lievito del commercio sopporta poco l'acidità e i lieviti selvatici, più resistenti, lo sostituiscono col tempo. Per avere il vero licoli servono comunque le stesse 1–2 settimane di rinfreschi.",d:[
+  ["Giorno 1","50 g di farina, 50 g di acqua tiepida e pochissimo lievito: per esempio 1 g di lievito fresco o 0,3 g di istantaneo (vedi il convertitore). È una dose indicativa: non esiste uno standard. In poche ore cresce, ma è merito del lievito di birra."],
+  ["Giorni 2 – 6","Rinfreschi 1:1:1 ogni 12 ore senza aggiungere altro lievito. Man mano che i batteri lattici acidificano, il lievito di birra rallenta: è normale che cresca meno dei primi giorni."],
+  DAYS[4],DAYS[5]]}
+];
+let inn="farina";try{const d=JSON.parse(localStorage.getItem("lab-licoli-v1")||"null");if(d&&INN.some(x=>x.id===d.inn))inn=d.inn}catch{}
+$("lbInnS").innerHTML=INN.map(x=>`<label><input type="radio" name="lbInn" value="${x.id}"${x.id===inn?" checked":""}> ${x.n}</label>`).join("");
+function innesco(){
+  const x=INN.find(i=>i.id===inn)||INN[0];
+  $("lbDays").innerHTML=x.d.map(([d,t])=>`<li><b>${d}</b><p>${t}</p></li>`).join("");
+  $("lbInnI").innerHTML=`<dl><dt>Che cosa aggiunge</dt><dd>${x.a}</dd><dt>A favore</dt><dd>${x.pro}</dd><dt>Contro</dt><dd>${x.con}</dd></dl>`;
+}
+document.querySelectorAll('input[name="lbInn"]').forEach(r=>r.addEventListener("change",()=>{inn=r.value;innesco();try{const d=JSON.parse(localStorage.getItem("lab-licoli-v1")||"null")||{v:1,e:[]};d.inn=inn;localStorage.setItem("lab-licoli-v1",JSON.stringify(d))}catch{}}));
+innesco();
+
+/* convertitore lievito di birra */
+const YT=[["lievito fresco",1],["secco attivo",.5],["secco istantaneo",1/3]];
+function conv(){
+  const q=parseFloat($("lbYq").value)||0,f=q/parseFloat($("lbYt").value);
+  const sel=$("lbYt").selectedIndex;
+  $("lbYout").innerHTML=YT.map(([n,k],i)=>i===sel?"":`<li><span>${n}</span><b>${num(f*k,1)} g</b></li>`).join("");
+}
+$("lbYt").options[2].value=String(1/3);
+["input","change"].forEach(ev=>{$("lbYq").addEventListener(ev,conv);$("lbYt").addEventListener(ev,conv)});conv();
+
+/* calcolatore rinfreschi */
+let calc={s:50,f:50,a:50};
+const r1=v=>v<10?Math.round(v*10)/10:Math.round(v);
+function rinfresco(){
+  const mode=document.querySelector('input[name="lbM"]:checked').value;
+  const q=Math.max(0,parseFloat($("lbQ").value)||0),R=+$("lbR").value,h=+$("lbH").value;
+  $("lbHo").textContent=h+"%";
+  $("lbQl").firstChild.textContent=mode==="tieni"?"Licoli che tieni (g)":"Licoli che ti serve (g)";
+  const s=mode==="tieni"?q:q/(1+R+R*h/100),f=s*R,a=f*h/100;
+  calc={s:r1(s),f:r1(f),a:r1(a)};
+  $("lbRes").innerHTML=[["Licoli",calc.s],["Farina",calc.f],["Acqua",calc.a]].map(([n,v])=>`<div><span>${n}</span><b>${num(v,1)} g</b></div>`).join("")+`<div class="t"><span>Totale</span><b>${num(r1(s+f+a),1)} g</b></div>`;
+}
+document.querySelectorAll('input[name="lbM"]').forEach(e=>e.addEventListener("change",rinfresco));
+["lbQ","lbR","lbH"].forEach(id=>{$(id).addEventListener("input",rinfresco);$(id).addEventListener("change",rinfresco)});
+rinfresco();
+
+/* diario */
+const KEY="lab-licoli-v1";
+let E=[];try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.e))E=d.e}catch{}
+let lastDel=null,memOnly=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,e:E,inn}))}catch{memOnly=true}}
+const st=t=>{$("lbSt").textContent=t+(memOnly?" Questo browser non salva: il diario sparirà chiudendo la pagina.":"")};
+const dayKey=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const dayN=t=>E.length?Math.round((dayKey(t)-dayKey(E[0].t))/864e5)+1:1;
+const durata=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60);return h>=48?`${Math.floor(h/24)} giorni e ${h%24} h`:h?`${h} h ${String(m%60).padStart(2,"0")} min`:`${m} min`};
+const quando=t=>new Date(t).toLocaleString("it-IT",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const GR={"1":"ferma","1.25":"+25%","1.5":"+50%","2":"raddoppiato","2.5":"×2,5","3":"triplicato o più"};
+const prevR=(i)=>{for(let j=i-1;j>=0;j--)if(E[j].k==="r")return E[j];return null};
+function whenVal(){const v=$("lbWhen").value;const t=v?new Date(v).getTime():Date.now();$("lbWhen").value="";return isNaN(t)?Date.now():t}
+function add(e){E.push(e);E.sort((a,b)=>a.t-b.t);save();draw()}
+const n0=v=>{const x=parseFloat(v);return isNaN(x)?null:x};
+
+$("lbFromCalc").addEventListener("click",()=>{$("lbFs").value=calc.s;$("lbFf").value=calc.f;$("lbFa").value=calc.a});
+$("lbFr").addEventListener("submit",ev=>{ev.preventDefault();
+  const e={k:"r",t:whenVal(),s:n0($("lbFs").value),f:n0($("lbFf").value),a:n0($("lbFa").value),c:n0($("lbFt").value),fk:$("lbFk").value.trim().slice(0,60)};
+  add(e);st("Rinfresco annotato.");
+});
+$("lbFo").addEventListener("submit",ev=>{ev.preventDefault();
+  add({k:"o",t:whenVal(),g:+$("lbOg").value,od:$("lbOo").value,l:$("lbOl").checked,n:$("lbOn").value.trim().slice(0,200)});
+  $("lbOn").value="";$("lbOl").checked=false;st("Osservazione annotata.");
+});
+$("lbLog").addEventListener("click",ev=>{const b=ev.target.closest("button[data-i]");if(!b)return;
+  const i=+b.dataset.i;lastDel=E.splice(i,1)[0];save();draw();$("lbUndo").hidden=false;st("Voce eliminata.");
+});
+$("lbUndo").addEventListener("click",()=>{if(lastDel){add(lastDel);lastDel=null}$("lbUndo").hidden=true;st("Voce ripristinata.")});
+let resetArm=0;
+$("lbReset").addEventListener("click",()=>{
+  if(Date.now()-resetArm>5000){resetArm=Date.now();$("lbReset").textContent="Sicuro? Premi di nuovo";setTimeout(()=>{$("lbReset").textContent="Ricomincia da zero"},5000);return}
+  E=[];lastDel=null;save();draw();$("lbReset").textContent="Ricomincia da zero";resetArm=0;st("Diario azzerato.");
+});
+function riga(e){
+  if(e.k==="r"){
+    const p=[e.s!=null&&e.f!=null&&e.a!=null?`${num(e.s,1)} g + ${num(e.f,1)} g farina + ${num(e.a,1)} g acqua${e.s?` (1:${num(e.f/e.s,1)}:${num(e.a/e.s,1)})`:""}`:"",e.c!=null?`${num(e.c,1)} °C`:"",e.fk?esc(e.fk):""].filter(Boolean).join(" · ");
+    return `<b>Rinfresco</b>${p?" · "+p:""}`;
+  }
+  const p=[GR[String(e.g)]||"",e.od?esc(e.od):"",e.l?"liquido in superficie":"",e.n?esc(e.n):""].filter(Boolean).join(" · ");
+  return `<b>Osservazione</b> · ${p}`;
+}
+function testo(){
+  return "Diario del licoli (innesco: "+(INN.find(i=>i.id===inn)||INN[0]).n+")\n"+E.map((e,i)=>{
+    const pr=e.k==="o"?prevR(i):null;
+    return `Giorno ${dayN(e.t)}, ${quando(e.t)}${pr?` (${durata(e.t-pr.t)} dal rinfresco)`:""}: ${riga(e).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'")}`;
+  }).join("\n");
+}
+$("lbCopy").addEventListener("click",async()=>{
+  if(!E.length){st("Il diario è vuoto.");return}
+  try{await navigator.clipboard.writeText(testo());st("Diario copiato: incollalo dove vuoi.")}catch{st("Il browser non permette di copiare da qui.")}
+});
+function jar(g){
+  const base=60,h=Math.min(180,base*g),y=230-h;
+  $("lbDough").setAttribute("y",y);$("lbDough").setAttribute("height",h+10);
+  let b="",n=Math.round((g-1)*14)+2,seed=7;
+  const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  for(let i=0;i<n;i++)b+=`<circle cx="${50+rnd()*100}" cy="${y+6+rnd()*(h-10)}" r="${1.5+rnd()*(g>1.6?4:2.5)}"/>`;
+  $("lbBub").innerHTML=b;
+}
+function draw(){
+  const now=Date.now();
+  if(!E.length){$("lbDay").textContent="Non ancora iniziato";$("lbSince").textContent="Annota il primo rinfresco qui sotto: il diario resta in questo browser.";jar(1)}
+  else{
+    $("lbDay").textContent=`Giorno ${dayN(now)}`;
+    let lr=null,lo=null;for(const e of E){if(e.k==="r")lr=e;else lo=e}
+    const g=lo&&(!lr||lo.t>=lr.t)?lo.g:1;jar(g);
+    $("lbSince").textContent=lr?`Ultimo rinfresco ${durata(now-lr.t)} fa${g>1?`, poi ${GR[String(g)]}`:""}.`:"Nessun rinfresco annotato.";
+  }
+  const obs=E.map((e,i)=>[e,i]).filter(([e])=>e.k==="o");
+  $("lbGrow").innerHTML=obs.length?`<p>Crescita annotata</p>`+obs.slice(-12).map(([e,i])=>{const pr=prevR(i);return `<div><span>Giorno ${dayN(e.t)}${pr?` · ${durata(e.t-pr.t)} dopo`:""}</span><i style="width:${Math.min(100,(e.g-1)/2*100)}%;min-width:4px"></i><b>×${num(e.g,2)}</b></div>`}).join(""):"";
+  $("lbLog").innerHTML=E.map((e,i)=>[e,i]).reverse().map(([e,i])=>`<li class="${e.k}"><span>${riga(e)}<small>Giorno ${dayN(e.t)} · ${quando(e.t)}</small></span><button type="button" data-i="${i}" aria-label="Elimina questa voce">Elimina</button></li>`).join("");
+}
+draw();setInterval(draw,30000);
+}
+</script>
+</body></html>

@@ -102,11 +102,11 @@ def pagina_lettura(src, ricette, data_testo):
     corpo = re.sub(r'<script data-own>\s*\{\s*const g=id=>document\.getElementById\(id\);.*?</script>', "", corpo, count=1, flags=re.S)
     corpo = corpo.replace(' data-view="ricettario" hidden', "")
     corpo = corpo.replace('h==="ricettario"?"ricettario":"home"', '"ricettario"')
-    # Le Tabelle merceologiche sono una pagina pubblica a parte (build_tabelle.py).
-    corpo = re.sub(r'<!--tm:(\w+)-->.*?<!--/tm:\1-->', "", corpo, flags=re.S)
-    corpo = corpo.replace('<a href="#home">Home</a><a href="#ricettario">Ricettario</a><a href="#tabelle">Tabelle merceologiche</a>',
-                          '<a href="../">Home</a><a href="./" aria-current="page">Ricettario</a><a href="../tabelle/">Tabelle merceologiche</a>')
-    corpo = corpo.replace('h==="ricettario"||h==="tabelle"?h:"home"', '"ricettario"')
+    # Tabelle merceologiche e Laboratorio sono pagine pubbliche a parte (build_tabelle.py, build_laboratorio.py).
+    corpo = re.sub(r'<!--(tm|lb):(\w+)-->.*?<!--/\1:\2-->', "", corpo, flags=re.S)
+    corpo = corpo.replace('<a href="#home">Home</a><a href="#ricettario">Ricettario</a><a href="#tabelle">Tabelle merceologiche</a><a href="#laboratorio">Laboratorio</a>',
+                          '<a href="../">Home</a><a href="./" aria-current="page">Ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="../laboratorio/">Laboratorio</a>')
+    corpo = corpo.replace('["ricettario","tabelle","laboratorio"].includes(h)?h:"home"', '"ricettario"')
     corpo = corpo.replace('a.getAttribute("href")==="#"+v', 'a.getAttribute("href")==="./"')
     js = json.dumps({"creata": data_testo, "ricette": ricette, "pubblica": True},
                     ensure_ascii=False).replace("<", "\\u003c")

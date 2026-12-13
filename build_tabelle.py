@@ -26,7 +26,7 @@ sec = uno(r'<!--tm:sec-->(.*?)<!--/tm:sec-->').replace(' data-view="tabelle" hid
 js = uno(r'<!--tm:js-->(.*?)<!--/tm:js-->').replace("<script data-own>", "<script>")
 
 dlt = re.search(r'<!--tm:dlt-->(.*?)<!--/tm:dlt-->', src, flags=re.S)
-dlt = dlt.group(1).replace(' data-view="home tabelle"', "").replace("<script data-own>", "<script>") if dlt else ""
+dlt = re.sub(r' data-view="[^"]*"', "", dlt.group(1), count=1).replace("<script data-own>", "<script>") if dlt else ""
 
 html = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
@@ -42,7 +42,7 @@ html = f"""<!DOCTYPE html>
   {hl}
   {logo}
 </div></header>
-<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="./" aria-current="page">Tabelle merceologiche</a></div></nav>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="./" aria-current="page">Tabelle merceologiche</a><a href="../laboratorio/">Laboratorio</a></div></nav>
 {dlt}
 {sec}
 {js}
