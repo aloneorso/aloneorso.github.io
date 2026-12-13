@@ -5,7 +5,8 @@ Uso: python3 build_laboratorio.py PAGINA.html [laboratorio/index.html]
   PAGINA.html  sorgente della pagina Ricettario Orso (artifact), con i blocchi <!--lb:...--> della vista "laboratorio"
 
 Enzimi, lieviti, pre-fermenti e la guida al licoli con calcolatore e diario.
-Il diario resta nel browser di chi lo usa (localStorage, chiave "lab-licoli-v1").
+Il diario e il nome del licoli restano nel browser di chi lo usa (localStorage, chiave "lab-licoli-v1");
+il pulsante "Scarica il planner in Excel" usa la libreria xlsx (SheetJS) da cdnjs, come le Tabelle.
 """
 import re, sys
 
@@ -19,6 +20,7 @@ def uno(pattern):
     return m.group(1) if m.groups() else m.group(0)
 
 fonts = "\n".join(re.findall(r'<link rel="preconnect"[^>]*>|<link href="https://fonts\.googleapis\.com[^>]*>', src))
+xlsx = uno(r'<script data-own src="https://cdnjs\.cloudflare\.com/ajax/libs/xlsx/[^"]+" defer></script>').replace(" data-own", "")
 stile = uno(r'<style>\s*/\* VOICE.*?</style>')
 logo = uno(r'<div class="logo".*?</div>')
 hl = uno(r'<!--lb:hl-->(.*?)<!--/lb:hl-->').replace(' data-view="laboratorio" hidden', "")
@@ -36,6 +38,7 @@ html = f"""<!DOCTYPE html>
 <style>:root{{box-sizing:border-box}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 {fonts}
 {stile}
+{xlsx}
 </head><body>
 <header class="band"><div class="in">
   {hl}

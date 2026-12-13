@@ -312,6 +312,7 @@ button:disabled{opacity:.45;cursor:default}
 @media(min-width:800px){.lbkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lbinn dl{margin:6px 0 0;display:grid;gap:2px}.lbinn dt{font-weight:600;font-size:14px;color:var(--red);margin-top:6px}.lbinn dd{margin:0;font-size:15px}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 </head><body>
 <header class="band"><div class="in">
   <div class="hl"><h1>Laboratorio</h1><p>Enzimi, lieviti, biga, poolish, lievito madre e licoli: come funziona una lievitazione, e una guida con diario per far nascere il tuo licoli.</p></div>
@@ -461,6 +462,7 @@ button:disabled{opacity:.45;cursor:default}
 
       <div class="panel lbdiary">
         <h3>Diario</h3>
+        <label class="f">Come si chiama il tuo licoli?<input type="text" id="lbNome" maxlength="40" placeholder="Dagli un nome" autocomplete="off"></label>
         <label class="f lbwhen">Quando <small>Lascia vuoto per “adesso”; compilalo solo per annotare qualcosa successo prima.</small><input type="datetime-local" id="lbWhen"></label>
         <form id="lbFr" class="lbform">
           <p class="lbft">Rinfresco</p>
@@ -485,7 +487,7 @@ button:disabled{opacity:.45;cursor:default}
         </form>
         <div class="lbgrow" id="lbGrow"></div>
         <ul class="lblog" id="lbLog"></ul>
-        <div class="row"><button type="button" id="lbCopy">Copia il diario</button><button type="button" id="lbUndo" hidden>Annulla l'ultima cancellazione</button><button type="button" id="lbReset">Ricomincia da zero</button></div>
+        <div class="row"><button type="button" class="main" id="lbXls">Scarica il planner in Excel</button><button type="button" id="lbCopy">Copia il diario</button><button type="button" id="lbUndo" hidden>Annulla l'ultima cancellazione</button><button type="button" id="lbReset">Ricomincia da zero</button></div>
         <p class="status" id="lbSt" role="status"></p>
       </div>
 
@@ -623,9 +625,11 @@ rinfresco();
 
 /* diario */
 const KEY="lab-licoli-v1";
-let E=[];try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.e))E=d.e}catch{}
+let E=[],nome="";try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.e))E=d.e;if(d&&typeof d.nome==="string")nome=d.nome.slice(0,40)}catch{}
+$("lbNome").value=nome;
+$("lbNome").addEventListener("input",()=>{nome=$("lbNome").value.trim().slice(0,40);save();draw()});
 let lastDel=null,memOnly=false;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,e:E,inn}))}catch{memOnly=true}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,e:E,inn,nome}))}catch{memOnly=true}}
 const st=t=>{$("lbSt").textContent=t+(memOnly?" Questo browser non salva: il diario sparirà chiudendo la pagina.":"")};
 const dayKey=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
 const dayN=t=>E.length?Math.round((dayKey(t)-dayKey(E[0].t))/864e5)+1:1;
@@ -664,7 +668,7 @@ function riga(e){
   return `<b>Osservazione</b> · ${p}`;
 }
 function testo(){
-  return "Diario del licoli (innesco: "+(INN.find(i=>i.id===inn)||INN[0]).n+")\n"+E.map((e,i)=>{
+  return "Diario del licoli"+(nome?" "+nome:"")+" (innesco: "+(INN.find(i=>i.id===inn)||INN[0]).n+")\n"+E.map((e,i)=>{
     const pr=e.k==="o"?prevR(i):null;
     return `Giorno ${dayN(e.t)}, ${quando(e.t)}${pr?` (${durata(e.t-pr.t)} dal rinfresco)`:""}: ${riga(e).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'")}`;
   }).join("\n");
@@ -672,6 +676,26 @@ function testo(){
 $("lbCopy").addEventListener("click",async()=>{
   if(!E.length){st("Il diario è vuoto.");return}
   try{await navigator.clipboard.writeText(testo());st("Diario copiato: incollalo dove vuoi.")}catch{st("Il browser non permette di copiare da qui.")}
+});
+let dlx=null;
+const salvaX=async(filename,data)=>{
+  if(window.claude){if(!dlx){try{dlx=await claude.use("downloads")}catch{}}if(!dlx)throw{code:"nodl"};return dlx.save({filename,data})}
+  const u=URL.createObjectURL(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));const a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+$("lbXls").addEventListener("click",async()=>{
+  if(!window.XLSX){st("Il modulo Excel non è ancora caricato: riprova tra un attimo.");return}
+  const x=INN.find(i=>i.id===inn)||INN[0],t0=E.length?E[0].t:null;
+  const dt=t=>new Date(t).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const info=[["Licoli",nome||""],["Innesco",x.n],["Inizio",t0?dt(t0):"non ancora iniziato"],["Rinfreschi annotati",E.filter(e=>e.k==="r").length],["Osservazioni annotate",E.filter(e=>e.k==="o").length],["Creato con","Laboratorio di alone.orso"]];
+  const piano=[["Quando","Che cosa fare","Fatto"],...x.d.map(([d,tx])=>[d,tx.replace(/<[^>]+>/g,""),""]),[],["È maturo quando","dopo un rinfresco 1:1:1 almeno raddoppia in circa 6–8 ore a 21–26 °C, per più giorni di fila; è pieno di bolle; profuma di acidulo e di yogurt",""]];
+  const diario=[["Giorno","Data e ora","Tipo","Licoli (g)","Farina (g)","Acqua (g)","Rapporto","Temperatura (°C)","Farina usata","Crescita (volte)","Ore dal rinfresco","Odore","Liquido in superficie","Note"],
+    ...E.map((e,i)=>{const pr=e.k==="o"?prevR(i):null;return [dayN(e.t),dt(e.t),e.k==="r"?"Rinfresco":"Osservazione",e.s??"",e.f??"",e.a??"",e.k==="r"&&e.s&&e.f!=null&&e.a!=null?`1:${+(e.f/e.s).toFixed(1)}:${+(e.a/e.s).toFixed(1)}`:"",e.c??"",e.fk||"",e.k==="o"?e.g:"",pr?+((e.t-pr.t)/36e5).toFixed(1):"",e.od||"",e.k==="o"?(e.l?"sì":"no"):"",e.n||""]})];
+  const wb=XLSX.utils.book_new(),w=(a,cols)=>{const ws=XLSX.utils.aoa_to_sheet(a);ws["!cols"]=cols.map(c=>({wch:c}));return ws};
+  XLSX.utils.book_append_sheet(wb,w(info,[22,40]),"Licoli");
+  XLSX.utils.book_append_sheet(wb,w(piano,[24,90,8]),"Piano");
+  XLSX.utils.book_append_sheet(wb,w(diario,[7,17,13,10,10,10,11,15,20,14,15,18,12,40]),"Diario");
+  const fn=("Licoli "+(nome||"planner")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()+".xlsx";
+  try{await salvaX(fn,new Uint8Array(XLSX.write(wb,{type:"array",bookType:"xlsx"})));st("Planner scaricato: "+fn)}
+  catch(e){st(e?.code==="nodl"?"Da qui il download non è disponibile: usa «Copia il diario».":(e?.code==="cancelled"||e?.code==="declined")?"":"Download non riuscito.")}
 });
 function jar(g){
   const base=60,h=Math.min(180,base*g),y=230-h;
@@ -683,9 +707,9 @@ function jar(g){
 }
 function draw(){
   const now=Date.now();
-  if(!E.length){$("lbDay").textContent="Non ancora iniziato";$("lbSince").textContent="Annota il primo rinfresco qui sotto: il diario resta in questo browser.";jar(1)}
+  if(!E.length){$("lbDay").textContent=nome?nome+": non ancora iniziato":"Non ancora iniziato";$("lbSince").textContent="Annota il primo rinfresco qui sotto: il diario resta in questo browser.";jar(1)}
   else{
-    $("lbDay").textContent=`Giorno ${dayN(now)}`;
+    $("lbDay").textContent=(nome?nome+" · ":"")+`Giorno ${dayN(now)}`;
     let lr=null,lo=null;for(const e of E){if(e.k==="r")lr=e;else lo=e}
     const g=lo&&(!lr||lo.t>=lr.t)?lo.g:1;jar(g);
     $("lbSince").textContent=lr?`Ultimo rinfresco ${durata(now-lr.t)} fa${g>1?`, poi ${GR[String(g)]}`:""}.`:"Nessun rinfresco annotato.";
