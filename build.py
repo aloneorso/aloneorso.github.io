@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera index.html: il Ricettario Orso in sola lettura, cifrato con una password.
 
-Uso: RICETTARIO_PASSWORD='...' python3 build.py PAGINA.html CARTELLA_RICETTE [index.html]
+Uso: RICETTARIO_PASSWORD='...' python3 build.py PAGINA.html CARTELLA_RICETTE [ricettario/index.html]
   PAGINA.html      sorgente della pagina Ricettario Orso (artifact)
   CARTELLA_RICETTE cartella con un file JSON per ricetta (export del database)
 
@@ -96,6 +96,15 @@ def pagina_lettura(src, ricette, data_testo):
                    "<p>Il ricettario di alone.orso: ingredienti a blocchi A, B, C… e preparazione scritta con le lettere. "
                    "Temperature e tempistiche sono sempre indicate per intero.</p>", corpo, count=1, flags=re.S)
     corpo = re.sub(r'<script[^>]*id="offline"[^>]*>.*?</script>', "", corpo, flags=re.S)
+    # Solo la vista Ricettario: la home (teoria, storia, cubo) è pubblica in index.html.
+    corpo = re.sub(r'<div class="hl" data-view="home">.*?</div>', "", corpo, count=1, flags=re.S)
+    corpo = re.sub(r'<section class="band[^"]*"(?: id="gusto")? data-view="home".*?</div></section>', "", corpo, flags=re.S)
+    corpo = re.sub(r'<script data-own>\s*\{\s*const g=id=>document\.getElementById\(id\);.*?</script>', "", corpo, count=1, flags=re.S)
+    corpo = corpo.replace(' data-view="ricettario" hidden', "")
+    corpo = corpo.replace('h==="ricettario"?"ricettario":"home"', '"ricettario"')
+    corpo = corpo.replace('<a href="#home">Home</a><a href="#ricettario">Ricettario</a>',
+                          '<a href="../">Home</a><a href="./" aria-current="page">Ricettario</a>')
+    corpo = corpo.replace('a.getAttribute("href")==="#"+v', 'a.getAttribute("href")==="./"')
     js = json.dumps({"creata": data_testo, "ricette": ricette, "pubblica": True},
                     ensure_ascii=False).replace("<", "\\u003c")
     return ("<!DOCTYPE html>\n<html lang=\"it\"><head><meta charset=\"utf-8\">"
@@ -112,7 +121,7 @@ def main():
     if not pw:
         sys.exit("Manca la password: imposta RICETTARIO_PASSWORD. Niente pubblicato.")
     pagina, cartella = sys.argv[1], sys.argv[2]
-    uscita = sys.argv[3] if len(sys.argv) > 3 else "index.html"
+    uscita = sys.argv[3] if len(sys.argv) > 3 else "ricettario/index.html"
     src = open(pagina, encoding="utf-8").read()
     ricette = carica_ricette(cartella)
     if not ricette:
