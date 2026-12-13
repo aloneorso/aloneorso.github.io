@@ -312,6 +312,13 @@ button:disabled{opacity:.45;cursor:default}
 @media(min-width:800px){.lbkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lbinn dl{margin:6px 0 0;display:grid;gap:2px}.lbinn dt{font-weight:600;font-size:14px;color:var(--red);margin-top:6px}.lbinn dd{margin:0;font-size:15px}
 .lbcome ol,.lbcome ul{margin:0;padding-left:20px}.lbcome li{margin-bottom:8px}
+.lbmic{margin:0;border-radius:10px;overflow:hidden;background:#082a33;color:#e6f6f8}
+.lbmic canvas{display:block;width:100%}
+.lbmic figcaption{display:grid;gap:2px;padding:10px 14px 4px}.lbmic figcaption b{font:700 22px/1.1 "Barlow Condensed",sans-serif}.lbmic figcaption span{font-size:15px;color:#bfe3e8}
+.lbleg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 14px 0;font-size:13px;color:#bfe3e8}.lbleg span{display:inline-flex;align-items:center;gap:6px}
+.lbleg i{display:inline-block;width:12px;height:9px;border-radius:50%}.lbleg i.y{background:#ecdcab}.lbleg i.b{width:16px;height:5px;border-radius:3px;background:#a0e6be}.lbleg i.s{background:rgba(230,240,225,.35);border:1px solid rgba(235,245,235,.6)}.lbleg i.g{background:none;border:1.5px solid #e1faff;width:10px;height:10px}
+.lbmic .lbnote{color:#9fc9cf;padding:6px 14px 14px;margin:0}
+.lbferm{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0 10px;margin-bottom:6px}.lbferm .row{margin-top:6px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 </head><body>
@@ -446,6 +453,13 @@ button:disabled{opacity:.45;cursor:default}
         </div>
       </div>
 
+      <figure class="lbmic">
+        <canvas id="lbMic" role="img" aria-label="Il tuo licoli al microscopio"></canvas>
+        <figcaption><b id="lbMicT">Al microscopio</b><span id="lbMicS"></span></figcaption>
+        <div class="lbleg"><span><i class="y"></i>lieviti</span><span><i class="b"></i>batteri lattici</span><span><i class="s"></i>granuli di amido</span><span><i class="g"></i>bolle di CO₂</span></div>
+        <p class="lbnote">Rappresentazione indicativa, non una simulazione scientifica: quante cellule e quante bolle vedi dipende dal giorno, dalle ore dall'ultimo rinfresco e dall'innesco che hai scelto. Le dimensioni sono in scala: un lievito misura circa 5–10 µm, un batterio lattico 2–5 µm di lunghezza, un granulo di amido di grano fino a circa 30 µm.</p>
+      </figure>
+
       <div class="panel lbcalc">
         <h3>Calcolatore dei rinfreschi</h3>
         <div class="lbmode" role="radiogroup" aria-label="Che cosa vuoi calcolare">
@@ -464,6 +478,11 @@ button:disabled{opacity:.45;cursor:default}
       <div class="panel lbdiary">
         <h3>Diario</h3>
         <label class="f">Come si chiama il tuo licoli?<input type="text" id="lbNome" maxlength="40" placeholder="Dagli un nome" autocomplete="off"></label>
+        <div class="lbferm">
+          <label class="f">I tuoi fermenti<select id="lbFsel"></select></label>
+          <div class="row"><button type="button" class="main" id="lbFsave">Salva il fermento</button><button type="button" id="lbFopen">Apri</button><button type="button" id="lbFnew">Nuovo fermento</button></div>
+          <div class="row"><button type="button" id="lbFexp">Esporta in un file</button><label class="filebtn">Importa da un file<input type="file" id="lbFimp" accept=".json,application/json"></label></div>
+        </div>
         <label class="f lbwhen">Quando <small>Lascia vuoto per “adesso”; compilalo solo per annotare qualcosa successo prima.</small><input type="datetime-local" id="lbWhen"></label>
         <form id="lbFr" class="lbform">
           <p class="lbft">Rinfresco</p>
@@ -515,6 +534,7 @@ button:disabled{opacity:.45;cursor:default}
         <li><b>Scegli l'innesco.</b> “Con che cosa lo fai partire?” cambia il piano giorno per giorno: ogni innesco ha i suoi primi giorni (dosi, cosa aggiungere, quando), poi tutti arrivano agli stessi rinfreschi 1:1:1 e agli stessi segni di maturità.</li>
         <li><b>Calcola il rinfresco.</b> Il calcolatore moltiplica: con rapporto 1:R:R e idratazione H, la farina è R volte il licoli e l'acqua è la farina per H/100. In modalità “Mi serve una quantità” fa il contrario: divide il totale per 1 + R + R×H/100 per trovare quanto licoli tenere.</li>
         <li><b>Annota.</b> Nel diario ci sono due tipi di voce: <b>rinfresco</b> (grammi di licoli, farina e acqua, temperatura, farina usata) e <b>osservazione</b> (quanto è cresciuto, odore, liquido, note). Con “Prendi i numeri dal calcolatore” i grammi si copiano da soli.</li>
+        <li><b>Guardalo al microscopio.</b> L'animazione usa gli stessi dati: con i giorni crescono i lieviti; dopo ogni rinfresco l'attività (e quindi le bolle di CO₂) sale fino a un culmine e poi cala. Il culmine arriva prima quando il licoli è maturo; nei giorni 2–3 della partenza con farina mostra il falso avvio, e con il lievito di birra i lieviti ci sono da subito. È un'illustrazione, non una misura.</li>
         <li><b>Leggi i progressi.</b> Il giorno si conta dal calendario a partire dalla prima voce (il giorno della prima voce è il giorno 1). Per ogni osservazione la pagina calcola quante ore sono passate dall'ultimo rinfresco: così vedi se raddoppia in 6–8 ore. Il barattolo disegna l'ultima crescita annotata rispetto all'elastico, e il conto “ultimo rinfresco … fa” si aggiorna ogni 30 secondi.</li>
       </ol>
     </div>
@@ -524,7 +544,8 @@ button:disabled{opacity:.45;cursor:default}
         <li><b>Dove:</b> nome, innesco scelto e diario si salvano da soli a ogni modifica nella memoria del browser (localStorage), sotto la voce “lab-licoli-v1”. Non serve premere “salva”.</li>
         <li><b>Chi li vede:</b> solo tu, su quel browser e quel dispositivo. Non vengono inviati a nessun server, nemmeno a me: il sito non ha un database.</li>
         <li><b>Quando si perdono:</b> se cancelli i dati di navigazione del sito, se usi la finestra in incognito, o se cambi browser o dispositivo. Il Laboratorio dentro Claude e quello su aloneorso.github.io hanno memorie separate.</li>
-        <li><b>La copia di sicurezza:</b> “Scarica il planner in Excel” crea un file con tre fogli (Licoli, Piano, Diario); “Copia il diario” lo copia come testo. Il file Excel serve da archivio: non si ricarica nella pagina.</li>
+        <li><b>I tuoi fermenti:</b> “Salva il fermento” lo mette nella lista dei fermenti di questo browser (voce “lab-licoli-archivio”); da lì lo riapri con “Apri”, e “Nuovo fermento” ne comincia un altro tenendo il primo in lista.</li>
+        <li><b>La copia di sicurezza:</b> “Esporta in un file” salva il fermento (nome, innesco e diario) in un file .json che con “Importa da un file” riapri su un altro browser o dispositivo. “Scarica il planner in Excel” crea un file con tre fogli (Licoli, Piano, Diario) da leggere o stampare: quello non si ricarica nella pagina.</li>
         <li><b>Cancellare:</b> “Elimina” toglie una voce (con “Annulla” la riprendi); “Ricomincia da zero” chiede una conferma e svuota il diario, ma tiene il nome.</li>
       </ul>
     </div>
@@ -652,11 +673,12 @@ rinfresco();
 
 /* diario */
 const KEY="lab-licoli-v1";
-let E=[],nome="";try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.e))E=d.e;if(d&&typeof d.nome==="string")nome=d.nome.slice(0,40)}catch{}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let E=[],nome="",fid=nid();try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.e))E=d.e;if(d&&typeof d.nome==="string")nome=d.nome.slice(0,40);if(d&&typeof d.id==="string")fid=d.id}catch{}
 $("lbNome").value=nome;
 $("lbNome").addEventListener("input",()=>{nome=$("lbNome").value.trim().slice(0,40);save();draw()});
 let lastDel=null,memOnly=false;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,e:E,inn,nome}))}catch{memOnly=true}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,e:E,inn,nome,id:fid}))}catch{memOnly=true}}
 const st=t=>{$("lbSt").textContent=t+(memOnly?" Questo browser non salva: il diario sparirà chiudendo la pagina.":"")};
 const dayKey=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
 const dayN=t=>E.length?Math.round((dayKey(t)-dayKey(E[0].t))/864e5)+1:1;
@@ -707,7 +729,7 @@ $("lbCopy").addEventListener("click",async()=>{
 let dlx=null;
 const salvaX=async(filename,data)=>{
   if(window.claude){if(!dlx){try{dlx=await claude.use("downloads")}catch{}}if(!dlx)throw{code:"nodl"};return dlx.save({filename,data})}
-  const u=URL.createObjectURL(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));const a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+  const u=URL.createObjectURL(new Blob([data],{type:/\.json$/.test(filename)?"application/json":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));const a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 $("lbXls").addEventListener("click",async()=>{
   if(!window.XLSX){st("Il modulo Excel non è ancora caricato: riprova tra un attimo.");return}
   const x=INN.find(i=>i.id===inn)||INN[0],t0=E.length?E[0].t:null;
@@ -733,6 +755,7 @@ function jar(g){
   $("lbBub").innerHTML=b;
 }
 function draw(){
+  if(window.lbMicAgg)lbMicAgg();
   const now=Date.now();
   if(!E.length){$("lbDay").textContent=nome?nome+": non ancora iniziato":"Non ancora iniziato";$("lbSince").textContent="Annota il primo rinfresco qui sotto: il diario resta in questo browser.";jar(1)}
   else{
@@ -744,6 +767,127 @@ function draw(){
   const obs=E.map((e,i)=>[e,i]).filter(([e])=>e.k==="o");
   $("lbGrow").innerHTML=obs.length?`<p>Crescita annotata</p>`+obs.slice(-12).map(([e,i])=>{const pr=prevR(i);return `<div><span>Giorno ${dayN(e.t)}${pr?` · ${durata(e.t-pr.t)} dopo`:""}</span><i style="width:${Math.min(100,(e.g-1)/2*100)}%;min-width:4px"></i><b>×${num(e.g,2)}</b></div>`}).join(""):"";
   $("lbLog").innerHTML=E.map((e,i)=>[e,i]).reverse().map(([e,i])=>`<li class="${e.k}"><span>${riga(e)}<small>Giorno ${dayN(e.t)} · ${quando(e.t)}</small></span><button type="button" data-i="${i}" aria-label="Elimina questa voce">Elimina</button></li>`).join("");
+}
+/* i tuoi fermenti: archivio nel browser, export e import */
+const AKEY="lab-licoli-archivio";
+let A=[];try{const a=JSON.parse(localStorage.getItem(AKEY)||"[]");if(Array.isArray(a))A=a.filter(x=>x&&typeof x.id==="string"&&Array.isArray(x.e))}catch{}
+const saveA=()=>{try{localStorage.setItem(AKEY,JSON.stringify(A))}catch{memOnly=true}};
+const pulisci=d=>{
+  const s=(v,m)=>typeof v==="string"?v.slice(0,m):"",nn=v=>typeof v==="number"&&isFinite(v)?v:null;
+  const e=(Array.isArray(d.e)?d.e:[]).filter(x=>x&&(x.k==="r"||x.k==="o")&&typeof x.t==="number"&&isFinite(x.t)).slice(0,5000).map(x=>x.k==="r"?{k:"r",t:x.t,s:nn(x.s),f:nn(x.f),a:nn(x.a),c:nn(x.c),fk:s(x.fk,60)}:{k:"o",t:x.t,g:[1,1.25,1.5,2,2.5,3].includes(x.g)?x.g:1,od:s(x.od,40),l:!!x.l,n:s(x.n,200)}).sort((a,b)=>a.t-b.t);
+  return {id:typeof d.id==="string"&&d.id.length<40?d.id:nid(),nome:s(d.nome,40),inn:INN.some(i=>i.id===d.inn)?d.inn:"farina",e};
+};
+const etich=x=>(x.nome||"Senza nome")+(x.e.length?` · dal ${new Date(x.e[0].t).toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})} · ${x.e.length} voci`:" · vuoto");
+function lista(){$("lbFsel").innerHTML=A.length?A.map(x=>`<option value="${esc(x.id)}"${x.id===fid?" selected":""}>${esc(etich(x))}${x.id===fid?" (aperto)":""}</option>`).join(""):`<option value="">Nessun fermento salvato</option>`;$("lbFopen").disabled=!A.length}
+function archivia(){const x={id:fid,nome,inn,e:E.slice(),salvato:Date.now()};const i=A.findIndex(a=>a.id===fid);if(i<0)A.unshift(x);else A[i]=x;saveA();lista()}
+function apri(x){fid=x.id;nome=x.nome;inn=x.inn;E=x.e.slice();lastDel=null;$("lbUndo").hidden=true;$("lbNome").value=nome;const r=document.querySelector(`input[name="lbInn"][value="${inn}"]`);if(r)r.checked=true;innesco();save();draw();lista()}
+$("lbFsave").addEventListener("click",()=>{if(!E.length&&!nome){st("Dai un nome o annota un rinfresco prima di salvare.");return}archivia();st(`Fermento “${nome||"Senza nome"}” salvato in questo browser.`)});
+$("lbFopen").addEventListener("click",()=>{const x=A.find(a=>a.id===$("lbFsel").value);if(!x)return;if(x.id===fid){st("È già aperto.");return}if(E.length||nome)archivia();apri(x);st(`Aperto “${x.nome||"Senza nome"}”. Quello di prima è salvato nella lista.`)});
+$("lbFnew").addEventListener("click",()=>{if(E.length||nome)archivia();apri({id:nid(),nome:"",inn:"farina",e:[]});$("lbNome").focus();st("Nuovo fermento: dagli un nome e annota il primo rinfresco.")});
+$("lbFexp").addEventListener("click",async()=>{
+  if(!E.length&&!nome){st("Non c'è ancora niente da esportare.");return}
+  const dati={tipo:"licoli-alone.orso",v:1,esportato:new Date().toISOString(),id:fid,nome,inn,e:E};
+  const fn=("Licoli "+(nome||"fermento")).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim()+".json";
+  try{await salvaX(fn,new TextEncoder().encode(JSON.stringify(dati,null,1)));st("Fermento esportato: "+fn+". Con “Importa da un file” lo riapri su un altro browser o dispositivo.")}
+  catch(e){st(e?.code==="nodl"?"Da qui il download non è disponibile: usa «Salva il fermento».":(e?.code==="cancelled"||e?.code==="declined")?"":"Esportazione non riuscita.")}
+});
+$("lbFimp").addEventListener("change",async ev=>{
+  const f=ev.target.files[0];ev.target.value="";if(!f)return;
+  try{
+    if(f.size>2e6)throw 0;
+    const d=JSON.parse(await f.text());if(!d||d.tipo!=="licoli-alone.orso")throw 0;
+    const x=pulisci(d);if(x.id===fid)x.id=nid();
+    if(E.length||nome)archivia();
+    A=A.filter(a=>a.id!==x.id);A.unshift({...x,salvato:Date.now()});saveA();apri(x);
+    st(`Importato “${x.nome||"Senza nome"}” con ${x.e.length} voci.`);
+  }catch{st("Questo file non è un fermento esportato dal Laboratorio.")}
+});
+lista();
+
+/* al microscopio */
+{
+const cv=$("lbMic"),cx=cv.getContext("2d"),RM=matchMedia("(prefers-reduced-motion: reduce)");
+let W=0,H=0,S=1,bg=null,cells=[],bubs=[],gran=[],last=0,run=false,vis=true,stato=null,seed=11;
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function calcola(){
+  const now=Date.now();let lr=null;for(const e of E)if(e.k==="r")lr=e;
+  const d=E.length?dayN(now):0,h=lr?(now-lr.t)/36e5:0;
+  const ramp={farina:[3,10],malto:[3,9],yogurt:[3,10],succo:[2,8],birra:[1,10]}[inn]||[3,10];
+  const m=E.length?clamp((d-ramp[0])/(ramp[1]-ramp[0]),0,1):0;
+  const hp=12-6*m,a=!lr?0:h<hp?Math.sin(clamp(h/hp,0,1)*Math.PI/2):clamp(1-(h-hp)/(hp*1.5),.08,1);
+  const fals=(inn==="farina"||inn==="malto")&&d>=2&&d<=3;
+  const yeast=inn==="birra"?Math.max(.75,m):m,bact=E.length?clamp(.25+m*.75,0,1):0;
+  let fase;
+  if(!E.length)fase="Farina e acqua: per ora ci sono solo granuli di amido e qualche cellula dormiente.";
+  else if(!lr)fase="Nessun rinfresco annotato.";
+  else if(fals)fase="Falso avvio: le bolle le fanno i batteri dei primi giorni, non ancora i lieviti.";
+  else if(h<1)fase="Appena rinfrescato: i microbi si stanno svegliando.";
+  else if(h<hp*.8)fase="In fermentazione: gli enzimi tagliano l'amido, i lieviti fanno CO₂.";
+  else if(h<hp*1.4)fase="Al culmine: è il momento di usarlo o rinfrescarlo.";
+  else fase="Ha fame: l'attività cala e l'acidità sale. Rinfrescalo.";
+  if(E.length&&m<.3&&!fals&&inn!=="birra"&&lr)fase+=" I lieviti sono ancora pochi: è presto.";
+  return {d,h,m,a,fals,yeast,bact,fase,lr:!!lr};
+}
+function sfondo(){
+  bg=document.createElement("canvas");bg.width=W*S;bg.height=H*S;const g=bg.getContext("2d");g.scale(S,S);
+  const r=g.createRadialGradient(W*.45,H*.4,0,W*.5,H*.5,Math.max(W,H)*.75);r.addColorStop(0,"#1f6a78");r.addColorStop(.55,"#114552");r.addColorStop(1,"#082a33");g.fillStyle=r;g.fillRect(0,0,W,H);
+  for(let i=0;i<14;i++){const x=rnd()*W,y=rnd()*H,rr=40+rnd()*120,q=g.createRadialGradient(x,y,0,x,y,rr);q.addColorStop(0,"rgba(120,210,220,.10)");q.addColorStop(1,"rgba(120,210,220,0)");g.fillStyle=q;g.fillRect(x-rr,y-rr,rr*2,rr*2)}
+  for(let i=0;i<220;i++){g.fillStyle=`rgba(200,240,245,${.08+rnd()*.25})`;g.beginPath();g.arc(rnd()*W,rnd()*H,rnd()*1.3+.2,0,7);g.fill()}
+}
+const um=()=>W/120; /* il campo è largo circa 120 µm */
+function popola(){
+  stato=calcola();const u=um(),ny=Math.round(2+stato.yeast*14),nb=Math.round(stato.bact*55+(stato.fals?25:0)),ng=Math.round(5-stato.m*2);
+  cells=[];
+  for(let i=0;i<ny;i++)cells.push({t:"y",x:rnd()*W,y:rnd()*H,a:(3+rnd()*2)*u,b:(2.4+rnd()*1.4)*u,r:rnd()*6.3,vr:(rnd()-.5)*.2,bud:rnd()<.25+stato.a*.3?rnd()*.6+.3:0,ph:rnd()*6.3});
+  for(let i=0;i<nb;i++){const coc=(inn==="yogurt"&&i%3===0)||(stato.fals&&i%2===0);cells.push({t:coc?"c":"b",x:rnd()*W,y:rnd()*H,l:(coc?.9:2+rnd()*3)*u,w:(coc?.9:.7)*u,n:1+Math.floor(rnd()*(coc?5:3)),r:rnd()*6.3,vr:(rnd()-.5)*.4,ph:rnd()*6.3})}
+  gran=[];for(let i=0;i<ng;i++)gran.push({x:rnd()*W,y:rnd()*H,a:(9+rnd()*12)*u,b:(6+rnd()*6)*u,r:rnd()*6.3,vr:(rnd()-.5)*.03});
+  bubs=[];
+}
+function misura(){const w=cv.clientWidth;if(!w)return;W=w;H=Math.round(w*9/16);S=Math.min(2,devicePixelRatio||1);cv.width=W*S;cv.height=H*S;cv.style.height=H+"px";sfondo();popola();frame(performance.now(),true)}
+function ell(x,y,a,b,r){cx.beginPath();cx.ellipse(x,y,a,b,r,0,7)}
+function frame(t,once){
+  const dt=Math.min(50,t-last||16)/1000;last=t;
+  cx.setTransform(S,0,0,S,0,0);cx.drawImage(bg,0,0,W,H);
+  const act=stato?stato.a:0,mot=RM.matches?0:1;
+  for(const g of gran){g.r+=g.vr*dt*mot;ell(g.x,g.y,g.a,g.b,g.r);cx.fillStyle=`rgba(230,240,225,${.08+.06*(1-act)})`;cx.fill();cx.strokeStyle="rgba(235,245,235,.22)";cx.lineWidth=1;cx.stroke();ell(g.x-g.a*.1,g.y-g.b*.1,g.a*.08,g.b*.08,g.r);cx.fillStyle="rgba(255,255,255,.18)";cx.fill()}
+  for(const c of cells){
+    c.ph+=dt*mot;c.x+=Math.sin(c.ph*1.3)*.15*mot+ (c.t!=="y"?Math.cos(c.ph*.7)*.12*mot:0);c.y+=Math.cos(c.ph*1.1)*.12*mot-.02*mot;c.r+=c.vr*dt*mot;
+    if(c.x<-30)c.x=W+20;if(c.x>W+30)c.x=-20;if(c.y<-30)c.y=H+20;if(c.y>H+30)c.y=-20;
+    if(c.t==="y"){
+      const q=cx.createRadialGradient(c.x-c.a*.3,c.y-c.b*.3,0,c.x,c.y,c.a);q.addColorStop(0,"rgba(250,245,215,.95)");q.addColorStop(.7,"rgba(225,205,150,.75)");q.addColorStop(1,"rgba(190,160,100,.55)");
+      ell(c.x,c.y,c.a,c.b,c.r);cx.fillStyle=q;cx.fill();cx.strokeStyle="rgba(255,250,225,.8)";cx.lineWidth=1.2;cx.stroke();
+      ell(c.x+Math.cos(c.r)*c.a*.15,c.y+Math.sin(c.r)*c.a*.15,c.a*.38,c.b*.38,c.r);cx.fillStyle="rgba(150,175,170,.45)";cx.fill();
+      if(c.bud){const k=c.bud*(1+.1*Math.sin(c.ph*.3)),bx=c.x+Math.cos(c.r)*c.a*(1+k*.55),by=c.y+Math.sin(c.r)*c.a*(1+k*.55);ell(bx,by,c.a*k*.5,c.b*k*.5,c.r);cx.fillStyle="rgba(240,230,190,.85)";cx.fill();cx.stroke()}
+    }else{
+      cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.fillStyle=c.t==="c"?"rgba(170,235,200,.85)":"rgba(160,230,190,.8)";cx.strokeStyle="rgba(220,255,235,.7)";cx.lineWidth=.8;
+      for(let k=0;k<c.n;k++){const ox=(k-(c.n-1)/2)*(c.l+c.w*.6);cx.beginPath();if(c.t==="c")cx.arc(ox,0,c.w,0,7);else if(cx.roundRect)cx.roundRect(ox-c.l/2,-c.w,c.l,c.w*2,c.w);else cx.rect(ox-c.l/2,-c.w,c.l,c.w*2);cx.fill();cx.stroke()}
+      cx.restore();
+    }
+  }
+  if(stato&&stato.lr&&mot){
+    const rate=(stato.a*(.6*stato.yeast+.15*stato.bact)+(stato.fals?.9*stato.a+.4:0))*6;
+    if(rnd()<rate*dt&&bubs.length<60){const big=rnd();bubs.push({x:rnd()*W,y:H+10,r:(2+big*big*14)*um()/2,v:20+rnd()*25,ph:rnd()*6})}
+  }
+  for(const b of bubs){b.y-=b.v*dt*mot*(1+b.r/20);b.ph+=dt*2;b.r*=1+.02*dt;const x=b.x+Math.sin(b.ph)*3;
+    const q=cx.createRadialGradient(x-b.r*.35,b.y-b.r*.35,b.r*.1,x,b.y,b.r);q.addColorStop(0,"rgba(255,255,255,.35)");q.addColorStop(.75,"rgba(170,230,240,.06)");q.addColorStop(1,"rgba(220,250,255,.55)");
+    cx.beginPath();cx.arc(x,b.y,b.r,0,7);cx.fillStyle=q;cx.fill();cx.strokeStyle="rgba(225,250,255,.7)";cx.lineWidth=1;cx.stroke()}
+  bubs=bubs.filter(b=>b.y+b.r>-5);
+  const L=10*um();cx.fillStyle="rgba(235,250,252,.9)";cx.fillRect(W-L-14,H-16,L,3);cx.font="600 12px Barlow,sans-serif";cx.textAlign="right";cx.fillText("10 µm",W-14,H-22);
+  if(!once&&run)requestAnimationFrame(frame);
+}
+function aggiorna(){
+  const old=stato;stato=calcola();
+  if(!old||Math.abs(old.m-stato.m)>.05||old.fals!==stato.fals||Math.round(old.yeast*14)!==Math.round(stato.yeast*14)||!!old.lr!==stato.lr){seed=11+E.length;popola()}
+  $("lbMicT").textContent=(nome||"Il tuo licoli")+" al microscopio";
+  $("lbMicS").textContent=(stato.lr?`Giorno ${stato.d} · ${durata(stato.h*36e5)} dal rinfresco · `:"")+stato.fase;
+  if(RM.matches)frame(performance.now(),true);
+}
+function avvia(){const on=vis&&!document.hidden&&!RM.matches;if(on&&!run){run=true;last=performance.now();requestAnimationFrame(frame)}else if(!on)run=false}
+const roMic=new ResizeObserver(misura);roMic.observe(cv);
+const ioMic=new IntersectionObserver(es=>{vis=es[0].isIntersecting;avvia()});ioMic.observe(cv);
+document.addEventListener("visibilitychange",avvia);RM.addEventListener?.("change",()=>{avvia();frame(performance.now(),true)});
+window.lbMicAgg=aggiorna;
 }
 draw();setInterval(draw,30000);
 }
