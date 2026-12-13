@@ -132,8 +132,9 @@ button:disabled{opacity:.45;cursor:default}
 .tgme{margin-top:18px}
 .tgfood input{flex:1 1 12em;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
 .tgbar{position:relative}.tgdots{position:absolute;left:8px;right:8px;top:-2px;height:0;pointer-events:none}
-.tgdots i{position:absolute;top:0;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#ffd21f;border:1.5px solid #6b5200}
-.tgdots i.on{width:15px;height:15px;margin-left:-7.5px;top:-2px;border-width:2px}
+.tgdots i{position:absolute;top:0;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#ffd21f;border:1.5px solid #6b5200;opacity:.35}
+.tgwhen li:not(:has(b+b)){opacity:1}.tgwhen li.old{opacity:.5}
+.tgdots i.on{opacity:1;z-index:1;width:15px;height:15px;margin-left:-7.5px;top:-2px;border-width:2px}
 .tgwhen{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:2px}
 .tgwhen li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:3px 0}.tgwhen b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .nav.band{background:#0b0f14;padding-block:0}
@@ -403,7 +404,7 @@ const gone=u=>tau(u)*Math.log(10);
 function dots(){
   const all=items(),cur=all[sel],show=cmpL.filter(x=>all.includes(x));if(cur&&!show.includes(cur))show.push(cur);
   g("tgDots").innerHTML=show.map(it=>`<i class="${it===cur?"on":""}" style="left:${(Math.min(30,gone(it[4]))/30*100).toFixed(1)}%"></i>`).join("");
-  g("tgWhen").innerHTML=show.slice().sort((a,b)=>gone(a[4])-gone(b[4])).map(it=>{const s=gone(it[4]);return`<li><span>${it===cur?"<b>":""}${hx(it[0])}${it===cur?"</b>":""}</span><b>${s>30?"oltre 30 s":`scompare a ${Math.max(1,Math.round(s))} s`}</b></li>`}).join("");
+  g("tgWhen").innerHTML=show.slice().sort((a,b)=>gone(a[4])-gone(b[4])).map(it=>{const s=gone(it[4]);return`<li${it===cur?"":" class=\"old\""}><span>${it===cur?"<b>":""}${hx(it[0])}${it===cur?"</b>":""}</span><b>${s>30?"oltre 30 s":`scompare a ${Math.max(1,Math.round(s))} s`}</b></li>`}).join("");
 }
 function chips(){
   g("tgList").innerHTML=items().map((it,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sel}">${hx(it[0])}</button>`).join("");
