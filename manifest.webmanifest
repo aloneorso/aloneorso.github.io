@@ -1,0 +1,25 @@
+{
+  "name": "alone.orso · Gusto e tridimensionalità",
+  "short_name": "alone.orso",
+  "description": "La teoria del gusto in tre dimensioni, il Ricettario, le Tabelle merceologiche e il Laboratorio di alone.orso. Funziona anche offline.",
+  "lang": "it",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f14",
+  "theme_color": "#1d3f6e",
+  "categories": ["food", "education", "lifestyle"],
+  "icons": [
+    {"src": "/icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icone/icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "/icone/icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name": "Ricettario", "url": "/ricettario/", "icons": [{"src": "/icone/icona-192.png", "sizes": "192x192"}]},
+    {"name": "Tabelle merceologiche", "short_name": "Tabelle", "url": "/tabelle/", "icons": [{"src": "/icone/icona-192.png", "sizes": "192x192"}]},
+    {"name": "Laboratorio", "url": "/laboratorio/", "icons": [{"src": "/icone/icona-192.png", "sizes": "192x192"}]}
+  ]
+}

@@ -9,6 +9,7 @@ Il diario e il nome del licoli restano nel browser di chi lo usa (localStorage, 
 il pulsante "Scarica il planner in Excel" usa la libreria xlsx (SheetJS) da cdnjs, come le Tabelle.
 """
 import re, sys
+from pwa import HEAD_PWA
 
 src = open(sys.argv[1], encoding="utf-8").read()
 out = sys.argv[2] if len(sys.argv) > 2 else "laboratorio/index.html"
@@ -33,6 +34,7 @@ dlt = re.sub(r' data-view="[^"]*"', "", dlt.group(1), count=1).replace("<script 
 html = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{HEAD_PWA}
 <title>Laboratorio · alone.orso</title>
 <meta name="description" content="Enzimi della panificazione (amilasi, lipasi, proteasi, glucosio ossidasi), lieviti e batteri lattici, lievito di birra fresco e secco con convertitore, biga, poolish, lievito madre e licoli. Guida giorno per giorno, calcolatore dei rinfreschi e diario per far nascere il proprio licoli.">
 <style>:root{{box-sizing:border-box}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>

@@ -10,6 +10,7 @@ senza la password non si legge nulla. La password non viene mai salvata nel repo
 """
 import base64, datetime, glob, hashlib, json, os, re, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from pwa import HEAD_PWA
 
 ITERAZIONI = 1_000_000
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
@@ -23,6 +24,7 @@ CSS_LETTURA = """<style id="sola-lettura">
 LUCCHETTO = """<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+__PWA__
 <meta name="robots" content="noindex,nofollow">
 <meta name="sorgente" content="__HASH__">
 <title>Ricettario Orso</title>
@@ -143,7 +145,7 @@ def main():
     ct = AESGCM(key).encrypt(iv, html.encode("utf-8"), None)
     e = lambda b: base64.b64encode(b).decode()
     dati = json.dumps({"salt": e(salt), "iv": e(iv), "ct": e(ct), "it": ITERAZIONI})
-    out = LUCCHETTO.replace("__HASH__", impronta).replace("__DATI__", dati)
+    out = LUCCHETTO.replace("__PWA__", HEAD_PWA).replace("__HASH__", impronta).replace("__DATI__", dati)
     with open(uscita, "w", encoding="utf-8") as fh:
         fh.write(out)
     print(f"{uscita}: {len(ricette)} ricette cifrate, {len(out)//1024} KB")
