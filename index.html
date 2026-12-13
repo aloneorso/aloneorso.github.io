@@ -147,6 +147,56 @@ button:disabled{opacity:.45;cursor:default}
 .tgnin{margin:0;padding:16px 18px 18px;border-top:2px dashed var(--line);background:color-mix(in srgb,var(--green) 9%,var(--bg))}
 .tgnin h3{color:var(--green)}.tgnin p{margin:0 0 10px;font-size:16px;line-height:1.7}
 .tgbal td{text-align:left;white-space:normal}.tgbal thead th{font-weight:700;background:var(--bg)}.tgbal tbody th{font-weight:600}
+/* TABELLE MERCEOLOGICHE */
+.tm{max-width:1240px;margin:auto;display:grid;gap:18px}
+.tmbar{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.tmbar{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.tm select,.tm input[type=number]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.tm label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.tmalg{display:flex;flex-wrap:wrap;gap:6px}
+.tmalg button{font-weight:500;font-size:14px;min-height:38px;padding:0 12px;border-color:var(--line)}
+.tmalg button[data-s="senza"]{border-color:var(--green);color:var(--green);font-weight:700}
+.tmalg button[data-s="con"]{background:var(--ink);color:var(--bg);font-weight:700}
+.tmrng{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tmrng select{flex:1 1 14em}.tmrng input{width:7em}
+.tm details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+.tm summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;min-height:48px;display:flex;align-items:center}
+.tm summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tmcols{display:grid;gap:14px 24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));padding-bottom:16px}
+.tmcols fieldset{border:0;margin:0;padding:0}
+.tmcols legend{font:700 17px "Barlow Condensed",sans-serif;color:var(--red);margin-bottom:4px;padding:0}
+.tmcols label{display:flex;gap:8px;align-items:center;min-height:32px;font-size:15px;cursor:pointer}
+.tmcols input{width:18px;height:18px;accent-color:var(--red);flex:none}
+.tmpre{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px}
+.tmpre button{font-size:14px;min-height:38px}
+.tmhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.tmhead p{margin:0;font-weight:600}
+.tmwrap{overflow:auto;max-height:75vh;border:1.5px solid var(--ink);border-radius:4px}
+.tmt{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tmt th,.tmt td{padding:6px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.tmt thead th{position:sticky;top:0;background:var(--panel);z-index:1;border-top:0;vertical-align:bottom;white-space:normal;min-width:5.5em;font-weight:600}
+.tmt thead th button{all:unset;cursor:pointer;display:block;text-align:inherit}
+.tmt thead th button:focus-visible{outline:3px solid var(--red)}
+.tmt thead th small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.tmt th[aria-sort=ascending] button::after{content:" ▲";color:var(--red)}.tmt th[aria-sort=descending] button::after{content:" ▼";color:var(--red)}
+.tmt .n{text-align:left;white-space:normal;min-width:12em}
+.tmt tbody .n button{all:unset;cursor:pointer;font-weight:600;color:var(--ink)}
+.tmt tbody .n button:hover{color:var(--red)}.tmt tbody .n button:focus-visible{outline:3px solid var(--red)}
+.tmt tbody .n small{display:block;color:var(--mute);font-size:13px}
+.tmt td.a{text-align:left;white-space:normal;min-width:10em;font-size:13px}
+.tmt tbody tr:hover{background:color-mix(in srgb,var(--red) 6%,transparent)}
+.tmt .tr{color:var(--mute)}
+.tmdet{background:var(--bg);border:1.5px solid var(--ink);border-radius:4px;padding:18px clamp(14px,3vw,28px)}
+.tmdet h2{font-size:clamp(28px,4vw,40px)}
+.tmdet .meta{color:var(--mute);margin:4px 0 14px}
+.tmdg{display:grid;gap:18px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.tmdg table{border-collapse:collapse;width:100%;font-size:15px}
+.tmdg caption{text-align:left;font:700 18px "Barlow Condensed",sans-serif;color:var(--red);padding-bottom:4px}
+.tmdg th,.tmdg td{padding:4px 6px;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.tmdg td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tmnote{font-size:14px;color:var(--mute);max-width:90ch}
+.tmnote p{margin:0 0 6px}
+.tmmore{justify-self:center}
 </style>
 </head><body>
 <header class="band"><div class="in">
@@ -156,11 +206,12 @@ button:disabled{opacity:.45;cursor:default}
    <span class="wm"><span style="color:#f1f4f7">alone</span><span style="color:#39ff88">.orso</span><i></i></span>
   </div>
 </div></header>
-<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a></div></nav>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="tabelle/">Tabelle merceologiche</a></div></nav>
 <section class="band" aria-labelledby="pgH"><div class="pages">
   <h2 id="pgH">Le pagine</h2>
   <div class="pglist">
     <a class="pg" href="ricettario/"><h3>Ricettario</h3><p>Le ricette con gli ingredienti a lettere, temperature e tempi sempre scritti, valori nutrizionali e allergeni.</p></a>
+    <a class="pg" href="tabelle/"><h3>Tabelle merceologiche</h3><p>Circa 900 alimenti per 100 g con proteine, grassi, carboidrati, fibre, omega 3, 6 e 9, minerali, vitamine e allergeni. Ricerca, filtri ed export Excel.</p></a>
   </div>
 </div></section>
 <section class="band tg" id="gusto" aria-labelledby="tgH"><div class="in">

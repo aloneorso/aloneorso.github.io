@@ -27,7 +27,7 @@ gusto = uno(r'<section class="band tg" id="gusto".*?</div></section>')
 cubo = uno(r'<script data-own>\s*\{\s*const g=id=>document\.getElementById\(id\);.*?</script>')
 
 # Link del sito statico: le pagine sono cartelle.
-pagine = pagine.replace('href="#ricettario"', 'href="ricettario/"')
+pagine = pagine.replace('href="#ricettario"', 'href="ricettario/"').replace('href="#tabelle"', 'href="tabelle/"')
 home_hl = home_hl.replace(' data-view="home"', "")
 pagine = pagine.replace(' data-view="home"', "")
 gusto = gusto.replace(' data-view="home"', "")
@@ -46,7 +46,7 @@ html = f"""<!DOCTYPE html>
   {home_hl}
   {logo}
 </div></header>
-<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a></div></nav>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="tabelle/">Tabelle merceologiche</a></div></nav>
 {pagine}
 {gusto}
 {cubo}

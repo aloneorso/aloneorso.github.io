@@ -5,4 +5,6 @@ Sito personale di alone.orso: https://aloneorso.github.io
 - `index.html` — la home pubblica: la teoria del gusto in tre dimensioni, i cenni storici e il cubo 3D, con la zona "Le pagine" dove si aggiungono i link alle altre pagine. Si genera con `python3 build_home.py PAGINA.html` partendo dal Ricettario in Claude.
 - `ricettario/` — il Ricettario Orso, protetto da password. Le ricette sono cifrate (AES-256-GCM, chiave da PBKDF2-SHA256): senza la password non si leggono. `build.py` genera la pagina; la password non viene mai salvata qui.
 
+- `tabelle/` — le Tabelle merceologiche, pubbliche: 900 alimenti del CREA (Tabelle di composizione degli alimenti) per 100 g, con ricerca, filtri, scelta delle colonne, allergeni ed export Excel. La pagina si genera con `python3 build_tabelle.py PAGINA.html`; i dati (`tabelle/alimenti.json`) con `python3 crea_alimenti.py crea_alimenti_grezzo.json`. Campi in `tabelle_campi.py`, regole degli allergeni in `tabelle_allergeni.py`. Per aggiungere alimenti si aggiungono righe al file grezzo.
+
 Per una nuova pagina: una cartella `nome/index.html`, un link nella barra `.nav` e una scheda `.pg` in "Le pagine" (in Claude e qui).
