@@ -76,6 +76,11 @@ button:disabled{opacity:.45;cursor:default}
 .steps li::before{content:counter(s);font:700 22px/1.2 "Barlow Condensed",sans-serif;color:var(--red)}
 .steps .l{width:27px;height:27px;font-size:16px;vertical-align:-6px;margin:0 1px}
 .steps li.cook{background:var(--heat);color:var(--heatink);border-radius:6px;padding-inline:8px;border-bottom:0;margin-top:4px;font-weight:600}
+.cott{margin-top:18px;border:2px solid var(--heatink);border-radius:8px;padding:12px 16px 14px;background:var(--heat);color:var(--heatink)}
+.cott h3{margin:0 0 6px;color:inherit}
+.cott ul{list-style:none;margin:0;padding:0}
+.cott li{padding:4px 0;font-size:16px}
+.cott li.hot{font:700 22px/1.25 "Barlow Condensed",sans-serif}
 .notes{margin-top:16px;font-size:15px;background:var(--heat);color:var(--heatink);padding:8px 12px;border-radius:6px}
 #list .grp{font:700 18px "Barlow Condensed",sans-serif;color:var(--red);padding:12px 4px 4px;border-top:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
@@ -203,6 +208,8 @@ button:disabled{opacity:.45;cursor:default}
 .tmnote{font-size:14px;color:var(--mute);max-width:90ch}
 .tmnote p{margin:0 0 6px}
 .tmmore{justify-self:center}
+.tmt,.tmdet,#tmN{-webkit-user-select:none;user-select:none}
+a.filebtn{text-decoration:none;background:#ffd21f;color:#1a1400;border-color:#ffd21f}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 </head><body>
@@ -227,7 +234,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="tmcols" id="tmCols"></div>
   </details>
   <div id="tmDet" hidden></div>
-  <div class="tmhead"><p id="tmN" aria-live="polite">Carico le tabelle…</p><div class="row" style="margin:0"><button id="tmXls" class="main">Scarica Excel</button><button id="tmCopy">Copia per Excel</button><button id="tmReset">Azzera filtri</button></div></div>
+  <div class="tmhead"><p id="tmN" aria-live="polite">Carico le tabelle…</p><div class="row" style="margin:0"><button id="tmXls" class="main">Scarica Excel</button><a class="filebtn" id="tmCoffee" target="_blank" rel="noopener" hidden>Offrimi un caffè</a><button id="tmReset">Azzera filtri</button></div></div>
   <div class="status" id="tmSt" style="margin:0"></div>
   <div class="tmwrap"><table class="tmt" id="tmT"><thead></thead><tbody></tbody></table></div>
   <button class="tmmore" id="tmMore" hidden>Mostra altri</button>
@@ -318,18 +325,25 @@ $("tmT").tBodies[0].onclick=e=>{const b=e.target.closest("button[data-c]");if(b)
 function detail(code){
   const a=D.alimenti.find(x=>x.c===code);if(!a)return;const al=ALN();
   const g=D.gruppi.map(([gk,gl])=>{const r=D.campi.filter(c=>c.g===gk&&a.v[c.k]!=null&&a.v[c.k]!=="");return r.length?`<table><caption>${esc(gl)}</caption>${r.map(c=>`<tr><th>${esc(c.l)}</th><td>${esc(fmt(a.v[c.k]))} ${esc(c.u)}</td></tr>`).join("")}</table>`:""}).join("");
-  $("tmDet").innerHTML=`<div class="tmdet"><div class="tmhead"><h2>${esc(a.n)}</h2><button id="tmClose">Chiudi</button></div><p class="meta">${esc(a.cat)}${a.en?" · "+esc(a.en):""}${a.sci?" · <i>"+esc(a.sci)+"</i>":""}${a.ed?" · parte edibile "+esc(a.ed):""}${a.por?" · porzione "+esc(a.por):""} · <a href="https://www.alimentinutrizione.it/tabelle-nutrizionali/${encodeURIComponent(a.c)}">scheda CREA ${esc(a.c)}</a></p><p><b>Allergeni:</b> ${a.al.length?a.al.map(k=>`<span class="alg">${esc(al[k])}</span>`).join(" "):"nessuno dei 14 gruppi"}</p><div class="tmdg">${g}</div></div>`;
-  $("tmDet").hidden=false;$("tmClose").onclick=()=>{$("tmDet").hidden=true};$("tmDet").scrollIntoView({behavior:"smooth",block:"start"});
+  $("tmDet").innerHTML=`<div class="tmdet"><div class="tmhead"><h2>${esc(a.n)}</h2><div class="row" style="margin:0"><button id="tmCopy1">Copia per Excel</button><button id="tmClose">Chiudi</button></div></div><p class="status" id="tmSt1" style="margin:0"></p><p class="meta">${esc(a.cat)}${a.en?" · "+esc(a.en):""}${a.sci?" · <i>"+esc(a.sci)+"</i>":""}${a.ed?" · parte edibile "+esc(a.ed):""}${a.por?" · porzione "+esc(a.por):""} · <a href="https://www.alimentinutrizione.it/tabelle-nutrizionali/${encodeURIComponent(a.c)}">scheda CREA ${esc(a.c)}</a></p><p><b>Allergeni:</b> ${a.al.length?a.al.map(k=>`<span class="alg">${esc(al[k])}</span>`).join(" "):"nessuno dei 14 gruppi"}</p><div class="tmdg">${g}</div></div>`;
+  $("tmDet").hidden=false;$("tmClose").onclick=()=>{$("tmDet").hidden=true};$("tmCopy1").onclick=()=>copy1(a);$("tmDet").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function rows(){
   const C=cols.map(k=>D.campi.find(c=>c.k===k)),al=ALN();
   const head=["Codice CREA","Alimento","Categoria",...C.map(c=>`${c.l} (${c.u})`),"Allergeni"];
   return[head,...F.map(a=>[a.c,a.n,a.cat,...C.map(c=>{const v=a.v[c.k];return v==null?"":v}),a.al.map(k=>al[k]).join(", ")])];
 }
-$("tmCopy").onclick=async()=>{
-  const t=rows().map(r=>r.map(x=>typeof x==="number"?String(x).replace(".",","):String(x).replace(/[\t\n]/g," ")).join("\t")).join("\n");
-  try{await navigator.clipboard.writeText(t);$("tmSt").textContent=`Copiati ${F.length} alimenti: in Excel clicca la prima casella e incolla.`}catch{$("tmSt").textContent="Copia non riuscita in questo browser."}
-};
+async function copy1(a){
+  const al=ALN(),r=[["Alimento",a.n],["Categoria",a.cat],["Codice CREA",a.c],["Allergeni",a.al.map(k=>al[k]).join(", ")||"nessuno dei 14 gruppi"],["",""],["Voce (per 100 g)","Valore","Unità"]];
+  for(const c of D.campi){const v=a.v[c.k];if(v==null||v==="")continue;r.push([c.l,typeof v==="number"?String(v).replace(".",","):v,c.u])}
+  r.push(["",""],["Fonte","CREA, Tabelle di composizione degli alimenti (2019)"]);
+  try{await navigator.clipboard.writeText(r.map(x=>x.join("\t")).join("\n"));$("tmSt1").textContent="Copiato: in Excel clicca la prima casella e incolla."}catch{$("tmSt1").textContent="Copia non riuscita in questo browser."}
+}
+const PAYPAL="";
+if(/^https:\/\/(www\.)?paypal\.(me|com)\//.test(PAYPAL)){$("tmCoffee").href=PAYPAL;$("tmCoffee").hidden=false}
+// Deterrente: niente selezione né Ctrl+C sul contenuto delle tabelle (i campi di ricerca restano liberi)
+for(const ev of["copy","cut","dragstart"])$("tm").addEventListener(ev,e=>{if(!e.target.closest("input,select,textarea"))e.preventDefault()});
+$("tm").addEventListener("contextmenu",e=>{if(e.target.closest(".tmt,.tmdet"))e.preventDefault()});
 $("tmXls").onclick=async()=>{
   if(!window.XLSX){$("tmSt").textContent="Il modulo Excel non è ancora pronto, riprova tra un attimo.";return}
   try{
