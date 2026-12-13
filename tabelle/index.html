@@ -339,7 +339,7 @@ async function copy1(a){
   r.push(["",""],["Fonte","CREA, Tabelle di composizione degli alimenti (2019)"]);
   try{await navigator.clipboard.writeText(r.map(x=>x.join("\t")).join("\n"));$("tmSt1").textContent="Copiato: in Excel clicca la prima casella e incolla."}catch{$("tmSt1").textContent="Copia non riuscita in questo browser."}
 }
-const PAYPAL="";
+const PAYPAL="https://www.paypal.me/DanieleSerrani";
 if(/^https:\/\/(www\.)?paypal\.(me|com)\//.test(PAYPAL)){$("tmCoffee").href=PAYPAL;$("tmCoffee").hidden=false}
 // Deterrente: niente selezione né Ctrl+C sul contenuto delle tabelle (i campi di ricerca restano liberi)
 for(const ev of["copy","cut","dragstart"])$("tm").addEventListener(ev,e=>{if(!e.target.closest("input,select,textarea"))e.preventDefault()});
