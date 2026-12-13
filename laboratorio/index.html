@@ -310,6 +310,7 @@ button:disabled{opacity:.45;cursor:default}
 .lbkey h3{font-size:30px}
 .lbkey .eq{font:700 19px/1.25 "Barlow Condensed",sans-serif;color:var(--red);margin:2px 0 6px}
 @media(min-width:800px){.lbkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lbinn dl{margin:6px 0 0;display:grid;gap:2px}.lbinn dt{font-weight:600;font-size:14px;color:var(--red);margin-top:6px}.lbinn dd{margin:0;font-size:15px}
 </style>
 </head><body>
 <header class="band"><div class="in">
@@ -409,6 +410,12 @@ button:disabled{opacity:.45;cursor:default}
 
   <div class="lbmiog">
     <div>
+      <div class="panel lbinn">
+        <h3>Con che cosa lo fai partire?</h3>
+        <div class="lbmode" id="lbInnS" role="radiogroup" aria-label="Innesco del licoli"></div>
+        <div id="lbInnI" aria-live="polite"></div>
+        <p class="lbnote">Uno studio su sourdough avviati con frutta, fiori e altri inneschi ha trovato che i microbi finali dipendono poco da come si parte (con le mele compaiono in più i batteri acetici): contano farina, temperatura e rinfreschi. Il poolish invece nasce sempre col lievito di birra, fresco o secco: per passare dall'uno all'altro usa il convertitore.</p>
+      </div>
       <h3>Giorno per giorno</h3>
       <ol class="lbdays" id="lbDays"></ol>
       <div class="panel lbsign">
@@ -503,6 +510,10 @@ button:disabled{opacity:.45;cursor:default}
     <li>Brevetto US 4522832, <a href="https://patents.google.com/patent/US4522832" target="_blank" rel="noopener">Lactase-containing baking formulations</a> (lattasi negli impasti con latticini).</li>
     <li>McKenney E.A. et al., <a href="https://peerj.com/articles/16163" target="_blank" rel="noopener">Sourdough starters exhibit similar succession patterns but develop flour-specific climax communities</a>, PeerJ, 2023 (cosa succede nei primi 14 giorni, pH).</li>
     <li>Carbonetto B. et al., <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7074792/" target="_blank" rel="noopener">Interactions between Kazachstania humilis yeast species and lactic acid bacteria in sourdough</a>, Microorganisms, 2020 (lieviti e batteri lattici, omo ed eterofermentanti).</li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/27240218/" target="_blank" rel="noopener">Evolution of sourdough microbiota in spontaneous sourdoughs started with different plant materials</a>, International Journal of Food Microbiology, 2016 (innesco e flora finale).</li>
+    <li>Wink D., <a href="https://thefreshloaf.com/node/10901" target="_blank" rel="noopener">The Pineapple Juice Solution</a>, The Fresh Loaf (falso avvio da Leuconostoc, metodo col succo).</li>
+    <li>Sourdough FAQ di D. Greenwood, <a href="https://nyx.org/~dgreenw/howdowildandcommercialyeas.html" target="_blank" rel="noopener">How do wild and commercial yeast differ?</a> (lievito di birra e acidità).</li>
+    <li>Understanding Ingredients for the Canadian Baker, <a href="https://ecampusontario.pressbooks.pub/ingredients/chapter/malt/" target="_blank" rel="noopener">Malt</a> (malto diastasico, dosi nel pane).</li>
     <li>American Society for Microbiology, <a href="https://asm.org/articles/2020/june/the-sourdough-microbiome" target="_blank" rel="noopener">The Sourdough Microbiome</a>, 2020.</li>
     <li>King Arthur Baking, <a href="https://www.kingarthurbaking.com/recipes/sourdough-starter-recipe" target="_blank" rel="noopener">Sourdough Starter</a> e <a href="https://www.kingarthurbaking.com/recipes/feeding-and-maintaining-your-sourdough-starter-recipe" target="_blank" rel="noopener">Feeding and Maintaining Your Sourdough Starter</a> (rinfreschi giorno per giorno, maturità, frigorifero).</li>
     <li>Dissapore, <a href="https://www.dissapore.com/cucina/biga-e-poolish-fatti-in-casa-senza-errori/" target="_blank" rel="noopener">Biga e poolish senza errori</a> (standard Giorilli, tabella del poolish) e <a href="https://www.dissapore.com/cucina/lievito-madre-come-rinfrescarlo/" target="_blank" rel="noopener">Come rinfrescare il lievito madre</a> (solido e liquido, temperature).</li>
@@ -553,7 +564,36 @@ const DAYS=[
  ["Giorni 7 – 14","Raddoppia in 6–8 ore per più giorni di fila e profuma di yogurt: è maturo. In uno studio della North Carolina State University gli starter erano stabili entro il decimo giorno."],
  ["Poi","Passa al mantenimento (più sotto, “Quando è pronto”) e usalo nelle ricette."]
 ];
-$("lbDays").innerHTML=DAYS.map(([d,t])=>`<li><b>${d}</b><p>${t}</p></li>`).join("");
+const DOPO=DAYS.slice(1);
+const INN=[
+ {id:"farina",n:"Solo farina e acqua",a:"Niente: lieviti e batteri lattici sono già nella farina, sui chicchi.",pro:"È il metodo classico e il più studiato: con rinfreschi regolari diventa stabile in circa 10–14 giorni.",con:"Nei giorni 2–3 c'è spesso il “falso avvio”: tante bolle, poi niente per qualche giorno.",d:DAYS},
+ {id:"succo",n:"Succo acido (ananas, arancia, mela)",a:"Acidità, non microbi: il succo abbassa subito il pH. I lieviti sono già nella farina.",pro:"Impedisce il falso avvio: il batterio che fa le prime bolle (Leuconostoc) non cresce in ambiente acido. È il metodo di Debra Wink, molto seguito.",con:"I primi giorni non si toglie niente, quindi il volume cresce; servono succhi senza zucchero aggiunto.",d:[
+  ["Giorni 1 – 3","Ogni giorno aggiungi 2 cucchiai di farina integrale e 2 cucchiai di succo d'ananas (o d'arancia, o sidro di mele) a quello che c'è già, senza togliere niente. Il succo è acido: abbassa subito il pH e blocca i batteri delle bolle false."],
+  ["Dal giorno 4","Una volta al giorno tieni circa 55 g e aggiungi 28 g di farina integrale e 28 g di acqua (la dose originale: 2 once di starter, 1 di farina, 1 di acqua). Di solito i lieviti si svegliano al giorno 3–4 d'estate e al 4–5 d'inverno."],
+  ["Quando cresce ogni giorno","Passa ai rinfreschi 1:1:1 ogni 12 ore, come nella versione classica, finché raddoppia in 6–8 ore per più giorni di fila."],
+  DAYS[5]]},
+ {id:"malto",n:"Malto diastasico",a:"Enzimi (α- e β-amilasi), non microbi: trasformano più amido in zuccheri.",pro:"Più cibo per lieviti e batteri, utile soprattutto con farine bianche povere di enzimi.",con:"Non porta lieviti e non evita il falso avvio. Troppo rende l'impasto molle e appiccicoso: ne basta un pizzico.",d:[
+  ["Giorno 1","50 g di farina integrale, 50 g di acqua e mezzo grammo di malto diastasico (un pizzico, circa l'1% della farina: nel pane si usa tra 0,5 e 2%). Copri e lascia 24 ore a 21–26 °C."],
+  ["Giorni 2 – 4","Come nella versione classica (tieni 50 g, aggiungi 50 + 50 g), con un pizzico di malto a ogni rinfresco."],
+  ["Dal giorno 5","Solo farina e acqua: a quel punto gli zuccheri li fanno già gli enzimi della farina e i microbi. Prosegui come nella versione classica."],
+  ...DAYS.slice(4)]},
+ {id:"yogurt",n:"Fermenti lattici vivi (yogurt)",a:"Batteri del latte (Streptococcus thermophilus, Lactobacillus bulgaricus) e un po' di acidità.",pro:"Lo yogurt è acido: come il succo abbassa il pH all'inizio.",con:"Sono batteri adattati al latte, non quelli tipici del lievito naturale: nessuno studio dimostra che restino nel licoli. La flora finale la decidono farina e rinfreschi.",d:[
+  ["Giorno 1","50 g di farina integrale, 40 g di acqua e un cucchiaio (circa 15 g) di yogurt bianco intero con fermenti vivi, senza zucchero. Copri e lascia 24 ore a 21–26 °C."],
+  ...DOPO]},
+ {id:"birra",n:"Lievito di birra (fresco o secco)",a:"Saccharomyces cerevisiae coltivato: il lievito del commercio.",pro:"Cresce già dal primo giorno.",con:"All'inizio è lievito di birra, non licoli: il lievito del commercio sopporta poco l'acidità e i lieviti selvatici, più resistenti, lo sostituiscono col tempo. Per avere il vero licoli servono comunque le stesse 1–2 settimane di rinfreschi.",d:[
+  ["Giorno 1","50 g di farina, 50 g di acqua tiepida e pochissimo lievito: per esempio 1 g di lievito fresco o 0,3 g di istantaneo (vedi il convertitore). È una dose indicativa: non esiste uno standard. In poche ore cresce, ma è merito del lievito di birra."],
+  ["Giorni 2 – 6","Rinfreschi 1:1:1 ogni 12 ore senza aggiungere altro lievito. Man mano che i batteri lattici acidificano, il lievito di birra rallenta: è normale che cresca meno dei primi giorni."],
+  DAYS[4],DAYS[5]]}
+];
+let inn="farina";try{const d=JSON.parse(localStorage.getItem("lab-licoli-v1")||"null");if(d&&INN.some(x=>x.id===d.inn))inn=d.inn}catch{}
+$("lbInnS").innerHTML=INN.map(x=>`<label><input type="radio" name="lbInn" value="${x.id}"${x.id===inn?" checked":""}> ${x.n}</label>`).join("");
+function innesco(){
+  const x=INN.find(i=>i.id===inn)||INN[0];
+  $("lbDays").innerHTML=x.d.map(([d,t])=>`<li><b>${d}</b><p>${t}</p></li>`).join("");
+  $("lbInnI").innerHTML=`<dl><dt>Che cosa aggiunge</dt><dd>${x.a}</dd><dt>A favore</dt><dd>${x.pro}</dd><dt>Contro</dt><dd>${x.con}</dd></dl>`;
+}
+document.querySelectorAll('input[name="lbInn"]').forEach(r=>r.addEventListener("change",()=>{inn=r.value;innesco();try{const d=JSON.parse(localStorage.getItem("lab-licoli-v1")||"null")||{v:1,e:[]};d.inn=inn;localStorage.setItem("lab-licoli-v1",JSON.stringify(d))}catch{}}));
+innesco();
 
 /* convertitore lievito di birra */
 const YT=[["lievito fresco",1],["secco attivo",.5],["secco istantaneo",1/3]];
@@ -585,7 +625,7 @@ rinfresco();
 const KEY="lab-licoli-v1";
 let E=[];try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.e))E=d.e}catch{}
 let lastDel=null,memOnly=false;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,e:E}))}catch{memOnly=true}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,e:E,inn}))}catch{memOnly=true}}
 const st=t=>{$("lbSt").textContent=t+(memOnly?" Questo browser non salva: il diario sparirà chiudendo la pagina.":"")};
 const dayKey=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
 const dayN=t=>E.length?Math.round((dayKey(t)-dayKey(E[0].t))/864e5)+1:1;
@@ -624,7 +664,7 @@ function riga(e){
   return `<b>Osservazione</b> · ${p}`;
 }
 function testo(){
-  return "Diario del licoli\n"+E.map((e,i)=>{
+  return "Diario del licoli (innesco: "+(INN.find(i=>i.id===inn)||INN[0]).n+")\n"+E.map((e,i)=>{
     const pr=e.k==="o"?prevR(i):null;
     return `Giorno ${dayN(e.t)}, ${quando(e.t)}${pr?` (${durata(e.t-pr.t)} dal rinfresco)`:""}: ${riga(e).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'")}`;
   }).join("\n");
