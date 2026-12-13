@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tabelle merceologiche · alone.orso</title>
+<meta name="description" content="Tabelle di composizione di circa 900 alimenti per 100 g (fonte CREA): proteine, grassi, carboidrati, fibre, omega 3, 6 e 9, minerali, vitamine e i 14 allergeni del Reg. UE 1169/2011. Ricerca, filtri ed export Excel.">
+<style>:root{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, cucina professionale
+   IDEA la comanda appesa al passe: ingredienti come ciotole della mise en place, ognuna con la sua lettera
+   PICTURE la scheda ricetta stessa, grande, con le lettere come gettoni
+   COLOUR bianco farina, inchiostro nero, blu profondo, verde basilico, giallo burro per la cottura
+   TYPE Barlow Condensed + Barlow
+   LAYOUT laptop: colonna stretta (incolla + archivio) e comanda larga; telefono: titolo, comanda, incolla, archivio */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151515);--ink:light-dark(#141414,#f2f0ec);--mute:light-dark(#5e5e5e,#a9a6a0);--line:light-dark(#dedad3,#34322f);--panel:light-dark(#f5f3ef,#1e1d1b);--red:light-dark(#1d3f6e,#7fa8e0);--band:light-dark(#1d3f6e,#14294a);--green:light-dark(#2f6b2a,#7cc46f);--heat:light-dark(#fff1c2,#3a3016);--heatink:light-dark(#6b4a00,#ffd36b);--chip:light-dark(#141414,#f2f0ec);--chipink:light-dark(#fff,#151515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--band);color:#fff;padding-block:22px 18px}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
+header h1{font-size:clamp(34px,5vw,48px)}
+header p{margin:0;max-width:52ch;opacity:.92}
+header .in{align-items:center}
+.hl{flex:1 1 320px}
+.logo{display:flex;align-items:center;gap:12px;background:#0b0f14;border-radius:14px;padding:10px 18px 10px 12px;flex:none}
+.logo svg{width:76px;height:69px;display:block}
+.wm{font:800 24px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.5px;display:flex;align-items:center;white-space:nowrap}
+.wm i{display:block;width:10px;height:22px;background:#39ff88;margin-left:4px}
+@media(max-width:480px){.logo svg{width:56px;height:51px}.wm{font-size:19px}.wm i{height:18px;width:8px}}
+main{max-width:1240px;margin:auto;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,360px) minmax(0,1fr)}#side{order:0}#card{order:1}}
+@media(max-width:899px){#card{order:0}#side{order:1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel h2{font-size:22px;margin-bottom:8px}
+textarea{width:100%;min-height:180px;font:16px/1.45 Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+input[type=search]{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,.filebtn{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.main{background:var(--ink);color:var(--bg)}
+button:hover,.filebtn:hover{border-color:var(--red)}
+button:focus-visible,.filebtn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.status{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.4em}
+.status.err{color:var(--red)}
+#list{list-style:none;margin:10px 0 0;padding:0;max-height:420px;overflow:auto}
+#list li{border-top:1px solid var(--line)}
+#list button{width:100%;border:0;border-radius:0;justify-content:space-between;background:none;padding:0 4px;text-align:left;font-weight:500}
+#list button[aria-current=true]{color:var(--red);font-weight:700}
+.ast{color:#e8590c;font-weight:800;font-size:20px;line-height:0;margin-left:4px;vertical-align:-2px}
+#list small{color:var(--mute);font-weight:400;white-space:nowrap}
+.empty{color:var(--mute);font-size:15px;margin:10px 0 0}
+/* comanda */
+.ticket{border:1.5px solid var(--ink);border-radius:4px;background:var(--bg);position:relative;padding:22px clamp(16px,3vw,32px) 28px}
+.ticket::before{content:"";position:absolute;left:50%;top:-9px;width:62px;height:16px;margin-left:-31px;background:var(--line);border-radius:3px}
+.thead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:start;border-bottom:2px dashed var(--line);padding-bottom:14px}
+.thead h2{font-size:clamp(32px,4.4vw,46px)}
+.tag{font:600 13px Barlow,sans-serif;color:var(--green);margin-bottom:4px}
+.heat{display:flex;flex-wrap:wrap;gap:8px}
+.heat span{background:var(--heat);color:var(--heatink);font:700 20px "Barlow Condensed",sans-serif;padding:6px 12px;border-radius:6px;white-space:nowrap}
+.cols{display:grid;gap:24px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.cols h3{font-size:22px;margin-bottom:10px}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.ing li.cont{border-top:0;margin-top:-1px;padding-top:2px}
+.ing li:has(+li.cont){border-bottom-style:dotted}
+.l.blank{background:none}
+.ing b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.l{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--chipink);font:700 18px/1 "Barlow Condensed",sans-serif;flex:none}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:17px}
+.steps li::before{content:counter(s);font:700 22px/1.2 "Barlow Condensed",sans-serif;color:var(--red)}
+.steps .l{width:27px;height:27px;font-size:16px;vertical-align:-6px;margin:0 1px}
+.steps li.cook{background:var(--heat);color:var(--heatink);border-radius:6px;padding-inline:8px;border-bottom:0;margin-top:4px;font-weight:600}
+.notes{margin-top:16px;font-size:15px;background:var(--heat);color:var(--heatink);padding:8px 12px;border-radius:6px}
+#list .grp{font:700 18px "Barlow Condensed",sans-serif;color:var(--red);padding:12px 4px 4px;border-top:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.f{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+.f small{font-weight:400;color:var(--mute);display:block}
+.f input,.f textarea{display:block;width:100%;margin-top:4px;font:16px/1.45 Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.f textarea{min-height:0;resize:vertical}
+.two{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(12em,1fr))}
+#lock{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:grid;place-items:center;padding:16px;z-index:10}
+#lock[hidden]{display:none}
+.nutri{margin-top:22px;border-top:2px dashed var(--line);padding-top:16px}
+.nutri h3{font-size:22px;margin-bottom:10px}
+.nutri h4{font:700 17px "Barlow Condensed",sans-serif;margin:0 0 8px}
+.ngrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.ngrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.ntab{border-collapse:collapse;width:100%;font-size:15px;border:1.5px solid var(--ink)}
+.ntab caption{text-align:left;font-weight:600;padding:0 0 6px}
+.ntab th,.ntab td{padding:5px 10px;border-top:1px solid var(--line);text-align:left;font-weight:500}
+.ntab td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ntab tr.sub th{padding-left:22px;font-weight:400;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.alg{background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:4px 10px;border-radius:999px}
+.lockbox{background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;padding:20px;width:min(360px,100%)}
+.lockbox h2{font-size:26px;margin-bottom:12px}
+.lockbox input{width:100%;font:18px Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sample{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:600px){.ticket{padding-inline:14px}.steps li{font-size:16px}}
+.tgl{color:#fff;font-weight:600;text-underline-offset:3px}
+.tg{background:var(--panel);border-top:1px solid var(--line)}
+.tg>.in{max-width:1240px;margin:auto;display:grid;gap:24px 40px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:900px){.tg>.in{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.tg .cube{position:sticky;top:16px}}
+.tg h2{font-size:clamp(32px,4.4vw,48px);margin-bottom:10px}
+.tg h3{font-size:22px;margin-bottom:8px}
+.tg .by{color:var(--mute);margin:0 0 14px}
+.tgtxt p{max-width:62ch}
+.axes{list-style:none;padding:0;margin:16px 0}
+.axes li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+.axes .k{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--red)}
+.cube{background:var(--bg);border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+#tgCv{display:block;width:100%;aspect-ratio:1/1;max-height:620px;touch-action:none;cursor:grab}
+#tgCv:active{cursor:grabbing}#tgCv:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.tgctl{display:grid;gap:8px;padding:14px 16px 16px;border-top:2px dashed var(--line)}
+.tg label{font-weight:600;font-size:15px}.tg label span{font-weight:400;color:var(--mute)}
+.tg input[type=range]{width:100%;accent-color:var(--red);min-height:32px;margin:0 0 6px}
+#tgInfo{min-height:4.6em;margin:0;font-size:15px}
+.tgchips{display:flex;flex-wrap:wrap;gap:6px}
+.tgchips button{font-weight:500;font-size:14px;padding:0 12px;border-color:var(--line)}
+.tgchips button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
+.tgme{margin-top:18px}
+.nav.band{background:#0b0f14;padding-block:0}
+.nav .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:4px}
+.nav a{color:#f1f4f7;text-decoration:none;font:600 16px Barlow,sans-serif;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-bottom:3px solid transparent}
+.nav a:hover{color:#39ff88}.nav a[aria-current=page]{border-bottom-color:#39ff88}
+.nav a:focus-visible{outline:3px solid #39ff88;outline-offset:-3px}
+.pages{max-width:1240px;margin:auto}.pages h2{font-size:30px;margin-bottom:12px}
+.pglist{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.pg{display:block;border:1.5px solid var(--ink);border-radius:4px;padding:18px 20px;color:var(--ink);text-decoration:none;background:var(--bg)}
+.pg:hover{border-color:var(--red)}.pg:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pg h3{font-size:28px}.pg p{margin:6px 0 0;color:var(--mute)}
+.hen{position:relative;background:var(--heat);color:var(--heatink);font-weight:700;padding:0 4px;border-radius:4px;cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.hen:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hen .pop{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:5;width:min(270px,78vw);background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:10px 12px;font-weight:400;font-size:14px;line-height:1.45;box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 18%,transparent)}
+.hen .pop svg{display:block;width:100%;height:auto;color:var(--red);margin-bottom:6px}
+.hen:hover .pop,.hen:focus .pop{display:block}
+.tgtime{list-style:none;padding:0;margin:10px 0 0;border-left:2px solid var(--red)}
+.tgtime li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:6px 0 6px 14px}
+.tgtime b{font:700 19px/1.2 "Barlow Condensed",sans-serif;color:var(--red)}
+@media(max-width:480px){.tgtime li{grid-template-columns:minmax(0,1fr);gap:0}}
+.tgnin{margin:0;padding:16px 18px 18px;border-top:2px dashed var(--line);background:color-mix(in srgb,var(--green) 9%,var(--bg))}
+.tgnin h3{color:var(--green)}.tgnin p{margin:0 0 10px;font-size:16px;line-height:1.7}
+.tgbal td{text-align:left;white-space:normal}.tgbal thead th{font-weight:700;background:var(--bg)}.tgbal tbody th{font-weight:600}
+/* TABELLE MERCEOLOGICHE */
+.tm{max-width:1240px;margin:auto;display:grid;gap:18px}
+.tmbar{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){.tmbar{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.tm select,.tm input[type=number]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.tm label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.tmalg{display:flex;flex-wrap:wrap;gap:6px}
+.tmalg button{font-weight:500;font-size:14px;min-height:38px;padding:0 12px;border-color:var(--line)}
+.tmalg button[data-s="senza"]{border-color:var(--green);color:var(--green);font-weight:700}
+.tmalg button[data-s="con"]{background:var(--ink);color:var(--bg);font-weight:700}
+.tmrng{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tmrng select{flex:1 1 14em}.tmrng input{width:7em}
+.tm details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 16px}
+.tm summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;min-height:48px;display:flex;align-items:center}
+.tm summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tmcols{display:grid;gap:14px 24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));padding-bottom:16px}
+.tmcols fieldset{border:0;margin:0;padding:0}
+.tmcols legend{font:700 17px "Barlow Condensed",sans-serif;color:var(--red);margin-bottom:4px;padding:0}
+.tmcols label{display:flex;gap:8px;align-items:center;min-height:32px;font-size:15px;cursor:pointer}
+.tmcols input{width:18px;height:18px;accent-color:var(--red);flex:none}
+.tmpre{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px}
+.tmpre button{font-size:14px;min-height:38px}
+.tmhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.tmhead p{margin:0;font-weight:600}
+.tmwrap{overflow:auto;max-height:75vh;border:1.5px solid var(--ink);border-radius:4px}
+.tmt{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tmt th,.tmt td{padding:6px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.tmt thead th{position:sticky;top:0;background:var(--panel);z-index:1;border-top:0;vertical-align:bottom;white-space:normal;min-width:5.5em;font-weight:600}
+.tmt thead th button{all:unset;cursor:pointer;display:block;text-align:inherit}
+.tmt thead th button:focus-visible{outline:3px solid var(--red)}
+.tmt thead th small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.tmt th[aria-sort=ascending] button::after{content:" ▲";color:var(--red)}.tmt th[aria-sort=descending] button::after{content:" ▼";color:var(--red)}
+.tmt .n{text-align:left;white-space:normal;min-width:12em}
+.tmt tbody .n button{all:unset;cursor:pointer;font-weight:600;color:var(--ink)}
+.tmt tbody .n button:hover{color:var(--red)}.tmt tbody .n button:focus-visible{outline:3px solid var(--red)}
+.tmt tbody .n small{display:block;color:var(--mute);font-size:13px}
+.tmt td.a{text-align:left;white-space:normal;min-width:10em;font-size:13px}
+.tmt tbody tr:hover{background:color-mix(in srgb,var(--red) 6%,transparent)}
+.tmt .tr{color:var(--mute)}
+.tmdet{background:var(--bg);border:1.5px solid var(--ink);border-radius:4px;padding:18px clamp(14px,3vw,28px)}
+.tmdet h2{font-size:clamp(28px,4vw,40px)}
+.tmdet .meta{color:var(--mute);margin:4px 0 14px}
+.tmdg{display:grid;gap:18px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.tmdg table{border-collapse:collapse;width:100%;font-size:15px}
+.tmdg caption{text-align:left;font:700 18px "Barlow Condensed",sans-serif;color:var(--red);padding-bottom:4px}
+.tmdg th,.tmdg td{padding:4px 6px;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.tmdg td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tmnote{font-size:14px;color:var(--mute);max-width:90ch}
+.tmnote p{margin:0 0 6px}
+.tmmore{justify-self:center}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+</head><body>
+<header class="band"><div class="in">
+  <div class="hl"><h1>Tabelle merceologiche</h1><p>Composizione di circa 900 alimenti per 100 g: macronutrienti, grassi e omega, minerali, vitamine e i 14 allergeni. Fonte: CREA.</p></div>
+  <div class="logo" role="img" aria-label="Logo alone.orso: orso con cappello da cuoco">
+   <svg viewBox="40 50 320 290" aria-hidden="true"><circle cx="105" cy="162" r="38" fill="#151c24" stroke="#39ff88" stroke-width="5"/><circle cx="295" cy="162" r="38" fill="#151c24" stroke="#39ff88" stroke-width="5"/><circle cx="105" cy="162" r="17" fill="#39ff88" fill-opacity=".25"/><circle cx="295" cy="162" r="17" fill="#39ff88" fill-opacity=".25"/><ellipse cx="200" cy="232" rx="118" ry="104" fill="#151c24" stroke="#39ff88" stroke-width="5"/><ellipse cx="200" cy="274" rx="54" ry="40" fill="#1d2630" stroke="#39ff88" stroke-width="3"/><path d="M146 204 L170 218 L146 232" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M232 233 L260 233" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="round"/><ellipse cx="200" cy="254" rx="17" ry="12" fill="#39ff88"/><path d="M200 266 L200 278 M200 278 Q186 292 172 281 M200 278 Q214 292 228 281" fill="none" stroke="#39ff88" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="152" cy="108" r="28" fill="#f1f4f7"/><circle cx="248" cy="108" r="28" fill="#f1f4f7"/><circle cx="200" cy="92" r="36" fill="#f1f4f7"/><rect x="150" y="108" width="100" height="42" rx="6" fill="#f1f4f7"/><rect x="148" y="140" width="104" height="16" rx="5" fill="#cfd6dd"/><path d="M176 118 L176 140 M200 118 L200 140 M224 118 L224 140" stroke="#cfd6dd" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+   <span class="wm"><span style="color:#f1f4f7">alone</span><span style="color:#39ff88">.orso</span><i></i></span>
+  </div>
+</div></header>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="./" aria-current="page">Tabelle merceologiche</a></div></nav>
+<div class="band"><div class="tm" id="tm">
+  <div class="tmbar">
+    <div><label class="lb" for="tmQ">Cerca un alimento</label><input type="search" id="tmQ" placeholder="Es. ceci, parmigiano, salmone" autocomplete="off"></div>
+    <div><label class="lb" for="tmCat">Categoria</label><select id="tmCat" style="width:100%"><option value="">Tutte le categorie</option></select></div>
+  </div>
+  <div><span class="lb" id="tmAlL">Allergeni (Reg. UE 1169/2011, Allegato II): tocca una volta per «senza», due per «con»</span><div class="tmalg" id="tmAl" role="group" aria-labelledby="tmAlL"></div></div>
+  <div><label class="lb" for="tmRk">Filtra per valore (per 100 g)</label><div class="tmrng"><select id="tmRk"><option value="">Nessun filtro</option></select><input type="number" id="tmMin" placeholder="da" step="any" aria-label="Valore minimo"><input type="number" id="tmMax" placeholder="a" step="any" aria-label="Valore massimo"></div></div>
+  <details id="tmColsD"><summary>Scegli i valori da mostrare</summary>
+    <div><label class="lb" for="tmCq" style="margin-top:4px">Cerca una voce</label><input type="search" id="tmCq" placeholder="Es. omega, ferro, colesterolo" autocomplete="off"></div>
+    <div class="tmpre" style="margin-top:10px"><button data-p="base">Essenziali</button><button data-p="grassi">Grassi e omega</button><button data-p="min">Minerali</button><button data-p="vit">Vitamine</button><button data-p="tutti">Tutti</button><button data-p="nessuno">Nessuno</button></div>
+    <div class="tmcols" id="tmCols"></div>
+  </details>
+  <div id="tmDet" hidden></div>
+  <div class="tmhead"><p id="tmN" aria-live="polite">Carico le tabelle…</p><div class="row" style="margin:0"><button id="tmXls" class="main">Scarica Excel</button><button id="tmCopy">Copia per Excel</button><button id="tmReset">Azzera filtri</button></div></div>
+  <div class="status" id="tmSt" style="margin:0"></div>
+  <div class="tmwrap"><table class="tmt" id="tmT"><thead></thead><tbody></tbody></table></div>
+  <button class="tmmore" id="tmMore" hidden>Mostra altri</button>
+  <div class="tmnote">
+    <p><b>Fonte:</b> CREA, Centro di ricerca Alimenti e Nutrizione, <a href="https://www.alimentinutrizione.it/sezioni/tabelle-nutrizionali">Tabelle di composizione degli alimenti</a> (aggiornamento 2019). Valori per 100 g di parte edibile; «tr» = tracce; casella vuota = dato non disponibile.</p>
+    <p>Gli acidi grassi sono in % sul totale degli acidi grassi, come nelle tabelle CREA. Omega 3 = linolenico + EPA + DHA; omega 6 = linoleico + arachidonico; omega 9 = oleico. Il sale è calcolato dal sodio (sodio × 2,5).</p>
+    <p>HDL e LDL non compaiono perché sono valori del sangue, non degli alimenti: per gli alimenti si usano colesterolo e profilo dei grassi.</p>
+    <p>Gli allergeni indicano la presenza dovuta alla natura dell'alimento o alla sua ricetta tipica. Per i prodotti confezionati fa fede l'etichetta, comprese le tracce da contaminazione.</p>
+  </div>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const LS="tm.v1";
+let D=null, F=[], cols=[], sortK="", sortDir=1, shown=100, alS={};
+let st={};try{st=JSON.parse(localStorage.getItem(LS)||"{}")}catch{}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify({cols,alS,cat:$("tmCat").value}))}catch{}};
+const num=v=>typeof v==="number"?v:(v==="tr"?0:null);
+const fmt=(v,u)=>{if(v==null||v==="")return"";if(v==="tr")return"tr";const d=Math.abs(v)>=100?0:Math.abs(v)>=10?1:2;return(+v.toFixed(d)).toLocaleString("it-IT")};
+let dl=null;
+const save2=async(filename,data)=>{
+  if(window.claude){if(!dl){try{dl=await claude.use("downloads")}catch{}}if(!dl)throw{code:"nodl"};return dl.save({filename,data})}
+  const u=URL.createObjectURL(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));const a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+if(window.claude)(async()=>{try{dl=await claude.use("downloads")}catch{}})();
+
+function preset(p){
+  const c=D.campi;
+  if(p==="tutti")return c.map(x=>x.k);
+  if(p==="nessuno")return[];
+  if(p==="base")return c.filter(x=>x.base).map(x=>x.k);
+  return c.filter(x=>x.g===p).map(x=>x.k).concat(p==="grassi"?["lip","col"]:[]);
+}
+function init(){
+  const cats=[...new Set(D.alimenti.map(a=>a.cat))].sort((a,b)=>a.localeCompare(b,"it"));
+  $("tmCat").insertAdjacentHTML("beforeend",cats.map(c=>`<option>${esc(c)}</option>`).join(""));
+  if(st.cat&&cats.includes(st.cat))$("tmCat").value=st.cat;
+  $("tmRk").insertAdjacentHTML("beforeend",D.campi.map(c=>`<option value="${esc(c.k)}">${esc(c.l)} (${esc(c.u)})</option>`).join(""));
+  const known=new Set(D.campi.map(c=>c.k));
+  cols=Array.isArray(st.cols)?st.cols.filter(k=>known.has(k)):preset("base");
+  alS=st.alS&&typeof st.alS==="object"?st.alS:{};
+  $("tmAl").innerHTML=D.allergeni.map(([k,l])=>`<button data-k="${esc(k)}">${esc(l)}</button>`).join("");
+  paintAl();
+  $("tmCols").innerHTML=D.gruppi.map(([g,gl])=>`<fieldset><legend>${esc(gl)}</legend>${D.campi.filter(c=>c.g===g).map(c=>`<label data-s="${esc(norm(c.l+" "+(c.alt||"")))}"><input type="checkbox" value="${esc(c.k)}">${esc(c.l)} <small style="color:var(--mute)">${esc(c.u)}</small></label>`).join("")}</fieldset>`).join("");
+  paintCols();
+  run();
+}
+function paintAl(){for(const b of $("tmAl").children){const s=alS[b.dataset.k]||"";b.dataset.s=s;const l=D.allergeni.find(a=>a[0]===b.dataset.k)[1];b.textContent=(s?s+" ":"")+(s?l.toLowerCase():l);b.setAttribute("aria-pressed",s?"true":"false")}}
+function paintCols(){for(const i of $("tmCols").querySelectorAll("input"))i.checked=cols.includes(i.value)}
+$("tmAl").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k,s=alS[k]||"";alS[k]=s===""?"senza":s==="senza"?"con":"";if(!alS[k])delete alS[k];paintAl();save();shown=100;run()};
+$("tmCols").onchange=e=>{const v=e.target.value;cols=D.campi.map(c=>c.k).filter(k=>k===v?e.target.checked:cols.includes(k));save();draw()};
+document.querySelector(".tmpre").onclick=e=>{const b=e.target.closest("button");if(!b)return;cols=preset(b.dataset.p);paintCols();save();draw()};
+$("tmCq").oninput=()=>{const q=norm($("tmCq").value.trim());for(const l of $("tmCols").querySelectorAll("label"))l.hidden=!!q&&!l.dataset.s.includes(q);for(const f of $("tmCols").querySelectorAll("fieldset"))f.hidden=![...f.querySelectorAll("label")].some(l=>!l.hidden)};
+for(const id of["tmQ","tmMin","tmMax"])$(id).oninput=()=>{shown=100;run()};
+for(const id of["tmCat","tmRk"])$(id).onchange=()=>{shown=100;save();run()};
+$("tmReset").onclick=()=>{$("tmQ").value="";$("tmCat").value="";$("tmRk").value="";$("tmMin").value="";$("tmMax").value="";alS={};paintAl();save();shown=100;run()};
+$("tmMore").onclick=()=>{shown+=200;draw()};
+
+function run(){
+  const q=norm($("tmQ").value.trim()).split(/\s+/).filter(Boolean), cat=$("tmCat").value, rk=$("tmRk").value;
+  const mn=$("tmMin").value===""?null:+$("tmMin").value, mx=$("tmMax").value===""?null:+$("tmMax").value;
+  F=D.alimenti.filter(a=>{
+    if(cat&&a.cat!==cat)return false;
+    if(q.length){const h=a._h||(a._h=norm(a.n+" "+a.cat+" "+(a.en||"")+" "+(a.sci||"")));if(!q.every(w=>h.includes(w)))return false}
+    for(const k in alS){const has=a.al.includes(k);if(alS[k]==="senza"&&has)return false;if(alS[k]==="con"&&!has)return false}
+    if(rk&&(mn!=null||mx!=null)){const v=num(a.v[rk]);if(v==null)return false;if(mn!=null&&v<mn)return false;if(mx!=null&&v>mx)return false}
+    return true});
+  sortRows();draw();
+}
+function sortRows(){
+  if(!sortK){F.sort((a,b)=>a.n.localeCompare(b.n,"it"));return}
+  if(sortK==="n"){F.sort((a,b)=>sortDir*a.n.localeCompare(b.n,"it"));return}
+  F.sort((a,b)=>{const x=num(a.v[sortK]),y=num(b.v[sortK]);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;return sortDir*(x-y)});
+}
+const ALN=()=>Object.fromEntries(D.allergeni);
+function draw(){
+  const C=cols.map(k=>D.campi.find(c=>c.k===k));
+  const as=k=>sortK===k?` aria-sort="${sortDir>0?"ascending":"descending"}"`:"";
+  $("tmT").tHead.innerHTML=`<tr><th class="n"${as("n")}><button data-k="n">Alimento</button></th>${C.map(c=>`<th${as(c.k)}><button data-k="${esc(c.k)}">${esc(c.l)}<small>${esc(c.u)}</small></button></th>`).join("")}<th class="a">Allergeni</th></tr>`;
+  const al=ALN();
+  $("tmT").tBodies[0].innerHTML=F.slice(0,shown).map(a=>`<tr><td class="n"><button data-c="${esc(a.c)}">${esc(a.n)}</button><small>${esc(a.cat)}</small></td>${C.map(c=>{const v=a.v[c.k];return`<td${v==="tr"?' class="tr"':""}>${esc(fmt(v))}</td>`}).join("")}<td class="a">${esc(a.al.map(k=>al[k]).join(", ")||"—")}</td></tr>`).join("");
+  $("tmN").textContent=`${F.length.toLocaleString("it-IT")} alimenti su ${D.alimenti.length.toLocaleString("it-IT")}${F.length>shown?`, ne vedi ${shown}`:""}`;
+  $("tmMore").hidden=F.length<=shown;
+}
+$("tmT").tHead.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=k==="n"?1:-1}sortRows();draw()};
+$("tmT").tBodies[0].onclick=e=>{const b=e.target.closest("button[data-c]");if(b)detail(b.dataset.c)};
+function detail(code){
+  const a=D.alimenti.find(x=>x.c===code);if(!a)return;const al=ALN();
+  const g=D.gruppi.map(([gk,gl])=>{const r=D.campi.filter(c=>c.g===gk&&a.v[c.k]!=null&&a.v[c.k]!=="");return r.length?`<table><caption>${esc(gl)}</caption>${r.map(c=>`<tr><th>${esc(c.l)}</th><td>${esc(fmt(a.v[c.k]))} ${esc(c.u)}</td></tr>`).join("")}</table>`:""}).join("");
+  $("tmDet").innerHTML=`<div class="tmdet"><div class="tmhead"><h2>${esc(a.n)}</h2><button id="tmClose">Chiudi</button></div><p class="meta">${esc(a.cat)}${a.en?" · "+esc(a.en):""}${a.sci?" · <i>"+esc(a.sci)+"</i>":""}${a.ed?" · parte edibile "+esc(a.ed):""}${a.por?" · porzione "+esc(a.por):""} · <a href="https://www.alimentinutrizione.it/tabelle-nutrizionali/${encodeURIComponent(a.c)}">scheda CREA ${esc(a.c)}</a></p><p><b>Allergeni:</b> ${a.al.length?a.al.map(k=>`<span class="alg">${esc(al[k])}</span>`).join(" "):"nessuno dei 14 gruppi"}</p><div class="tmdg">${g}</div></div>`;
+  $("tmDet").hidden=false;$("tmClose").onclick=()=>{$("tmDet").hidden=true};$("tmDet").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function rows(){
+  const C=cols.map(k=>D.campi.find(c=>c.k===k)),al=ALN();
+  const head=["Codice CREA","Alimento","Categoria",...C.map(c=>`${c.l} (${c.u})`),"Allergeni"];
+  return[head,...F.map(a=>[a.c,a.n,a.cat,...C.map(c=>{const v=a.v[c.k];return v==null?"":v}),a.al.map(k=>al[k]).join(", ")])];
+}
+$("tmCopy").onclick=async()=>{
+  const t=rows().map(r=>r.map(x=>typeof x==="number"?String(x).replace(".",","):String(x).replace(/[\t\n]/g," ")).join("\t")).join("\n");
+  try{await navigator.clipboard.writeText(t);$("tmSt").textContent=`Copiati ${F.length} alimenti: in Excel clicca la prima casella e incolla.`}catch{$("tmSt").textContent="Copia non riuscita in questo browser."}
+};
+$("tmXls").onclick=async()=>{
+  if(!window.XLSX){$("tmSt").textContent="Il modulo Excel non è ancora pronto, riprova tra un attimo.";return}
+  try{
+    const r=rows(),ws=XLSX.utils.aoa_to_sheet(r);ws["!cols"]=r[0].map((h,i)=>({wch:i===1?40:i===2?22:Math.max(10,Math.min(24,h.length))}));
+    const src=XLSX.utils.aoa_to_sheet([["Fonte","CREA, Tabelle di composizione degli alimenti (2019), https://www.alimentinutrizione.it/sezioni/tabelle-nutrizionali"],["Unità","Valori per 100 g di parte edibile; acidi grassi in % sul totale degli acidi grassi; tr = tracce"],["Allergeni","Reg. UE 1169/2011, Allegato II: presenza per natura o ricetta tipica; per i prodotti confezionati fa fede l'etichetta"],["Esportato",new Date().toLocaleDateString("it-IT")]]);
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Alimenti");XLSX.utils.book_append_sheet(wb,src,"Fonte");
+    await save2("Tabelle merceologiche.xlsx",new Uint8Array(XLSX.write(wb,{type:"array",bookType:"xlsx"})));
+    $("tmSt").textContent=`Excel con ${F.length} alimenti e ${cols.length} valori.`;
+  }catch(e){$("tmSt").textContent=e?.code==="nodl"?"Da qui il download non è disponibile: usa «Copia per Excel».":(e?.code==="cancelled"||e?.code==="declined")?"":"Download non riuscito."}
+};
+fetch("alimenti.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;init()}).catch(()=>{$("tmN").textContent="Non riesco a caricare le tabelle. Ricarica la pagina."});
+}
+</script>
+</body></html>
