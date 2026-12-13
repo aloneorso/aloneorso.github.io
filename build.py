@@ -102,11 +102,12 @@ def pagina_lettura(src, ricette, data_testo):
     corpo = re.sub(r'<script data-own>\s*\{\s*const g=id=>document\.getElementById\(id\);.*?</script>', "", corpo, count=1, flags=re.S)
     corpo = corpo.replace(' data-view="ricettario" hidden', "")
     corpo = corpo.replace('h==="ricettario"?"ricettario":"home"', '"ricettario"')
-    # Tabelle merceologiche e Laboratorio sono pagine pubbliche a parte (build_tabelle.py, build_laboratorio.py).
-    corpo = re.sub(r'<!--(tm|lb):(\w+)-->.*?<!--/\1:\2-->', "", corpo, flags=re.S)
-    corpo = corpo.replace('<a href="#home">Home</a><a href="#ricettario">Ricettario</a><a href="#tabelle">Tabelle merceologiche</a><a href="#laboratorio">Laboratorio</a>',
-                          '<a href="../">Home</a><a href="./" aria-current="page">Ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="../laboratorio/">Laboratorio</a>')
-    corpo = corpo.replace('["ricettario","tabelle","laboratorio"].includes(h)?h:"home"', '"ricettario"')
+    # Tabelle merceologiche, Laboratorio e Glossario sono pagine pubbliche a parte (build_tabelle.py, build_laboratorio.py, build_glossario.py).
+    corpo = re.sub(r'<!--(tm|lb|gl):(\w+)-->.*?<!--/\1:\2-->', "", corpo, flags=re.S)
+    # Barra delle pagine: i link #pagina diventano cartelle.
+    link = lambda m: '<a href="../">' if m.group(1) == "home" else '<a href="./" aria-current="page">' if m.group(1) == "ricettario" else f'<a href="../{m.group(1)}/">'
+    corpo = re.sub(r'<nav class="nav band".*?</nav>', lambda n: re.sub(r'<a href="#(\w+)">', link, n.group(0)), corpo, count=1, flags=re.S)
+    corpo = re.sub(r'\[[^\]]*\]\.includes\(h\)\?h:"home"', '"ricettario"', corpo, count=1)
     corpo = corpo.replace('a.getAttribute("href")==="#"+v', 'a.getAttribute("href")==="./"')
     js = json.dumps({"creata": data_testo, "ricette": ricette, "pubblica": True},
                     ensure_ascii=False).replace("<", "\\u003c")

@@ -9,6 +9,12 @@ Il Ricettario resta in ricettario/index.html, cifrato (vedi build.py).
 """
 import re, sys
 
+# Contatore dei visitatori (GoatCounter, gratuito e senza cookie). Si accende scrivendo qui il codice
+# del sito GoatCounter, cioè la parte prima di .goatcounter.com (es. "aloneorso"), e rigenerando la home.
+# Su GoatCounter, in Settings, va attivato "Allow adding visitor counts on your website".
+# Per non contare le proprie visite: aprire una volta https://aloneorso.github.io/#toggle-goatcounter da ogni dispositivo.
+GOATCOUNTER = ""
+
 src = open(sys.argv[1], encoding="utf-8").read()
 out = sys.argv[2] if len(sys.argv) > 2 else "index.html"
 
@@ -27,7 +33,7 @@ gusto = uno(r'<section class="band tg" id="gusto".*?</div></section>')
 cubo = uno(r'<script data-own>\s*\{\s*const g=id=>document\.getElementById\(id\);.*?</script>')
 
 # Link del sito statico: le pagine sono cartelle.
-pagine = pagine.replace('href="#ricettario"', 'href="ricettario/"').replace('href="#tabelle"', 'href="tabelle/"').replace('href="#laboratorio"', 'href="laboratorio/"')
+pagine = pagine.replace('href="#ricettario"', 'href="ricettario/"').replace('href="#tabelle"', 'href="tabelle/"').replace('href="#laboratorio"', 'href="laboratorio/"').replace('href="#glossario"', 'href="glossario/"')
 home_hl = home_hl.replace(' data-view="home"', "")
 pagine = pagine.replace(' data-view="home"', "")
 gusto = gusto.replace(' data-view="home"', "")
@@ -35,6 +41,16 @@ cubo = cubo.replace("<script data-own>", "<script>")
 
 dlt = re.search(r'<!--tm:dlt-->(.*?)<!--/tm:dlt-->', src, flags=re.S)
 dlt = re.sub(r' data-view="[^"]*"', "", dlt.group(1), count=1).replace("<script data-own>", "<script>") if dlt else ""
+
+contatore = ""
+if GOATCOUNTER:
+    if not re.fullmatch(r"[a-z0-9-]+", GOATCOUNTER):
+        sys.exit("Codice GoatCounter non valido: solo lettere minuscole, numeri e trattini.")
+    gc = f"https://{GOATCOUNTER}.goatcounter.com"
+    contatore = f"""<footer class="band vis" hidden><div class="in"><span>Visitatori del sito</span><b id="visN"></b><small>persone diverse, conteggio senza cookie con GoatCounter</small></div></footer>
+<style>.vis{{background:var(--panel);color:var(--ink);border-top:1px solid var(--line);padding-block:16px}}.vis .in{{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}}.vis b{{font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--red)}}.vis small{{color:var(--mute);font-size:13px}}</style>
+<script data-goatcounter="{gc}/count" async src="https://gc.zgo.at/count.js"></script>
+<script>fetch("{gc}/counter/TOTAL.json").then(r=>r.ok?r.json():null).then(j=>{{if(j&&j.count){{document.getElementById("visN").textContent=j.count;document.querySelector(".vis").hidden=false}}}}).catch(()=>{{}})</script>"""
 
 html = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
@@ -49,11 +65,12 @@ html = f"""<!DOCTYPE html>
   {home_hl}
   {logo}
 </div></header>
-<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="tabelle/">Tabelle merceologiche</a><a href="laboratorio/">Laboratorio</a></div></nav>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="tabelle/">Tabelle merceologiche</a><a href="laboratorio/">Laboratorio</a><a href="glossario/">Glossario</a></div></nav>
 {dlt}
 {pagine}
 {gusto}
 {cubo}
+{contatore}
 </body></html>
 """
 open(out, "w", encoding="utf-8").write(html)
