@@ -260,6 +260,7 @@ button:disabled{opacity:.45;cursor:default}
     </ul>
     <div class="panel tgme">
       <h3>Metti il tuo assaggio</h3>
+      <p class="by" style="margin:0 0 8px">Tocca un alimento nel cubo, nell'elenco o scrivilo: i cursori vanno sulle sue coordinate. Spostali per creare il tuo assaggio.</p>
       <label for="tgX">Asse X <span id="tgXv">centro</span></label><input type="range" id="tgX" min="-100" max="100" value="0">
       <label for="tgY">Asse Y <span id="tgYv">centro</span></label><input type="range" id="tgY" min="-100" max="100" value="0">
       <label for="tgZ">Asse Z <span id="tgZv">centro</span></label><input type="range" id="tgZ" min="-100" max="100" value="0">
@@ -395,9 +396,9 @@ function dots(){
 function chips(){
   g("tgList").innerHTML=items().map((it,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===sel}">${hx(it[0])}</button>`).join("");
 }
-function pick(x,y){let best=-1,bd=24;for(const o of scr){const dd=Math.hypot(o.p[0]-x,o.p[1]-y);if(dd<bd){bd=dd;best=o.i}}if(best>=0){sel=best;info();chips();draw()}}
-document.querySelector(".tgnin").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;sel=P.findIndex(x=>x[0]===b.dataset.n);info();chips();draw();tc.scrollIntoView({behavior:still?"auto":"smooth",block:"center"})};
-g("tgList").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;sel=+b.dataset.i;info();chips();draw()};
+function pick(x,y){let best=-1,bd=24;for(const o of scr){const dd=Math.hypot(o.p[0]-x,o.p[1]-y);if(dd<bd){bd=dd;best=o.i}}if(best>=0){sel=best;showSl(items()[best]);info();chips();draw()}}
+document.querySelector(".tgnin").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;sel=P.findIndex(x=>x[0]===b.dataset.n);showSl(P[sel]);info();chips();draw();tc.scrollIntoView({behavior:still?"auto":"smooth",block:"center"})};
+g("tgList").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;sel=+b.dataset.i;showSl(items()[sel]);info();chips();draw()};
 function loop(){if(spin){yaw+=.0035;draw();raf=requestAnimationFrame(loop)}else raf=0}
 function setSpin(v){spin=v;g("tgSpin").textContent=spin?"Ferma la rotazione":"Fai ruotare";if(spin&&!raf)raf=requestAnimationFrame(loop)}
 g("tgSpin").onclick=()=>setSpin(!spin);
@@ -413,6 +414,7 @@ g("tgPlay").onclick=()=>{cancelAnimationFrame(play);if(still){setT(30);return}co
 const M=["tgX","tgY","tgZ","tgU"];
 function upMine(){const v=M.map(id=>+g(id).value/100);mine=["Il tuo assaggio",v[0],v[1],v[2],Math.max(0,v[3])];sel=P.length+extra.length;M.forEach((id,i)=>g(id+"v").textContent=i<3?`${v[i]>=0?AXL[i][0].split(",")[0]:AXL[i][1]} ${nf(v[i])}`:`${Math.round(v[3]*100)}%`);info();chips();draw()}
 M.forEach(id=>g(id).oninput=upMine);
+function showSl(it){if(!it||it===mine)return;const v=[it[1],it[2],it[3],it[4]];M.forEach((id,i)=>{g(id).value=Math.round(v[i]*100);g(id+"v").textContent=i<3?`${v[i]>=0?AXL[i][0].split(",")[0]:AXL[i][1]} ${nf(v[i])}`:`${Math.round(v[3]*100)}%`})}
 g("tgReset").onclick=()=>{mine=null;sel=0;M.forEach((id,i)=>{g(id).value=i<3?0:50;g(id+"v").textContent=i<3?"centro":"50%"});info();chips();draw()};
 const roT=new ResizeObserver(draw);roT.observe(tc);
 const moT=new MutationObserver(draw);moT.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
@@ -437,7 +439,7 @@ function addFood(){
   if(r.p){it=r.p;st.textContent=`«${r.p[0]}» è tra gli esempi del cubo: aggiunto al confronto.`}
   else{it=extra.find(e=>e[0]===r.a.n);if(!it){const T=tasteOf(r.a);it=[r.a.n,T.x,T.y,T.z,T.u,T.why];extra.push(it);if(extra.length>8)extra.shift()}st.textContent=fq(r.a.n).join(" ")===fq(q).join(" ")?"Collocato con i dati CREA.":`Ho preso «${r.a.n}» dalle tabelle CREA.`}
   if(!cmpL.includes(it)){cmpL.push(it);if(cmpL.length>8)cmpL.shift()}
-  cancelAnimationFrame(play);setT(0);sel=items().indexOf(it);g("tgF").value="";g("tgFclr").hidden=!cmpL.length;info();chips();draw();
+  cancelAnimationFrame(play);setT(0);sel=items().indexOf(it);showSl(it);g("tgF").value="";g("tgFclr").hidden=!cmpL.length;info();chips();draw();
 }
 g("tgFgo").onclick=addFood;g("tgF").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addFood()}};
 g("tgFclr").onclick=()=>{extra=[];cmpL=[];sel=0;g("tgFclr").hidden=true;g("tgFst").textContent="";info();chips();draw()};
