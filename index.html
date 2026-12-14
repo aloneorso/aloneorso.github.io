@@ -402,7 +402,7 @@ button:disabled{opacity:.45;cursor:default}
   </div>
   <div class="cube">
     <style>.tgviews{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:2px dashed var(--line)}.tgviews button{font-size:14px;min-height:38px;padding:0 12px;border-color:var(--line)}.tgviews button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#tgCv.gal{background:#05050c}.tgvd{margin:0;font-size:14px;color:var(--mute)}.tggl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;color:var(--ink)}.tggl i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #0006,0 0 6px var(--c);margin-right:-6px;align-self:center}.tgdia{margin:4px 0 0;padding-left:18px;font-size:15px}.tgsug{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.tgsug button{width:100%;height:auto;min-height:44px;padding:6px 12px;justify-content:space-between;flex-wrap:wrap;text-align:left;font-weight:500;border-color:var(--line)}.tgsug button small{color:var(--mute);font-weight:400}.tgsug button[aria-pressed=true]{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}.tgbalz{padding:10px 12px;border:1.5px solid var(--green);border-radius:8px;background:color-mix(in srgb,var(--green) 6%,var(--bg))}</style>
-    <div class="tgviews" role="group" aria-label="Come vedere lo spazio del gusto"><button type="button" data-v="cubo" aria-pressed="true">Cubo</button><button type="button" data-v="tetra" aria-pressed="false">Tetraedro di Henning</button><button type="button" data-v="iper" aria-pressed="false">Ipercubo</button><button type="button" data-v="galassia" aria-pressed="false">Galassia</button></div>
+    <div class="tgviews" role="group" aria-label="Come vedere lo spazio del gusto"><button type="button" data-v="cubo" aria-pressed="true">Cubo</button><button type="button" data-v="tetra" aria-pressed="false">Tetraedro di Henning</button><button type="button" data-v="iper" aria-pressed="false">Ipercubo</button><button type="button" data-v="galassia" aria-pressed="false">Galassia</button><button type="button" data-v="nebulosa" aria-pressed="false">Nebulosa</button></div>
     <canvas id="tgCv" tabindex="0" aria-label="Spazio del gusto in tre dimensioni: trascina o usa le frecce per ruotarlo, tocca un ingrediente per leggerne la posizione"></canvas>
     <div class="tgctl">
       <div class="row" style="margin:0"><button type="button" id="tgSpin">Ferma il movimento</button><button type="button" class="main" id="tgPlay">Assaggia e aspetta</button></div>
@@ -489,7 +489,8 @@ const VD={
   cubo:["Il cubo di alone.orso: tre assi di bilanciamento, la comfort zone al centro e l'umami come alone dorato.","Spazio del gusto in tre dimensioni"],
   tetra:["Il tetraedro di Hans Henning (1916): dolce, salato, acido e amaro ai vertici, i gusti misti su spigoli e facce, i sapori neutri verso il centro. L'umami non c'era ancora: qui resta l'alone dorato. Insipido e rotondo non hanno un vertice, quindi tirano verso il centro.","Tetraedro del gusto di Henning"],
   iper:["L'ipercubo: la quarta dimensione è l'umami. Il cubo interno è il gusto senza umami, quello esterno l'umami pieno. Ruotando nella quarta dimensione i sapori con più umami si staccano dagli altri e tengono il resto dell'assaggio con sé.","Ipercubo del gusto con l'umami come quarta dimensione"],
-  galassia:["La galassia: al centro brilla la comfort zone, il sapore di casa. Ogni assaggio orbita a una distanza che è quanto si allontana da casa, e più è lontano più gira lento. La scia dorata è l'umami: più è lunga, più il sapore resta. Il colore dice il gusto che domina.","Galassia del gusto con la comfort zone al centro"]
+  galassia:["La galassia: al centro brilla la comfort zone, il sapore di casa. Ogni assaggio orbita a una distanza che è quanto si allontana da casa, e più è lontano più gira lento. La scia dorata è l'umami: più è lunga, più il sapore resta. Il colore dice il gusto che domina.","Galassia del gusto con la comfort zone al centro"],
+  nebulosa:["La nebulosa: ogni ingrediente è una nube che prende il suo spazio, in larghezza, in altezza e in profondità. Più un gusto è marcato su un asse, più la nube si allarga in quella direzione; l'umami la rende più densa e la fa durare. Il colore mescola i gusti che la compongono. Al centro, la sfera della comfort zone: la nostra nube di Oort, il guscio del sapore di casa. Gira tutto, e con il tempo le nubi si disperdono come il sapore sul palato.","Nebulosa del gusto con la comfort zone al centro"]
 };
 function draw(){
   const w=tc.clientWidth,h=tc.clientHeight,d=devicePixelRatio||1;
@@ -497,8 +498,8 @@ function draw(){
   if(tc.width!==Math.round(w*d)||tc.height!==Math.round(h*d)){tc.width=Math.round(w*d);tc.height=Math.round(h*d)}
   tx.setTransform(d,0,0,d,0,0);tx.clearRect(0,0,w,h);tx.globalCompositeOperation="source-over";
   const C={ink:col("--ink"),acc:col("--red"),grn:col("--green"),gold:col("--heatink"),mute:col("--mute")};
-  if(view==="galassia")gal(w,h);else space(w,h,C);
-  for(const [a,b] of arrows){const A=scr.find(o=>o.it===a),B=scr.find(o=>o.it===b);if(A&&B)arrow(A.p,B.p,view==="galassia"?"#9dffa0":C.grn)}
+  if(view==="galassia")gal(w,h);else if(view==="nebulosa")nebu(w,h);else space(w,h,C);
+  for(const [a,b] of arrows){const A=scr.find(o=>o.it===a),B=scr.find(o=>o.it===b);if(A&&B)arrow(A.p,B.p,view==="galassia"||view==="nebulosa"?"#9dffa0":C.grn)}
   tx.globalAlpha=1;tx.globalCompositeOperation="source-over";
 }
 function arrow(a,b,c){
@@ -604,7 +605,53 @@ function gal(w,h){
   }
   labels(L,(it,i,live,f)=>[i===sel?1:Math.max(.18,live*.8),i===sel?"#fff":"#dfe4ff",`${i===sel?700:500} ${Math.round(12.5*f)}px Barlow,sans-serif`]);
 }
-function setView(v){view=v;document.querySelectorAll(".tgviews button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));g("tgVd").innerHTML=hx(VD[v][0])+(v==="galassia"?`<span class="tggl">${[["sal","salato"],["ins","insipido"],["dol","dolce"],["ama","amaro"],["aci","acido"],["rot","rotondo"]].map(([k,n])=>`<i style="--c:${GC[k]}"></i>${n}`).join(" ")}</span>`:"");tc.setAttribute("aria-label",VD[v][1]+": trascina o usa le frecce per ruotarlo, tocca un ingrediente per leggerne la posizione");tc.classList.toggle("gal",v==="galassia");draw()}
+/* NEBULOSA: ogni ingrediente è una nube che occupa il suo volume (anche in profondità); al centro la comfort zone come nube di Oort */
+const OORT=Array.from({length:520},()=>{const z=rng()*2-1,a=rng()*6.283,q=Math.sqrt(1-z*z),r=.27+gauss()*.035;return[r*q*Math.cos(a),r*z,r*q*Math.sin(a),rng()*6.3,rng()*.9+.6]});
+const NEBC={},SPR={};
+const hexrgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+const mixc=it=>{const K=[["sal","ins"],["dol","ama"],["aci","rot"]];let s=0,c=[0,0,0];[it[1],it[2],it[3]].forEach((x,i)=>{const p=Math.abs(x)+.04,q=hexrgb(GC[K[i][x>=0?0:1]]);s+=p;c=c.map((a,j)=>a+q[j]*p)});return c.map(a=>Math.round(a/s))};
+function cloud(it){
+  const k=it.slice(0,5).join("|");if(NEBC[k])return NEBC[k];
+  let a=7;for(const ch of k)a=Math.imul(a^ch.charCodeAt(0),16777619);
+  const r=()=>{a=a+0x6D2B79F5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296},gs=()=>(r()+r()+r()-1.5)/1.5;
+  const u=it[4],sg=[0,1,2].map(i=>.07+.16*Math.abs(it[i+1])+.05*u),n=70+Math.round(30*u);
+  const pts=Array.from({length:n},()=>[gs()*sg[0]*1.7,gs()*sg[1]*1.7,gs()*sg[2]*1.7,r()*6.3,.55+r()*1.1]);
+  return NEBC[k]={pts,sg,c:it===mine?[255,255,255]:mixc(it)};
+}
+const spr=c=>{const k=c.join();if(SPR[k])return SPR[k];const o=document.createElement("canvas");o.width=o.height=48;const x=o.getContext("2d"),gg=x.createRadialGradient(24,24,0,24,24,24);gg.addColorStop(0,`rgba(${k},1)`);gg.addColorStop(.35,`rgba(${k},.4)`);gg.addColorStop(1,`rgba(${k},0)`);x.fillStyle=gg;x.fillRect(0,0,48,48);return SPR[k]=o};
+function nebu(w,h){
+  const T=clk,s=Math.min(w,h)*.31,cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch);
+  const pr=(x,y,z)=>{const X=x*cY+z*sY;let Z=-x*sY+z*cY;const Y=y*cP-Z*sP;Z=y*sP+Z*cP;const f=3.4/(3.4+Z);return[w/2+X*s*f,h/2-Y*s*f,Z,f]};
+  const bg=tx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.hypot(w,h)*.6);bg.addColorStop(0,"#151a33");bg.addColorStop(.6,"#090b18");bg.addColorStop(1,"#030308");
+  tx.globalAlpha=1;tx.fillStyle=bg;tx.fillRect(0,0,w,h);
+  for(const [x,y,r,ph,big] of STARS){tx.globalAlpha=(.35+.35*Math.sin(T*1.7+ph*3))*(big?.9:.55);tx.fillStyle=big?"#fff6dc":"#cfd8ff";tx.fillRect(x*w,y*h,r,r)}
+  tx.font='600 14px "Barlow Condensed",Barlow,sans-serif';tx.textAlign="center";tx.textBaseline="middle";
+  [[1,0,0],[0,1,0],[0,0,1]].forEach((v,i)=>{const a=pr(-v[0],-v[1],-v[2]),b=pr(v[0],v[1],v[2]);tx.globalAlpha=.22;tx.strokeStyle="#8ea2ff";tx.lineWidth=1;tx.setLineDash([2,6]);tx.beginPath();tx.moveTo(a[0],a[1]);tx.lineTo(b[0],b[1]);tx.stroke();tx.setLineDash([]);[1,-1].forEach((k,j)=>{const p=pr(v[0]*k*1.2,v[1]*k*1.2,v[2]*k*1.2);tx.globalAlpha=.35+.3*Math.min(1,p[3]-.6);tx.fillStyle=j?"#9aa3c7":"#c9d2ff";tx.fillText(AX[i][j],p[0],p[1])})});
+  tx.globalCompositeOperation="lighter";
+  const c0=pr(0,0,0),oo=T*.14,co=Math.cos(oo),so=Math.sin(oo),G=spr([125,255,160]);
+  tx.globalAlpha=.22;tx.drawImage(G,c0[0]-s*.36*c0[3],c0[1]-s*.36*c0[3],s*.72*c0[3],s*.72*c0[3]);
+  for(const [x,y,z,ph,sz] of OORT){const p=pr(x*co-z*so,y,x*so+z*co);tx.globalAlpha=(.3+.25*Math.sin(T*2+ph))*Math.min(1,p[3]*p[3]);tx.fillStyle="#a8ffbf";tx.fillRect(p[0],p[1],sz*p[3],sz*p[3])}
+  const L=items().map((it,i)=>({it,i,p:pr(it[1],it[2],it[3])})).sort((a,b)=>b.p[2]-a.p[2]);
+  scr=L;
+  for(const {it,i,p} of L){
+    const u=it[4],hold=Math.exp(-t/(tau(u)*1.6)),cl=cloud(it),S=spr(cl.c),sp=1+1.3*(1-hold),dir=i%2?1:-1,f0=p[3];
+    const body=s*Math.max(...cl.sg)*2.6*f0*sp;
+    tx.globalAlpha=(.07+.05*u)*Math.max(.15,hold);tx.drawImage(S,p[0]-body/2,p[1]-body/2,body,body);
+    const al=(.06+.04*u)*Math.max(.08,hold)/Math.sqrt(sp);
+    for(const [dx,dy,dz,ph,m] of cl.pts){
+      const an=ph+T*(.18+.22*m)*dir,ca=Math.cos(an),sa=Math.sin(an),rr=Math.hypot(dx,dz),br=1+.07*Math.sin(T*1.3+ph);
+      const q=pr(it[1]+rr*ca*sp*br,it[2]+dy*sp*br,it[3]+rr*sa*sp*br),z=s*.045*m*q[3];
+      tx.globalAlpha=al*Math.min(1.2,q[3]);tx.drawImage(S,q[0]-z,q[1]-z,2*z,2*z);
+    }
+  }
+  tx.globalCompositeOperation="source-over";
+  tx.globalAlpha=.9;tx.fillStyle="#9dffb5";tx.font='600 13px Barlow,sans-serif';tx.textAlign="center";tx.fillText("comfort zone",c0[0],c0[1]-s*.3*c0[3]-12);
+  const cur=items()[sel];
+  if(cur){const o=L.find(o=>o.it===cur);tx.globalAlpha=.7;tx.strokeStyle="#fff";tx.lineWidth=1.2;tx.setLineDash([3,4]);tx.beginPath();tx.moveTo(c0[0],c0[1]);tx.lineTo(o.p[0],o.p[1]);tx.stroke();tx.setLineDash([])}
+  for(const {it,i,p} of L){const live=Math.exp(-t/tau(it[4]));tx.globalAlpha=Math.max(.2,live);tx.fillStyle=it===mine?"#fff":`rgb(${cloud(it).c.join()})`;tx.beginPath();tx.arc(p[0],p[1],2.6*p[3],0,7);tx.fill();if(i===sel){tx.globalAlpha=1;tx.strokeStyle="#fff";tx.lineWidth=1.6;tx.beginPath();tx.arc(p[0],p[1],10*p[3],0,7);tx.stroke()}}
+  labels(L,(it,i,live,f)=>[i===sel?1:Math.max(.18,live*.8),i===sel?"#fff":"#dfe4ff",`${i===sel?700:500} ${Math.round(12.5*Math.min(1.15,f))}px Barlow,sans-serif`]);
+}
+function setView(v){view=v;document.querySelectorAll(".tgviews button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));g("tgVd").innerHTML=hx(VD[v][0])+(v==="galassia"||v==="nebulosa"?`<span class="tggl">${[["sal","salato"],["ins","insipido"],["dol","dolce"],["ama","amaro"],["aci","acido"],["rot","rotondo"]].map(([k,n])=>`<i style="--c:${GC[k]}"></i>${n}`).join(" ")}</span>`:"");tc.setAttribute("aria-label",VD[v][1]+": trascina o usa le frecce per ruotarlo, tocca un ingrediente per leggerne la posizione");tc.classList.toggle("gal",v==="galassia"||v==="nebulosa");draw()}
 document.querySelector(".tgviews").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)setView(b.dataset.v)};
 function info(){
   const it=items()[sel],b=g("tgInfo");
@@ -626,7 +673,7 @@ function chips(){
 function pick(x,y){let best=-1,bd=24;for(const o of scr){const dd=Math.hypot(o.p[0]-x,o.p[1]-y);if(dd<bd){bd=dd;best=o.i}}if(best>=0){sel=best;showSl(items()[best]);info();chips();draw()}}
 document.querySelector(".tgnin").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;sel=P.findIndex(x=>x[0]===b.dataset.n);showSl(P[sel]);info();chips();draw();tc.scrollIntoView({behavior:still?"auto":"smooth",block:"center"})};
 g("tgList").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;sel=+b.dataset.i;showSl(items()[sel]);info();chips();draw()};
-function loop(n){if(!spin){raf=0;last=0;return}const dt=last?Math.min(.05,(n-last)/1000):0;last=n;clk+=dt;yaw+=view==="galassia"?.0009:view==="iper"?.002:.0035;draw();raf=requestAnimationFrame(loop)}
+function loop(n){if(!spin){raf=0;last=0;return}const dt=last?Math.min(.05,(n-last)/1000):0;last=n;clk+=dt;yaw+=view==="galassia"?.0009:view==="nebulosa"?.0024:view==="iper"?.002:.0035;draw();raf=requestAnimationFrame(loop)}
 function setSpin(v){spin=v;g("tgSpin").textContent=spin?"Ferma il movimento":"Rimetti in moto";if(spin&&!raf)raf=requestAnimationFrame(loop)}
 g("tgSpin").onclick=()=>setSpin(!spin);
 let drag=null;
