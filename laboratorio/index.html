@@ -470,6 +470,37 @@ button:disabled{opacity:.45;cursor:default}
 .lbimp input.g{border-color:#27ae60;box-shadow:0 0 0 2px rgba(39,174,96,.4)}
 .lbimpt li .ck{display:block;margin-top:4px;font-variant-numeric:tabular-nums}
 .lbimpk .fix{display:block;margin-top:3px}
+.lbfm{margin:4px 0 12px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.lbfm>summary{cursor:pointer;font-weight:600;min-height:32px}
+.lbfm h4{margin:14px 0 4px;font:700 17px "Barlow Condensed",sans-serif;color:var(--red)}
+.lbfm ul{list-style:none;margin:0;padding:0}
+.lbfm li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line);font-size:15px}
+.lbfm details{margin:2px 0}.lbfm details summary{cursor:pointer;min-height:32px;font-weight:500}
+.lbfm .lbck{min-height:30px;font-size:15px}
+.lbfm input[type=number],.lbfm input[type=text]{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.lbtim{margin-top:16px}
+.lbtimg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;margin-top:10px}
+.lbtbox{border:1px solid var(--line);border-radius:10px;padding:12px}
+.lbtbox h4{margin:0 0 6px;font:700 20px "Barlow Condensed",sans-serif;color:var(--red)}
+.lbtbox p{margin:4px 0}
+.lbtbox input{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.lbtbox .lbck input{display:inline-block;width:18px;min-height:0;margin:0}
+.lbtnext{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 4px!important}
+.lbtclk{font:700 34px/1 ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.lbtl{list-style:none;margin:6px 0 0;padding:0;font-size:15px}
+.lbtl li{display:grid;grid-template-columns:5.4em minmax(0,1fr) auto;gap:8px;padding:6px 0;border-top:1px solid var(--line);align-items:start}
+.lbtl li.ok{opacity:.5}.lbtl li.ok time::before{content:"✓ "}
+.lbtl li.nx{font-weight:600}.lbtl li.nx time{color:var(--red)}
+.lbtl time{font-weight:700;font-variant-numeric:tabular-nums}
+.lbtl time small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.lbtl .ck{display:block;margin-top:3px}
+.lbtl button{min-height:36px;padding:4px 10px}
+.lbtalarm{position:sticky;top:8px;z-index:50;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border-radius:10px;background:#b3261e;color:#fff;animation:lbtpulse 1s ease-in-out 8}
+.lbtalarm[hidden]{display:none}
+.lbtalarm b{font-size:19px}.lbtalarm span{flex:1 1 220px}
+.lbtalarm button{background:#fff;color:#b3261e;font-weight:700}
+@keyframes lbtpulse{50%{filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){.lbtalarm{animation:none}}
 </style>
   <h2 id="lbImpH">Calcolatore di impasti</h2>
   <p class="lbsub">Scegli idratazione, sale e lievito, poi di' dove e per quanto lievita. Il calcolatore ti dà le dosi in grammi e la tabella di marcia fino all'infornata.</p>
@@ -497,6 +528,31 @@ button:disabled{opacity:.45;cursor:default}
         <div id="lbIfar"></div>
         <div class="lbimpfw" id="lbIfw" aria-live="polite"></div>
         <label class="f">P/L del mix (se lo sai)<input type="number" id="lbIpl2" min="0" max="3" step="0.05" placeholder="per esempio 0,55" inputmode="decimal"><small>Il W e il P/L sono sulla scheda tecnica del mulino o sul sacco: per Petra, Vigevano o altre farine di marca scrivi il loro W al posto di quello tipico.</small></label>
+        <details class="lbfm" id="lbFm">
+          <summary>Le tue farine: aggiungi una scheda tecnica o togli quelle che non usi</summary>
+          <p class="lbnote">Le farine che aggiungi e quelle che togli restano in questo browser. L'elenco di partenza resta sempre recuperabile.</p>
+          <h4>Aggiungi una farina dalla sua scheda tecnica</h4>
+          <label class="f">Nome<input type="text" id="lbFmN" maxlength="60" placeholder="es. Mulino Rossi tipo 0" autocomplete="off"></label>
+          <div class="three">
+            <label class="f">W<input type="number" id="lbFmW" min="50" max="500" step="5" placeholder="es. 280" inputmode="numeric"></label>
+            <label class="f">P/L (se c'è)<input type="number" id="lbFmP" min="0" max="3" step="0.01" placeholder="es. 0,55" inputmode="decimal"></label>
+          </div>
+          <label class="f">Tipo<select id="lbFmT"><option value="0">00 o 0 (raffinata)</option><option value="1">Tipo 1</option><option value="2">Tipo 2</option><option value="3">Integrale</option></select></label>
+          <div class="three">
+            <label class="f">Ore massime fuori frigo<input type="number" id="lbFmA" min="1" max="200" step="1" placeholder="facoltativo" inputmode="numeric"></label>
+            <label class="f">Ore massime in frigo<input type="number" id="lbFmF" min="1" max="300" step="1" placeholder="facoltativo" inputmode="numeric"></label>
+            <label class="f">Acqua massima (%)<input type="number" id="lbFmI" min="40" max="120" step="1" placeholder="facoltativo" inputmode="numeric"></label>
+          </div>
+          <small class="lbnote">Se lasci vuoti i campi facoltativi, ore e acqua si stimano dal W, come per le altre farine.</small>
+          <div class="row"><button type="button" class="main" id="lbFmAdd">Aggiungi la farina</button></div>
+          <p class="status" id="lbFmSt" role="status"></p>
+          <h4>Le tue farine</h4>
+          <ul id="lbFmMie"></ul>
+          <h4>Farine nella tendina</h4>
+          <p class="lbnote">Togli la spunta a quelle che non usi: spariscono dalla tendina (restano qui, puoi rimetterle).</p>
+          <div id="lbFmL"></div>
+          <div class="row"><button type="button" id="lbFmR">Ripristina l'elenco predefinito</button></div>
+        </details>
       </fieldset>
       <fieldset>
         <legend>Aggiunte</legend>
@@ -586,7 +642,8 @@ button:disabled{opacity:.45;cursor:default}
             <option value="40">calda (circa 40 °C)</option>
           </select></label>
         </div>
-        <label class="f">Quando inforni<input type="datetime-local" id="lbIw"></label>
+        <label class="f">L'orario che scegli è<select id="lbIwk"><option value="f">quando inforni</option><option value="m">quando si mangia (conto a ritroso, cottura compresa)</option></select></label>
+        <label class="f"><span id="lbIwl">Quando inforni</span><input type="datetime-local" id="lbIw"></label>
         <label class="f">Come cuoci<select id="lbIck">
           <optgroup label="Pane"><option value="pvap">Forno con vapore</option><option value="pdo">Dutch oven (pentola di ghisa col coperchio)</option></optgroup>
           <optgroup label="Pizza tonda"><option value="pzc" selected>Forno di casa, su pietra o acciaio</option><option value="pze">Fornetto elettrico per pizza (400 °C)</option></optgroup>
@@ -601,7 +658,53 @@ button:disabled{opacity:.45;cursor:default}
       <div id="lbItab"></div>
       <p class="lbft">Tabella di marcia</p>
       <ol class="lbimpt" id="lbItl"></ol>
+      <div class="row"><button type="button" id="lbTgo2">⏱ Avvia i timer di questa tabella</button></div>
       <p class="lbnote" id="lbInote"></p>
+    </div>
+  </div>
+  <div class="panel lbtim" id="lbTim" aria-labelledby="lbTimH">
+    <h3 id="lbTimH">⏱ Timer: tabella di marcia, pieghe e conto alla rovescia</h3>
+    <p class="lbnote">I timer suonano, vibrano e mandano una notifica finché questa pagina (o l'app) resta aperta, anche se guardi un'altra scheda. A pagina chiusa o con il telefono in standby il browser può fermarli: tieni la pagina aperta, con lo schermo acceso se serve. Quando la riapri il conto riprende da dove era e ti avvisa delle fasi passate.</p>
+    <div class="row">
+      <button type="button" id="lbTnot">🔔 Attiva le notifiche</button>
+      <button type="button" id="lbTprova">🔊 Prova il suono</button>
+      <label class="lbck"><input type="checkbox" id="lbTwake"> Tieni lo schermo acceso</label>
+    </div>
+    <div class="lbtalarm" id="lbTal" role="alert" hidden data-no-lingua data-no-unita><b>⏰</b><span id="lbTalS"></span><button type="button" id="lbTalOk">OK</button></div>
+    <div class="lbtimg">
+      <section class="lbtbox" aria-labelledby="lbTpH">
+        <h4 id="lbTpH">Tabella di marcia a ritroso</h4>
+        <p>Parte dall'orario scelto nel calcolatore («Quando inforni» o «Quando si mangia») e suona all'inizio di ogni fase della tabella di marcia, pieghe e cottura comprese.</p>
+        <div class="row"><button type="button" class="main" id="lbTpgo">▶ Avvia il conto alla rovescia</button><button type="button" id="lbTpup" hidden>Aggiorna con la tabella attuale</button><button type="button" id="lbTpstop" hidden>Ferma</button></div>
+        <p class="status" id="lbTpst" role="status"></p>
+        <div id="lbTpv" hidden><p class="lbtnext"><small>Prossima fase tra</small> <span class="lbtclk" id="lbTpclk" data-no-lingua data-no-unita>–</span></p><ol class="lbtl" id="lbTpl"></ol></div>
+      </section>
+      <section class="lbtbox" aria-labelledby="lbTfH">
+        <h4 id="lbTfH">Timer delle pieghe</h4>
+        <label class="lbck"><input type="radio" name="lbTfm" value="c" checked> Consigliate dal calcolatore</label>
+        <p class="lbnote" id="lbTfc"></p>
+        <label class="lbck"><input type="radio" name="lbTfm" value="s"> A scelta</label>
+        <div id="lbTfs">
+          <div class="three">
+            <label class="f">Quante<input type="number" id="lbTfn" min="1" max="12" step="1" value="4" inputmode="numeric"></label>
+            <label class="f">Ogni (minuti)<input type="number" id="lbTfi" min="1" max="180" step="1" value="30" inputmode="numeric"></label>
+          </div>
+          <label class="f">Tipo di pieghe<select id="lbTfk"><option value="sf">Stretch &amp; fold, in ciotola</option><option value="coil">Coil fold, a bobina</option><option value="tre">Pieghe a tre, a lettera</option><option value="slap">Slap &amp; fold, sul piano</option></select></label>
+        </div>
+        <p class="lbnote">Avvialo appena hai finito di impastare: la prima piega suona dopo il primo intervallo.</p>
+        <div class="row"><button type="button" class="main" id="lbTfgo">▶ Avvia le pieghe</button><button type="button" id="lbTfstop" hidden>Ferma</button></div>
+        <div id="lbTfv" hidden><p class="lbtnext"><small id="lbTfnx">Prossima piega tra</small> <span class="lbtclk" id="lbTfclk" data-no-lingua data-no-unita>–</span></p><ol class="lbtl" id="lbTfl"></ol></div>
+      </section>
+      <section class="lbtbox" aria-labelledby="lbTlH">
+        <h4 id="lbTlH">Conto alla rovescia a scelta</h4>
+        <label class="f">Che cosa<input type="text" id="lbTln" maxlength="40" placeholder="es. cottura, riposo, autolisi" autocomplete="off"></label>
+        <div class="three">
+          <label class="f">Ore<input type="number" id="lbTlh" min="0" max="99" step="1" value="0" inputmode="numeric"></label>
+          <label class="f">Minuti<input type="number" id="lbTlm" min="0" max="59" step="1" value="20" inputmode="numeric"></label>
+        </div>
+        <div class="row"><button type="button" class="main" id="lbTlgo">▶ Avvia</button></div>
+        <ul class="lbtl" id="lbTll"></ul>
+      </section>
     </div>
   </div>
   <details class="lbnote">
@@ -644,7 +747,7 @@ function cott(ck,g,n){
 }
 const POOL=[[1.5,2.5,"1–2 ore"],[4.5,1.5,"4–5 ore"],[6.5,1,"6–7 ore"],[8.5,.5,"8–9 ore"],[11,.3,"10–12 ore"],[13.5,.2,"13–14 ore"],[15.5,.1,"15–16 ore"]];
 const YT={fresco:[1,"Lievito di birra fresco"],attivo:[.5,"Lievito di birra secco attivo"],istantaneo:[1/3,"Lievito di birra secco istantaneo"]};
-const ids=["lbIp","lbIn","lbIg","lbIh","lbIs","lbIo","lbIy","lbIpp","lbIbt","lbIpt","lbIl","lbIt","lbIa","lbIf1","lbIf2","lbIf3","lbIft","lbIk","lbIpl2","lbIm","lbIz","lbImi","lbIaut","lbIwt","lbIpgk","lbIpgn","lbIpgi","lbIck","lbIuf","lbIuw","lbIuy"];
+const ids=["lbIwk","lbIp","lbIn","lbIg","lbIh","lbIs","lbIo","lbIy","lbIpp","lbIbt","lbIpt","lbIl","lbIt","lbIa","lbIf1","lbIf2","lbIf3","lbIft","lbIk","lbIpl2","lbIm","lbIz","lbImi","lbIaut","lbIwt","lbIpgk","lbIpgn","lbIpgi","lbIck","lbIuf","lbIuw","lbIuy"];
 const PGT={sf:"stretch &amp; fold. Con la mano bagnata tira un lembo verso l'alto e ripiegalo sopra, gira la ciotola di un quarto e ripeti 4 volte",coil:"coil fold. Con due mani bagnate solleva l'impasto dal centro e lascia che si arrotoli sotto di sé, gira di un quarto e ripeti",tre:"pieghe a tre. Sul piano unto stendi un rettangolo, piega un terzo verso il centro e l'altro terzo sopra, poi ruota e ripeti",slap:"slap &amp; fold. Sul piano asciutto solleva l'impasto, sbattilo e ripiegalo su sé stesso per 2–3 minuti"};
 const FT={"00d":["00 debole, per dolci (non adatta a pane e pizza)",150,0],"00":["00 o 0 per pizza e pane",240,0],"0f":["0 forte, lunghe lievitazioni",300,0],"man":["Manitoba",380,0],"t1":["Tipo 1",260,1],"t2":["Tipo 2",240,2],"int":["Integrale",200,3],"mia":["La mia farina",280,0],
 "cint":["Integrale (W 170–190)",180,3,0.85],"cpiz":["Pizzeria (00, W 260–280)",270,0,0.55,{amb:12}],"c00":["Doppio Zero (00, W 220–240)",230,0,0.55],"cnuv":["Nuvola (0, W 270–290)",280,0,0.55,{frigo:48}],"caria":["Aria (W 300–320)",310,0,0.55],"cman":["Manitoba Oro (0, W 360–380)",370,0,0.5],
@@ -653,13 +756,24 @@ const FT={"00d":["00 debole, per dolci (non adatta a pane e pizza)",150,0],"00":
 "dross":["Uniqua Rossa (integrale, W 400)",400,3],"dgia":["Uniqua Gialla (1, W 300)",300,1],"dublu":["Uniqua Blu (1, W 390)",390,1],"dnblu":["Nobilgrano N Blu (0, W 290)",290,0,0,{amb:10,frigo:24}],"drver":["Nobilgrano R Verde (0, W 340)",340,0,0,{amb:12,frigo:48}],"dlnap":["LaNapoletana (00, W 320)",320,0],
 "psof1":["Soffio tipo 1, media lievitazione (W 275–300)",288,1,0.55],"psof1l":["Soffio tipo 1, lunga lievitazione (W 390–420)",405,1,0.53],"pblu":["00 Blu (W 200–220)",210,0,0.43,{frigo:10}],"pgia":["00 Giallo (W 250–270)",260,0,0.43,{frigo:20}],"pver":["00 Verde (W 280–310)",295,0,0.55,{frigo:48}],"pmar":["00 Marrone (W 380–400)",390,0,0.53],"para":["00 Arancio (W 390–420)",405,0,0.53,{frigo:144}],
 "petra9":["Petra 9 (integrale, W non dichiarato: stima 330–360)",345,3,0,{amb:16,frigo:48,idr:90}],"petra1":["Petra 1 (tipo 1, W non dichiarato: stima)",340,1,0,{amb:16,frigo:48,idr:90}],"p1110":["Petra 1110 bio (0, W 280–300)",290,0,0.6],"p5037":["Petra 5037 (0, W 300–340)",320,0,0.6,{frigo:48,idr:85}],"p0202":["Petra 0202 bio (integrale Maiorca, W non dichiarato)",200,3,0,{amb:6,idr:70}],"petra3":["Petra 3 (tipo 1, W non dichiarato)",300,1,0,{amb:16,frigo:48,idr:75}],"petra5":["Petra 5 (tipo 1, W non dichiarato)",250,1,0,{amb:8,frigo:24,idr:60}],"p1111":["Petra 1111 bio (1, W 300–320)",310,1,0.6],"p0102hp":["Petra 0102 HP (1 germogliato, W 320–340)",330,1,0.6,{amb:6,frigo:48,idr:70}],"p0101hp":["Petra 0101 HP (1 germogliato, W 390–420)",405,1,0.65],"p7230":["Petra 7230 (0, W 220–240)",230,0,0.6,{amb:6}],"p5010":["Petra 5010 (0 e riso, W 300–340)",320,0,0.6,{frigo:48,idr:80}],"p5072":["Petra 5072 (0 con germe, W 320–340)",330,0,0.65,{amb:16,frigo:48}],"p5020":["Petra 5020 (0, duro, avena, segale, W 350–360)",355,0,0.65,{amb:16,frigo:48}],"p5078":["Petra 5078 (0, farro, soia, W 350–380)",365,0,0.65,{amb:16,frigo:48,idr:80}],"p0103hp":["Petra 0103 HP (00 con cereali germogliati, W non dichiarato)",260,0,0,{amb:8,frigo:24,idr:75}],"p6384":["Petra 6384 (00, W 370–390, grandi lievitati)",380,0,0.6]};
-const GR=[["Tipi di farina (valori tipici)",["int","t2","t1","0f","00","man","00d","mia"]],["Mulino Caputo",["cint","cnuv","caria","cman","c00","cpiz"]],["Molino Spadoni",["sman1","schella","sman0","sxll","sgm"]],["Molino Vigevano",["vofd","voro","vver","vnap","vves","vcos","vteg","vtra"]],["Molino Dallagiovanna",["dross","dgia","dublu","dnblu","drver","dlnap"]],["Molino Pasini",["psof1","psof1l","pblu","pgia","pver","pmar","para"]],["Molino Quaglia (Petra)",["petra9","p0202","petra1","petra3","petra5","p1111","p0102hp","p0101hp","p7230","p1110","p5010","p5037","p5072","p5020","p5078","p0103hp","p6384"]]];
+const GR0=[["Tipi di farina (valori tipici)",["int","t2","t1","0f","00","man","00d","mia"]],["Mulino Caputo",["cint","cnuv","caria","cman","c00","cpiz"]],["Molino Spadoni",["sman1","schella","sman0","sxll","sgm"]],["Molino Vigevano",["vofd","voro","vver","vnap","vves","vcos","vteg","vtra"]],["Molino Dallagiovanna",["dross","dgia","dublu","dnblu","drver","dlnap"]],["Molino Pasini",["psof1","psof1l","pblu","pgia","pver","pmar","para"]],["Molino Quaglia (Petra)",["petra9","p0202","petra1","petra3","petra5","p1111","p0102hp","p0101hp","p7230","p1110","p5010","p5037","p5072","p5020","p5078","p0103hp","p6384"]]];
+/* farine dell'utente (aggiunte dalla scheda tecnica) e farine tolte dalla tendina: localStorage "lab-farine-v1".
+   Nel motore nascosto del Pizza maker (iframe data-no-lingua) resta sempre l'elenco predefinito. */
+const KEYF="lab-farine-v1";
+const MOTORE=(()=>{try{return !!window.frameElement&&window.frameElement.hasAttribute("data-no-lingua")}catch(e){return false}})();
+let FMY={mie:[],via:[]};
+if(!MOTORE)try{const x=JSON.parse(localStorage.getItem(KEYF)||"null");if(x){FMY.mie=Array.isArray(x.mie)?x.mie.filter(m=>m&&m.id&&m.n&&m.w>0):[];FMY.via=Array.isArray(x.via)?x.via.filter(k=>typeof k=="string"):[]}}catch(e){}
+const fmSalva=()=>{try{localStorage.setItem(KEYF,JSON.stringify(FMY))}catch(e){}};
+const fmReg=()=>{for(const k in FT)if(k[0]=="u"&&/^u\d+$/.test(k))delete FT[k];for(const m of FMY.mie){const L={};if(m.amb)L.amb=m.amb;if(m.frigo)L.frigo=m.frigo;if(m.idr)L.idr=m.idr;FT[m.id]=[`${m.n} (W ${m.w})`,m.w,m.t|0,m.pl||0,Object.keys(L).length?L:0]}};
+fmReg();
+/* gruppi della tendina: senza le farine tolte (tranne quella già scelta in quella riga), con «Le mie farine» dopo i tipi */
+function gruppi(sel){const via=new Set(FMY.via);let g=GR0.map(([n,ks])=>[n,ks.filter(k=>!via.has(k)||k==sel)]);if(FMY.mie.length)g.splice(1,0,["Le mie farine",FMY.mie.map(m=>m.id)]);g=g.filter(x=>x[1].length);return g.length?g:[GR0[0]]}
 const BRAN=[0,3,5,10],FAST=[1,1.05,1.1,1.2];
 const lerp=(x,xs,ys)=>{if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(x<=xs[i])return ys[i-1]+(ys[i]-ys[i-1])*(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[ys.length-1]};
 const maxOre=W=>lerp(W,[150,200,250,300,350,400],[4,8,14,24,48,72]);
 const maxIdr=W=>lerp(W,[150,250,300,350,400],[55,65,70,75,80]);
 let FAR=[["0f",300,100]];
-function farRows(){$("lbIfar").innerHTML=FAR.map((r,i)=>`<div class="lbimpfr"><label>Farina ${i+1}<select data-fi="${i}" data-k="t">${GR.map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}"${k==r[0]?" selected":""}>${FT[k][0]}</option>`).join("")}</optgroup>`).join("")}</select></label><label>W<input type="number" data-fi="${i}" data-k="w" min="50" max="500" step="10" value="${r[1]}" inputmode="numeric"></label><label>% sul totale<input type="number" data-fi="${i}" data-k="p" min="0" max="100" step="5" value="${r[2]}" inputmode="numeric"></label></div>`).join("")+`<button type="button" id="lbIfa"${FAR.length>=3?" hidden":""}>+ Aggiungi una farina</button>${FAR.length>1?` <button type="button" id="lbIfd">Togli l'ultima</button>`:""}`;
+function farRows(){$("lbIfar").innerHTML=FAR.map((r,i)=>`<div class="lbimpfr"><label>Farina ${i+1}<select data-fi="${i}" data-k="t">${gruppi(r[0]).map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}"${k==r[0]?" selected":""}>${FT[k][0]}</option>`).join("")}</optgroup>`).join("")}</select></label><label>W<input type="number" data-fi="${i}" data-k="w" min="50" max="500" step="10" value="${r[1]}" inputmode="numeric"></label><label>% sul totale<input type="number" data-fi="${i}" data-k="p" min="0" max="100" step="5" value="${r[2]}" inputmode="numeric"></label></div>`).join("")+`<button type="button" id="lbIfa"${FAR.length>=3?" hidden":""}>+ Aggiungi una farina</button>${FAR.length>1?` <button type="button" id="lbIfd">Togli l'ultima</button>`:""}`;
   $("lbIfa").onclick=()=>{FAR.push(["int",200,0]);farRows();calc()};if($("lbIfd"))$("lbIfd").onclick=()=>{FAR.pop();farRows();calc()};}
 function farin(e){const i=e.target.dataset.fi;if(i==null)return;const r=FAR[+i],k=e.target.dataset.k;if(k=="t"){r[0]=e.target.value;r[1]=FT[r[0]][1];if(FAR.length==1)$("lbIpl2").value=FT[r[0]][3]||"";e.target.closest(".lbimpfr").querySelector("[data-k=w]").value=r[1]}else if(k=="w")r[1]=parseFloat(e.target.value)||0;else r[2]=parseFloat(e.target.value)||0}
 const v=id=>parseFloat($(id).value)||0;
@@ -831,14 +945,19 @@ function calc(){
   const totFasi=fasi.reduce((a,f)=>a+f[1],0);
   const big=[["t",yNome||"Lievito",gr(yG)+" g"],["","Farina totale",gr(F)+" g"],["","Acqua",gr(H*F)+" g"],["","Lievitazione",hm(totFasi)]];
   $("lbIres").innerHTML=big.map(([c,l,x])=>`<div class="${c}"><span>${l}</span><b>${x}</b></div>`).join("");
-  const tab=(cap,rows)=>{const s=rows.reduce((a,r)=>a+r[1],0);return `<table class="ntab lbtab"><caption>${cap}</caption><thead><tr><th>Ingrediente</th><th class="n">Grammi</th><th class="n">% farina</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td class="n">${gr(r[1])}</td><td class="n">${nf(r[2]*100,r[2]<.01?2:1)}</td></tr>`).join("")}<tr class="tot"><th>Totale</th><td class="n">${gr(s)}</td><td class="n"></td></tr></tbody></table>`};
+  const oz=window.aoUnita&&aoUnita.misura=="i",qt=x=>oz?nf(aoUnita.once(x),2):gr(x);
+  const tab=(cap,rows)=>{const s=rows.reduce((a,r)=>a+r[1],0);return `<table class="ntab lbtab"><caption>${cap}</caption><thead><tr><th>Ingrediente</th><th class="n">${oz?"Once (oz)":"Grammi"}</th><th class="n">% farina</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td class="n">${qt(r[1])}</td><td class="n">${nf(r[2]*100,r[2]<.01?2:1)}</td></tr>`).join("")}<tr class="tot"><th>Totale</th><td class="n">${qt(s)}</td><td class="n"></td></tr></tbody></table>`};
   $("lbItab").innerHTML=(pre_rows?tab((y=="biga"?"Biga":"Poolish")+" (percentuali sulla sua farina)",pre_rows):"")+tab(pre_rows?"Impasto finale":"Impasto",out);
   /* tabella di marcia, a ritroso dall'infornata */
+  /* «quando si mangia»: l'infornata è prima, della durata della cottura (e dell'ora di raffreddamento del pane) */
+  const C=cott(ck,gPz,nPz),mang=$("lbIwk").value=="m",offM=mang?(C.st.reduce((a,x)=>a+x[0],0)+(kind=="pane"?60:0))*60e3:0;
+  $("lbIwl").textContent=mang?"Quando si mangia":"Quando inforni";
   let w=new Date($("lbIw").value);if(isNaN(w)){$("lbIw").value=defWhen();w=new Date($("lbIw").value)}
-  {const dur=totH+auH+preFasi.reduce((a,f)=>a+f[1],0);if(wAuto){let i=0;while(w.getTime()-dur*3600e3<Date.now()&&i++<10)w=new Date(w.getTime()+864e5);$("lbIw").value=loc(w)}
+  w=new Date(w.getTime()-offM);
+  {const dur=totH+auH+preFasi.reduce((a,f)=>a+f[1],0);if(wAuto){let i=0;while(w.getTime()-dur*3600e3<Date.now()&&i++<10)w=new Date(w.getTime()+864e5);$("lbIw").value=loc(new Date(w.getTime()+offM))}
    else if(w.getTime()-dur*3600e3<Date.now()-6e4){const e=new Date(Math.ceil((Date.now()+dur*3600e3)/9e5)*9e5);k("r",`<b>Orario.</b> Per infornare ${fmtD(w)} alle ${fmtT(w)} avresti già dovuto cominciare: servono ${hm(dur)}.`,`Sposta «Quando inforni» ad almeno ${fmtD(e)} alle ${fmtT(e)}, oppure accorcia i tempi.`)}}
   const steps=[];let t=w.getTime(),pgDone=0,pgOver=0;
-  const li=(ts,x,c)=>steps.push([ts,`<li${c?` class="${c}"`:""}><time>${fmtT(new Date(ts))}<small>${fmtD(new Date(ts))}</small></time><span>${x}</span></li>`]);
+  const li=(ts,x,c)=>steps.push([ts,`<li${c?` class="${c}"`:""}><time>${fmtT(new Date(ts))}<small>${fmtD(new Date(ts))}</small></time><span>${x}</span></li>`,x,c||""]);
   const all=[...preFasi.map(f=>[f[0],f[1],"p"]),...(au?[["Autolisi",auH,"a"]]:[]),["Impasta",0,"i"],...fasi.map(f=>[f[0],f[1],"f"])];
   const durTot=all.reduce((a,f)=>a+f[1],0);t-=durTot*3600e3;
   for(const [n,h,kd] of all){
@@ -853,11 +972,15 @@ function calc(){
   }
   if(pgOver){const pH=fasi[0][1]*60,ok=[15,20,30,45,60].filter(m=>m*pgN<=pH).pop();k("y",`<b>Pieghe.</b> Le ${pgN} pieghe ogni ${pgI} minuti non stanno nella puntata (${hm(pH/60)}): ho messo solo quelle che ci stanno.`,ok?`Metti «Ogni» a ${ok} minuti, oppure allunga ${frigo?"«Puntata fuori»":"«Ore di lievitazione in tutto»"}.`:`Scendi a «Quante» ${Math.max(1,Math.floor(pH/15))}, oppure allunga ${frigo?"«Puntata fuori»":"«Ore di lievitazione in tutto»"}.`)}
   /* cottura: sempre alla fine, in evidenza */
-  const C=cott(ck,gPz,nPz),w0=w.getTime();
+  const w0=w.getTime();
   li(w0-C.pre*60e3,`<b>Accendi il forno.</b> ${C.pt}`);
   let tc=w0;const cs=C.st.map(([m,x])=>{const s=`<span class="ck"><b>${fmtT(new Date(tc))}</b> ${hm(m/60)} ${x}</span>`;tc+=m*60e3;return s}).join("");
   li(w0+1,`<b>Cottura.</b> Prima controlla: deve essere quasi raddoppiato e, premuto col dito, tornare su piano.${cs}<span class="ck"><b>${fmtT(new Date(tc))}</b> ${C.end}</span>`,"c");
+  if(mang)li(w0+offM+2,`<b>A tavola.</b> ${kind=="pane"?"Il pane si è raffreddato: taglialo e servi.":"Servi subito."}`,"c");
   steps.sort((a,b)=>a[0]-b[0]);
+  /* per i timer qui sotto: fasi con orario e consiglio delle pieghe */
+  window.lbPiano={steps:steps.map(x=>({t:x[0],h:x[2],c:x[3]})),pg:{n:pgN,i:pgI,k:pgK,on:pg}};
+  document.dispatchEvent(new Event("lb-piano"));
   $("lbItl").innerHTML=steps.map(s=>s[1]).join("");
   /* verdetto: rosso, giallo, verde */
   const ord={r:0,y:1,g:2};K.sort((a,b)=>ord[a[0]]-ord[b[0]]);
@@ -891,7 +1014,157 @@ $("lbIl").addEventListener("change",()=>{if($("lbIl").value)$("lbIt").value=$("l
 $("lbIt").addEventListener("input",()=>{$("lbIl").value=[...$("lbIl").options].some(o=>o.value==$("lbIt").value)?$("lbIt").value:"";});
 ["lbIn","lbIg","lbIh","lbIs","lbIo","lbIm","lbIz","lbImi","lbIy"].forEach(i=>$(i).addEventListener("input",()=>{$("lbIp").value=""}));
 $("lbIf").addEventListener("input",calc);$("lbIf").addEventListener("change",calc);
+document.addEventListener("ao-unita",()=>calc());
+/* --- le tue farine: aggiungi, togli, ripristina --- */
+const escH=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+function fmLista(){
+  $("lbFmMie").innerHTML=FMY.mie.length?FMY.mie.map(m=>`<li><span>${escH(FT[m.id][0])}</span><button type="button" data-fdel="${m.id}">Togli</button></li>`).join(""):`<li><span>Nessuna farina aggiunta.</span></li>`;
+  const via=new Set(FMY.via);
+  $("lbFmL").innerHTML=GR0.map(([g,ks])=>{const n=ks.filter(k=>!via.has(k)).length;return `<details><summary>${g} <small>(${n} di ${ks.length})</small></summary>${ks.map(k=>`<label class="lbck"><input type="checkbox" data-fk="${k}"${via.has(k)?"":" checked"}> ${FT[k][0]}</label>`).join("")}</details>`}).join("");
+}
+function fmAggiorna(){fmReg();fmSalva();FAR.forEach(r=>{if(!FT[r[0]]){r[0]="0f";r[1]=300}});farRows();fmLista();calc()}
+$("lbFmAdd").onclick=()=>{
+  const n=$("lbFmN").value.replace(/[<>&"]/g,"").trim(),w=Math.round(v("lbFmW")),st=$("lbFmSt");
+  if(!n){st.textContent="Scrivi il nome della farina.";$("lbFmN").focus();return}
+  if(!(w>=50&&w<=500)){st.textContent="Scrivi il W della farina (tra 50 e 500): è sulla scheda tecnica.";$("lbFmW").focus();return}
+  const pl=v("lbFmP"),id="u"+Date.now();
+  FMY.mie.push({id,n,w,t:+$("lbFmT").value,pl:pl>0&&pl<=3?pl:0,amb:Math.round(v("lbFmA"))||0,frigo:Math.round(v("lbFmF"))||0,idr:Math.round(v("lbFmI"))||0});
+  fmReg();FAR[0][0]=id;FAR[0][1]=w;if(FAR.length==1)$("lbIpl2").value=pl>0&&pl<=3?pl:"";
+  ["lbFmN","lbFmW","lbFmP","lbFmA","lbFmF","lbFmI"].forEach(i=>$(i).value="");
+  fmAggiorna();st.textContent="Farina aggiunta e scelta come Farina 1. La trovi nella tendina sotto «Le mie farine».";
+};
+$("lbFmMie").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.fdel;if(!id)return;FMY.mie=FMY.mie.filter(m=>m.id!=id);fmAggiorna();$("lbFmSt").textContent="Farina tolta."});
+$("lbFmL").addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.fk;if(!k)return;e.stopPropagation();
+  const via=new Set(FMY.via);if(e.target.checked)via.delete(k);else via.add(k);
+  const resta=GR0.some(([,ks])=>ks.some(x=>!via.has(x)))||FMY.mie.length;
+  if(!resta){e.target.checked=true;$("lbFmSt").textContent="Lascia almeno una farina nella tendina.";return}
+  FMY.via=[...via];fmSalva();const o=[...document.querySelectorAll("#lbFmL details")].map(d=>d.open);farRows();fmLista();document.querySelectorAll("#lbFmL details").forEach((d,i)=>d.open=o[i]);calc()});
+$("lbFmL").addEventListener("input",e=>e.stopPropagation());
+$("lbFmR").onclick=()=>{FMY.via=[];fmSalva();farRows();fmLista();calc();$("lbFmSt").textContent="Elenco predefinito ripristinato: tutte le farine sono di nuovo nella tendina. Le tue farine restano."};
+fmLista();
 calc();
+}
+</script>
+<script>
+/* Timer del Laboratorio: conto alla rovescia della tabella di marcia, pieghe, timer a scelta.
+   Stato in localStorage "lab-timer-v1" (orari assoluti): riaprendo la pagina il conto riprende.
+   Suono (Web Audio), vibrazione e notifica funzionano solo a pagina aperta. */
+{
+const $=id=>document.getElementById(id);
+const MOTORE=(()=>{try{return !!window.frameElement&&window.frameElement.hasAttribute("data-no-lingua")}catch(e){return false}})();
+if(!MOTORE&&$("lbTim")){
+const KEYT="lab-timer-v1";
+let S={p:null,f:null,l:[]};
+try{const x=JSON.parse(localStorage.getItem(KEYT)||"null");if(x)S=Object.assign(S,x);if(!Array.isArray(S.l))S.l=[]}catch(e){}
+const salva=()=>{try{localStorage.setItem(KEYT,JSON.stringify(S))}catch(e){}};
+const T=s=>window.aoUnita?aoUnita.t(s):s;
+const en=()=>window.aoUnita&&aoUnita.lingua=="en";
+const p2=n=>String(n).padStart(2,"0");
+const fmtT=d=>{d=new Date(d);return p2(d.getHours())+":"+p2(d.getMinutes())};
+const fmtD=d=>new Date(d).toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
+const oggi=d=>new Date(d).toDateString()==new Date().toDateString();
+function durata(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000),g=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (g?g+(en()?" d ":" g "):"")+(h||g?h+":"+p2(m):m)+":"+p2(x)}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const PGN={sf:"Stretch &amp; fold, in ciotola",coil:"Coil fold, a bobina",tre:"Pieghe a tre, a lettera",slap:"Slap &amp; fold, sul piano"};
+const PGB={sf:"stretch &amp; fold",coil:"coil fold",tre:"pieghe a tre",slap:"slap &amp; fold"};
+
+/* ---- suono, vibrazione, notifica ---- */
+let AC=null;
+const audio=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()}catch(e){}return AC};
+function suona(){const a=audio();if(!a)return;const t0=a.currentTime+.05;
+  for(let r=0;r<3;r++)for(let i=0;i<3;i++){const t=t0+r*.9+i*.2,o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=i==2?1175:880;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.18)}}
+async function notifica(testo){
+  if(!("Notification" in window)||Notification.permission!="granted")return;
+  const tit=T("Timer del Laboratorio"),o={body:testo,tag:"lab-timer",renotify:true,icon:"/icone/icona-192.png",vibrate:[300,150,300]};
+  try{const r=navigator.serviceWorker&&await Promise.race([navigator.serviceWorker.getRegistration(),new Promise(ok=>setTimeout(ok,800))]);if(r&&r.showNotification){await r.showNotification(tit,o);return}}catch(e){}
+  try{new Notification(tit,o)}catch(e){}
+}
+function allarme(testo){
+  $("lbTalS").textContent=testo;$("lbTal").hidden=false;
+  suona();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}
+  if(document.hidden||!document.hasFocus())notifica(testo);
+  document.title="⏰ "+document.title.replace(/^⏰ /,"");
+}
+$("lbTalOk").onclick=()=>{$("lbTal").hidden=true;document.title=document.title.replace(/^⏰ /,"")};
+$("lbTprova").onclick=()=>{audio();suona()};
+function statoNot(){const b=$("lbTnot");
+  if(!("Notification" in window)){b.textContent="🔕 Notifiche non disponibili qui";b.disabled=true;return}
+  if(Notification.permission=="granted"){b.textContent="🔔 Notifiche attive";b.disabled=true}
+  else if(Notification.permission=="denied"){b.textContent="🔕 Notifiche bloccate dal browser";b.disabled=true}}
+$("lbTnot").onclick=async()=>{audio();try{await Notification.requestPermission()}catch(e){}statoNot()};
+statoNot();
+/* schermo acceso (Wake Lock) */
+let WL=null;
+const wake=async on=>{try{if(on){if(!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}}else if(WL){await WL.release();WL=null}}catch(e){}};
+if(!("wakeLock" in navigator)){$("lbTwake").disabled=true;$("lbTwake").parentElement.title="Il tuo browser non lo permette"}
+$("lbTwake").checked=!!S.wake&&"wakeLock" in navigator;
+$("lbTwake").onchange=e=>{S.wake=e.target.checked;salva();wake(S.wake)};
+
+/* ---- tabella di marcia ---- */
+const riga=(t,html,cls,extra)=>`<li class="${cls}"><time>${fmtT(t)}${oggi(t)?"":`<small>${fmtD(t)}</small>`}</time><span>${html}</span>${extra||""}</li>`;
+function avviaPiano(){
+  const P=window.lbPiano;if(!P||!P.steps.length)return;
+  const now=Date.now(),st=P.steps.filter(x=>isFinite(x.t));
+  if(!st.some(x=>x.t>now)){$("lbTpst").textContent="La tabella di marcia è già passata: sposta l'orario nel calcolatore.";return}
+  S.p={steps:st,n:st.filter(x=>x.t<=now).length};salva();$("lbTpst").textContent="";disegna();
+}
+$("lbTpgo").onclick=()=>{audio();avviaPiano()};
+$("lbTgo2").onclick=()=>{audio();avviaPiano();$("lbTim").scrollIntoView({behavior:"smooth",block:"start"})};
+$("lbTpup").onclick=()=>{audio();avviaPiano()};
+$("lbTpstop").onclick=()=>{S.p=null;salva();disegna()};
+
+/* ---- pieghe ---- */
+const modoF=()=>document.querySelector("[name=lbTfm]:checked").value;
+function consiglio(){const P=window.lbPiano,g=P&&P.pg||{n:4,i:30,k:"sf"};return {n:g.n,i:g.i,k:g.k,on:g.on}}
+function mostraConsiglio(){const c=consiglio();
+  $("lbTfc").innerHTML=`<span>${c.n} pieghe ogni ${c.i} minuti</span> · <span>${PGN[c.k]||""}</span>${c.on?"":` · <span>nel calcolatore le pieghe sono spente</span>`}`;
+  $("lbTfs").classList.toggle("off",modoF()=="c")}
+document.querySelectorAll("[name=lbTfm]").forEach(r=>r.onchange=mostraConsiglio);
+$("lbTfs").addEventListener("input",()=>{document.querySelector("[name=lbTfm][value=s]").checked=true;mostraConsiglio()});
+$("lbTfs").addEventListener("change",()=>{document.querySelector("[name=lbTfm][value=s]").checked=true;mostraConsiglio()});
+document.addEventListener("lb-piano",mostraConsiglio);
+$("lbTfgo").onclick=()=>{audio();
+  const c=modoF()=="c"?consiglio():{n:Math.round(+$("lbTfn").value),i:+$("lbTfi").value,k:$("lbTfk").value};
+  if(!(c.n>=1&&c.n<=12)||!(c.i>=1&&c.i<=180))return;
+  S.f={t0:Date.now(),n:c.n,i:c.i,k:c.k,d:0};salva();disegna()};
+$("lbTfstop").onclick=()=>{S.f=null;salva();disegna()};
+const pieghe=()=>{const f=S.f;return Array.from({length:f.n},(x,j)=>({t:f.t0+(j+1)*f.i*60e3,h:`Piega ${j+1} di ${f.n}: ${PGB[f.k]||PGB.sf}.`}))};
+
+/* ---- timer a scelta ---- */
+$("lbTlgo").onclick=()=>{audio();
+  const ms=((+$("lbTlh").value||0)*60+(+$("lbTlm").value||0))*60e3;if(!(ms>0))return;
+  S.l.push({id:Date.now(),n:$("lbTln").value.trim().slice(0,40),fine:Date.now()+ms,ok:0});salva();disegna()};
+$("lbTll").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.tdel;if(!id)return;S.l=S.l.filter(x=>String(x.id)!=id);salva();disegna()});
+
+/* ---- disegno e battito ---- */
+function disegna(){
+  const now=Date.now();
+  $("lbTpv").hidden=!S.p;$("lbTpstop").hidden=$("lbTpup").hidden=!S.p;$("lbTpgo").hidden=!!S.p;
+  if(S.p)$("lbTpl").innerHTML=S.p.steps.map((x,i)=>riga(x.t,x.h,i<S.p.n?"ok":i==S.p.n?"nx":"")).join("");
+  $("lbTfv").hidden=!S.f;$("lbTfstop").hidden=!S.f;$("lbTfgo").hidden=!!S.f;
+  if(S.f)$("lbTfl").innerHTML=pieghe().map((x,i)=>riga(x.t,x.h,i<S.f.d?"ok":i==S.f.d?"nx":"")).join("");
+  $("lbTll").innerHTML=S.l.map(x=>`<li class="${x.ok?"ok":"nx"}"><time>${fmtT(x.fine)}</time><span>${x.n?`<span data-no-lingua>${esc(x.n)}</span>`:"<span>Conto alla rovescia</span>"} · <b class="lbtc" data-k="${x.id}" data-no-lingua data-no-unita></b></span><button type="button" data-tdel="${x.id}">${x.ok?"Togli":"Ferma"}</button></li>`).join("");
+  mostraConsiglio();setTimeout(batti,0);
+}
+function testoRiga(ol,i){const li=$(ol).children[i];return li?li.querySelector("span").textContent.replace(/\s+/g," ").trim():""}
+function batti(){
+  const now=Date.now(),msg=[];let cambia=false;
+  if(S.p){const st=S.p.steps;
+    while(S.p.n<st.length&&st[S.p.n].t<=now){msg.push(testoRiga("lbTpl",S.p.n));S.p.n++;cambia=true}
+    const nx=st[S.p.n];$("lbTpclk").textContent=nx?durata(nx.t-now):"✓";}
+  if(S.f){const pg=pieghe();
+    while(S.f.d<pg.length&&pg[S.f.d].t<=now){msg.push(testoRiga("lbTfl",S.f.d));S.f.d++;cambia=true}
+    const nx=pg[S.f.d];$("lbTfclk").textContent=nx?durata(nx.t-now):"✓";
+    const tx=nx?"Prossima piega tra":"Pieghe finite: lascia riposare coperto fino alla fine della puntata.";if($("lbTfnx").dataset.v!=tx){$("lbTfnx").dataset.v=tx;$("lbTfnx").textContent=tx}}
+  for(const x of S.l){if(!x.ok&&x.fine<=now){x.ok=1;cambia=true;msg.push((x.n||T("Conto alla rovescia"))+": "+T("tempo scaduto"))}}
+  document.querySelectorAll("#lbTll .lbtc").forEach(b=>{const x=S.l.find(y=>String(y.id)==b.dataset.k);if(x)b.textContent=x.ok?"✓":durata(x.fine-now)});
+  if(cambia){salva();disegna();allarme(msg.filter(Boolean).join(" · "))}
+}
+setInterval(batti,1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){batti();if(S.wake)wake(true)}});
+/* all'apertura: le fasi già passate mentre la pagina era chiusa si segnalano dopo che la lingua è pronta */
+setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
+}
 }
 </script>
 </section>

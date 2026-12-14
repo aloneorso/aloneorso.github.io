@@ -1,5 +1,7 @@
 /* Unità di misura e formato delle date per tutto il sito alone.orso.
    Un pulsante "⚙ °C" nella barra delle pagine apre le impostazioni:
+   - sistema di misura metrico decimale (g, kg, ml, l, °C: predefinito) o imperiale (oz, lb, fl oz, tazze, °F):
+     i pesi si convertono nelle pagine con le dosi (Laboratorio, Pizza maker, ricettari), non nelle Tabelle (valori per 100 g);
    - temperature in gradi Celsius (°C, predefinito) o Fahrenheit (°F);
    - date come gg/mm/aaaa (predefinito), mm/gg/aaaa o aaaa-mm-gg.
    Sotto il logo alone.orso mostra l'ora (ore:minuti:secondi) e la data di adesso, nello stesso formato.
@@ -29,9 +31,10 @@
   const FORMATI = { gma: "gg/mm/aaaa", mga: "mm/gg/aaaa", agm: "aaaa-mm-gg" };
   // lingue del sito: per aggiungerne una, una voce qui, una in UI e la cartella lingua/<codice>/
   const LINGUE = { it: { nome: "Italiano", bandiera: "🇮🇹" }, en: { nome: "English", bandiera: "🇬🇧" } };
-  let imp = { t: "C", d: "gma", l: false, lingua: "it" };
+  let imp = { t: "C", d: "gma", l: false, lingua: "it", s: "m" };
   try { Object.assign(imp, JSON.parse(localStorage.getItem(CHIAVE) || "{}")); } catch {}
   if (imp.t !== "F") imp.t = "C";
+  if (imp.s !== "i") imp.s = "m";
   if (!FORMATI[imp.d]) imp.d = "gma";
   imp.l = imp.l === true;
   if (!LINGUE[imp.lingua]) imp.lingua = "it";
@@ -41,24 +44,28 @@
   // Testi dell'interfaccia di questo script (riquadro ⚙, orologio, luogo)
   const UI = {
     it: {
+      sis: "Sistema di misura", met: "Metrico decimale", metS: "g, kg, ml, l, °C", ing: "Imperiale", ingS: "oz, lb, fl oz, tazze, °F",
+      sisS: "Cambia pesi e volumi delle dosi (Laboratorio, Pizza maker, ricettari) e porta le temperature in °F; i gradi si possono poi cambiare qui sotto.",
       imp: "Impostazioni", chiudi: "Chiudi", lingua: "Lingua", temp: "Temperature", cel: "Gradi Celsius (°C)", fah: "Gradi Fahrenheit (°F)",
       date: "Date", gma: "giorno/mese/anno", mga: "mese/giorno/anno", agm: "anno-mese-giorno", luogo: "Luogo",
       luogoL: "Mostra sotto l'orologio la città in cui sono",
       luogoS: "Usa la posizione del dispositivo, solo se la permetti. Per il nome della città si manda a OpenStreetMap (Nominatim) la posizione arrotondata a circa 1 km; il sito non la salva altrove.",
-      nota: "La scelta resta su questo dispositivo. I file scaricati (Excel) restano in °C.",
+      nota: "La scelta resta su questo dispositivo. I file scaricati (Excel) restano in grammi e °C.",
       linguaS: "Le ricette e i testi che scrivi tu restano come li hai scritti.",
-      btnAria: "Impostazioni: lingua, gradi e formato delle date",
+      btnAria: "Impostazioni: lingua, sistema di misura, gradi e formato delle date",
       mostra: "📍 mostra luogo", nonTrovato: "📍 luogo non trovato", nonPermessa: "📍 posizione non permessa", nonDisp: "📍 posizione non disponibile",
       fmt: { gma: "gg/mm/aaaa", mga: "mm/gg/aaaa", agm: "aaaa-mm-gg" }
     },
     en: {
+      sis: "Measurement system", met: "Metric", metS: "g, kg, ml, l, °C", ing: "Imperial (US)", ingS: "oz, lb, fl oz, cups, °F",
+      sisS: "Changes the weights and volumes of the doses (Laboratory, Pizza maker, recipe books) and switches temperatures to °F; you can still change the degrees below.",
       imp: "Settings", chiudi: "Close", lingua: "Language", temp: "Temperatures", cel: "Degrees Celsius (°C)", fah: "Degrees Fahrenheit (°F)",
       date: "Dates", gma: "day/month/year", mga: "month/day/year", agm: "year-month-day", luogo: "Location",
       luogoL: "Show the city I'm in under the clock",
       luogoS: "Uses your device's location, only if you allow it. To get the city name, the location rounded to about 1 km is sent to OpenStreetMap (Nominatim); the site doesn't store it anywhere else.",
-      nota: "Your choice stays on this device. Downloaded files (Excel) stay in °C and in Italian.",
+      nota: "Your choice stays on this device. Downloaded files (Excel) stay in grams, °C and Italian.",
       linguaS: "Recipes and texts you write yourself stay as you wrote them.",
-      btnAria: "Settings: language, degrees and date format",
+      btnAria: "Settings: language, measurement system, degrees and date format",
       mostra: "📍 show location", nonTrovato: "📍 location not found", nonPermessa: "📍 location not allowed", nonDisp: "📍 location unavailable",
       fmt: { gma: "dd/mm/yyyy", mga: "mm/dd/yyyy", agm: "yyyy-mm-dd" }
     }
@@ -77,7 +84,11 @@
     if (d.regole) z.regole.push(...d.regole);
   };
   const PAGINE_L = { "": ["home", "alimenti"], ricettario: [], mioricettario: "mioricettario", tabelle: ["tabelle", "alimenti"], laboratorio: "laboratorio", glossario: "glossario", pizzamaker: ["pizzamaker", "laboratorio"] };
-  const pagina = () => PAGINE_L[(location.pathname.split("/")[1] || "").replace(/\.html$/, "").replace(/^index$/, "")] || "home";
+  // nella versione offline in un file solo le pagine non hanno un indirizzo: la pagina la dice window.__aoPagina
+  const nomePagina = () => typeof window.__aoPagina === "string" ? window.__aoPagina.replace(/^home$/, "") : (location.pathname.split("/")[1] || "").replace(/\.html$/, "").replace(/^index$/, "");
+  const pagina = () => PAGINE_L[nomePagina()] || "home";
+  // pagine con dosi da cucina: lì i pesi si convertono nel sistema imperiale (non nelle Tabelle, che sono per 100 g)
+  const DOSI = new Set(["laboratorio", "pizzamaker", "mioricettario", "ricettario"]);
   // l'iframe nascosto del Pizza maker legge i testi del Laboratorio in italiano: lì non si traduce
   let fuoriLingua = false;
   try { fuoriLingua = !!window.frameElement?.hasAttribute("data-no-lingua"); } catch {}
@@ -111,6 +122,8 @@
     if (!cod || cod === "it" || fuoriLingua) return Promise.resolve();
     const file = ["comune"].concat(pagina()); // il Pizza maker usa anche le frasi del Laboratorio
     return Promise.all(file.map(f => caricati[cod + f] || (caricati[cod + f] = new Promise(ok => {
+      // versione offline: i dizionari sono già dentro il file
+      if (typeof window.__aoLingua === "function") { try { window.__aoLingua(cod, f); } catch {} return ok(); }
       const sc = document.createElement("script");
       sc.src = `/lingua/${cod}/${f}.js`; sc.onload = sc.onerror = () => ok();
       document.head.append(sc);
@@ -147,6 +160,37 @@
     return s.replace(RE_SOLO, "°F");
   }
 
+  /* ---------- pesi e volumi (sistema imperiale) ---------- */
+  const G_OZ = 28.349523125, ML_FLOZ = 29.5735295625, ML_CUP = 236.5882365;
+  const imperiale = () => !fuoriLingua && imp.s === "i" && DOSI.has(nomePagina());
+  // numeri delle pagine: "1.000" (migliaia all'italiana), "0,48", "0.48"
+  const NM = "\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?";
+  const numM = s => /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) ? parseFloat(s.replace(/\./g, "").replace(",", ".")) : num(s);
+  const cifre = (v, dec) => { const s = virgola(v, dec); return lingua() === "en" ? s.replace(",", ".") : s; };
+  // grammi: sotto 2 libbre in once (2 decimali sotto l'oncia), sopra in libbre
+  const unitaPeso = g => g / G_OZ >= 32 ? "lb" : "oz";
+  const inPeso = (g, u) => u === "lb" ? cifre(g / G_OZ / 16, 2) : cifre(g / G_OZ, g / G_OZ < 1 ? 2 : 1);
+  // tazze arrotondate al quarto: 1 ½, ¾
+  const FR = ["", "¼", "½", "¾"];
+  const tazze = ml => { const q = Math.round(ml / ML_CUP * 4); if (!q) return ""; const i = Math.floor(q / 4), f = FR[q % 4]; return (i ? i + (f ? " " + f : "") : f) + (q === 4 ? (lingua() === "en" ? " cup" : " tazza") : (lingua() === "en" ? " cups" : " tazze")); };
+  const RE_M = new RegExp(`(?:(${NM})(\\s*(?:[–\\-]|\\be\\b|\\ba\\b|\\bo\\b|\\band\\b|\\bto\\b|\\bor\\b)\\s*))?(${NM})(\\s*)(kg|g|ml|l)(?![\\p{L}\\d/])`, "gu");
+  const RE_UM = /\((?:g|kg|grammi|grams)(?: (?:o|or) ml)?\)/g;
+  function testoImperiale(s) {
+    if (!/\d\s*(?:k?g|m?l)\b|\(/.test(s)) return s;
+    s = s.replace(RE_M, (m, a, sep, b, sp, u) => {
+      const k = u === "kg" ? 1000 : u === "l" ? 1000 : 1, liq = u === "ml" || u === "l";
+      const vb = numM(b) * k, va = a != null ? numM(a) * k : null;
+      if (liq) {
+        const fl = x => cifre(x / ML_FLOZ, x / ML_FLOZ < 10 ? 1 : 0);
+        const tz = va == null && vb >= 60 ? ` (${tazze(vb)})` : "";
+        return (va != null ? fl(va) + sep : "") + fl(vb) + sp + "fl oz" + tz;
+      }
+      const un = unitaPeso(Math.max(vb, va || 0));
+      return (va != null ? inPeso(va, un) + sep : "") + inPeso(vb, un) + sp + un;
+    });
+    return s.replace(RE_UM, "(oz)");
+  }
+
   /* ---------- date ---------- */
   const due = n => String(n).padStart(2, "0");
   function data(g, m, a) {
@@ -159,6 +203,7 @@
   const converti = s => {
     if (traduce()) s = numeriL(traduci(s));
     if (imp.t === "F") s = testoInF(s);
+    if (imperiale()) s = testoImperiale(s);
     if (imp.d !== "gma") s = testoDate(s);
     return s;
   };
@@ -178,12 +223,12 @@
     if (root.nodeType === 3) { if (!saltaEl(root.parentElement)) nodo(root); return; }
     if (root.nodeType !== 1 || saltaEl(root)) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: n => (/[°\/]/.test(n.nodeValue) || orig.has(n) || (traduce() && /[A-Za-zÀ-ÿ]|\d,\d/.test(n.nodeValue))) && !saltaEl(n.parentElement) ? 1 : 3
+      acceptNode: n => (/[°\/]/.test(n.nodeValue) || (imperiale() && /\d|\(/.test(n.nodeValue)) || orig.has(n) || (traduce() && /[A-Za-zÀ-ÿ]|\d,\d/.test(n.nodeValue))) && !saltaEl(n.parentElement) ? 1 : 3
     });
     const l = []; for (let n; (n = w.nextNode());) l.push(n);
     l.forEach(nodo);
     attributi(root);
-    root.querySelectorAll?.("input[type=number],input[type=date],input[type=datetime-local]").forEach(campo);
+    root.querySelectorAll?.("input[type=number],input[readonly],input[type=date],input[type=datetime-local]").forEach(campo);
   }
 
   /* ---------- attributi (placeholder, title, aria-label, alt, etichette dei gruppi) ---------- */
@@ -230,43 +275,60 @@
     }
   })();
 
-  /* ---------- campi numerici in °C ---------- */
+  /* ---------- campi numerici in °C o in grammi ---------- */
   // Un campo numerico con etichetta in °C: in °F se ne mostra una copia in °F
   // e la pagina continua a ricevere °C nel campo vero (nascosto).
+  // Allo stesso modo un campo in grammi ("Farina (g)", "Acqua (g o ml)") nel sistema imperiale si mostra in once.
   const copie = new Map();
-  function inCelsius(inp) {
+  // testo originale (italiano) dell'etichetta del campo, senza le voci delle tendine
+  function testoEtichetta(inp) {
     const l = inp.closest("label") || (inp.id && document.querySelector(`label[for="${CSS.escape(inp.id)}"]`));
-    const t = l ? [...l.childNodes].filter(n => n.nodeType === 3).map(n => orig.get(n)?.s ?? n.nodeValue).join(" ") : "";
-    return /°\s?C(?![a-zA-Z])/.test(t);
+    if (!l) return "";
+    const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("select,output,button") ? 3 : 1 });
+    const t = []; for (let n; (n = w.nextNode());) t.push(orig.get(n)?.s ?? n.nodeValue);
+    return t.join(" ");
+  }
+  const CONV = {
+    C: { a: c => Math.round(aF(c) * 10) / 10, da: f => Math.round(aC(f) * 10) / 10, on: () => imp.t === "F" },
+    g: { a: g => Math.round(g / G_OZ * 100) / 100, da: o => Math.round(o * G_OZ * 10) / 10, on: () => imperiale() }
+  };
+  function unitaCampo(inp) {
+    const t = testoEtichetta(inp);
+    if (/°\s?C(?![a-zA-Z])/.test(t)) return inp.readOnly ? null : "C";
+    if (DOSI.has(nomePagina()) && /\((?:g|kg)(?: o ml)?\)/.test(t)) return "g";
+    return null;
   }
   function campo(inp) {
     if (inp.type === "date" || inp.type === "datetime-local") return campoData(inp);
-    if (inp.type !== "number" || inp.dataset.aoCopia || copie.has(inp) || !inCelsius(inp)) return;
+    if (!(inp.type === "number" || inp.readOnly) || inp.dataset.aoCopia || copie.has(inp)) return;
+    const u = unitaCampo(inp); if (!u) return;
+    const K = CONV[u];
     const c = inp.cloneNode(false);
     c.removeAttribute("id"); c.removeAttribute("name");
     c.dataset.aoCopia = "1";
-    c.step = "any";
-    ["min", "max"].forEach(k => { if (inp.getAttribute(k) !== null) c.setAttribute(k, Math.round(aF(+inp.getAttribute(k)))); });
-    if (inp.placeholder) c.placeholder = inp.placeholder.replace(new RegExp(N), x => fTemp(num(x)));
-    let ultimo = null;
+    if (c.type === "number") c.step = "any";
+    ["min", "max"].forEach(k => { if (inp.getAttribute(k) !== null) c.setAttribute(k, Math.round(K.a(+inp.getAttribute(k)))); });
+    const ph = p => p ? p.replace(new RegExp(NM), x => String(K.a(numM(x)))) : p;
+    let ultimo = null, ultimoPh = null;
     const daVero = () => {
+      if (inp.placeholder !== ultimoPh) { ultimoPh = inp.placeholder; const p = ph(inp.placeholder); if (p) c.placeholder = p; else c.removeAttribute("placeholder"); }
       if (inp.value === ultimo) return; ultimo = inp.value;
       if (document.activeElement === c) return;
-      c.value = inp.value === "" ? "" : String(Math.round(aF(num(inp.value)) * 10) / 10);
+      c.value = inp.value === "" || isNaN(numM(inp.value)) ? inp.value : String(K.a(numM(inp.value)));
     };
     c.addEventListener("input", () => {
-      inp.value = c.value === "" ? "" : String(Math.round(aC(num(c.value)) * 10) / 10);
+      inp.value = c.value === "" ? "" : String(K.da(num(c.value)));
       ultimo = inp.value;
       inp.dispatchEvent(new Event("input", { bubbles: true }));
     });
     c.addEventListener("change", () => inp.dispatchEvent(new Event("change", { bubbles: true })));
     inp.after(c);
-    copie.set(inp, { c, daVero });
+    copie.set(inp, { c, daVero, K });
     applicaCampo(inp);
   }
   function applicaCampo(inp) {
     const k = copie.get(inp); if (!k) return;
-    const f = imp.t === "F";
+    const f = k.K.on();
     inp.hidden = f; k.c.hidden = !f;
     if (f) k.daVero();
   }
@@ -342,8 +404,8 @@
 
   let btn, pan;
   function etichetta() {
-    btn.textContent = `⚙ ${LINGUE[imp.lingua].bandiera} °${imp.t}`;
-    btn.title = `${ui("imp")}: ${LINGUE[imp.lingua].nome}, °${imp.t}, ${ui("fmt")[imp.d]}`;
+    btn.textContent = `⚙ ${LINGUE[imp.lingua].bandiera} °${imp.t}${imp.s === "i" ? " oz" : ""}`;
+    btn.title = `${ui("imp")}: ${LINGUE[imp.lingua].nome}, ${ui(imp.s === "i" ? "ing" : "met")}, °${imp.t}, ${ui("fmt")[imp.d]}`;
     btn.setAttribute("aria-label", ui("btnAria"));
   }
   // contenuto del riquadro, nella lingua scelta (si riscrive quando la lingua cambia)
@@ -354,6 +416,10 @@
 <fieldset class="ao-lin"><legend>${ui("lingua")}</legend>
 ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio" name="ao-g" value="${k}"> <span class="ao-flag" aria-hidden="true">${v.bandiera}</span> ${v.nome}</label>`).join("\n")}
 <small>${ui("linguaS")}</small></fieldset>
+<fieldset><legend>${ui("sis")}</legend>
+<label><input type="radio" name="ao-s" value="m"> ${ui("met")} <small>${ui("metS")}</small></label>
+<label><input type="radio" name="ao-s" value="i"> ${ui("ing")} <small>${ui("ingS")}</small></label>
+<small>${ui("sisS")}</small></fieldset>
 <fieldset><legend>${ui("temp")}</legend>
 <label><input type="radio" name="ao-t" value="C"> ${ui("cel")}</label>
 <label><input type="radio" name="ao-t" value="F"> ${ui("fah")}</label></fieldset>
@@ -366,6 +432,7 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
 <small>${ui("luogoS")}</small></fieldset>
 <small>${ui("nota")}</small>`;
     pan.querySelector(`[name=ao-g][value=${imp.lingua}]`).checked = true;
+    pan.querySelector(`[name=ao-s][value=${imp.s}]`).checked = true;
     pan.querySelector(`[name=ao-t][value=${imp.t}]`).checked = true;
     pan.querySelector(`[name=ao-d][value=${imp.d}]`).checked = true;
     pan.querySelector("[name=ao-l]").checked = imp.l;
@@ -400,6 +467,8 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
         caricaLingua(imp.lingua).then(aggiorna);
         return;
       }
+      // il sistema imperiale porta con sé i °F, quello metrico i °C (i gradi restano poi cambiabili)
+      if (e.target.name === "ao-s") { imp.s = e.target.value === "i" ? "i" : "m"; imp.t = imp.s === "i" ? "F" : "C"; pan.querySelector(`[name=ao-t][value=${imp.t}]`).checked = true; }
       if (e.target.name === "ao-t") imp.t = e.target.value;
       if (e.target.name === "ao-d") imp.d = e.target.value;
       if (e.target.name === "ao-l") { imp.l = e.target.checked; if (imp.l) luogo(true); else spegniLuogo(); }
@@ -528,6 +597,8 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
       albero(document.body); titolo();
       mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR.concat("value") });
       mostraPagina();
+      // le pagine che scrivono numeri da sole (tabella delle dosi in once) ricalcolano con le impostazioni pronte
+      if (imp.s === "i" || lingua() !== "it") document.dispatchEvent(new CustomEvent("ao-unita", { detail: { ...imp } }));
     };
     if (lingua() === "it") via();
     else {
@@ -539,14 +610,17 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia); else avvia();
 
   /* ---------- per le pagine ---------- */
+  const K_OZ = g => { const o = g / G_OZ; return Math.round(o * (o < 1 ? 100 : 10)) / (o < 1 ? 100 : 10); };
   window.aoUnita = {
     get temperatura() { return imp.t; },         // "C" o "F"
+    get misura() { return imperiale() ? "i" : "m"; }, // "m" metrico, "i" imperiale (solo sulle pagine con le dosi)
     get formatoData() { return FORMATI[imp.d]; }, // "gg/mm/aaaa", "mm/gg/aaaa", "aaaa-mm-gg"
     get lingua() { return lingua(); },            // "it", "en"
     t: s => converti(String(s)),                  // traduce (e converte) un testo scritto in italiano
     tr: s => traduci(String(s)),                 // solo la traduzione (per le regole dei dizionari)
     mancanti,
     gradi: c => imp.t === "F" ? fTemp(c) + " °F" : virgola(c, 1) + " °C",
+    once: g => K_OZ(g),                          // grammi → numero in once (2 decimali sotto 1 oz, poi 1)
     data: d => { d = new Date(d); return data(d.getDate(), d.getMonth() + 1, d.getFullYear()); },
     converti
   };
