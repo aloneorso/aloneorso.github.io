@@ -6,6 +6,9 @@ const MESI = { gennaio: "January", febbraio: "February", marzo: "March", aprile:
 const ME = "(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)";
 aoLinguaAggiungi("en", {
   testi: {
+    // segnaposto del filtro per valore
+    "da": "from",
+    "a": "to",
     "Tabelle merceologiche · alone.orso": "Food tables · alone.orso",
     "Tabelle merceologiche": "Food tables",
     "Composizione di circa 900 alimenti per 100 g: macronutrienti, grassi e omega, minerali, vitamine e i 14 allergeni. Fonte: CREA.": "Composition of about 900 foods per 100 g: macronutrients, fats and omegas, minerals, vitamins and the 14 allergens. Source: CREA (Italy).",
