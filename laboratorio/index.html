@@ -450,6 +450,8 @@ button:disabled{opacity:.45;cursor:default}
 .lbimpfr input{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
 .lbimpfw{margin:4px 0 10px;padding:8px 10px;border:1.5px solid var(--red);border-radius:6px;font-size:15px}
 .lbimpfw b{color:var(--red)}
+.lbimpt li.pg{padding:5px 0;font-size:15px}
+.lbimpt li.pg time{font-size:17px;color:var(--mute)}
 </style>
   <h2 id="lbImpH">Calcolatore di impasti</h2>
   <p class="lbsub">Scegli idratazione, sale e lievito, poi di' dove e per quanto lievita. Il calcolatore ti dà le dosi in grammi e la tabella di marcia fino all'infornata.</p>
@@ -485,6 +487,14 @@ button:disabled{opacity:.45;cursor:default}
           <label class="f">Miele: <output id="lbImio">0%</output><input type="range" id="lbImi" min="0" max="20" step="0.5" value="0"></label>
         </div>
         <label class="lbck"><input type="checkbox" id="lbIau"> Faccio l'autolisi</label>
+        <label class="lbck"><input type="checkbox" id="lbIpg"> Faccio le pieghe (pane, focaccia, impasti molto idratati)</label>
+        <div id="lbIpgl" hidden>
+          <label class="f">Tipo di pieghe<select id="lbIpgk"><option value="sf">Stretch &amp; fold, in ciotola</option><option value="coil">Coil fold, a bobina</option><option value="tre">Pieghe a tre, a lettera</option><option value="slap">Slap &amp; fold, sul piano</option></select></label>
+          <div class="two">
+            <label class="f">Quante<input type="number" id="lbIpgn" min="1" max="8" step="1" value="4" inputmode="numeric"></label>
+            <label class="f">Ogni<select id="lbIpgi"><option value="15">15 minuti</option><option value="20">20 minuti</option><option value="30" selected>30 minuti</option><option value="45">45 minuti</option><option value="60">1 ora</option></select></label>
+          </div>
+        </div>
         <label class="f" id="lbIaul" hidden>Durata dell'autolisi<select id="lbIaut"><option value="0.5">30 minuti</option><option value="0.75">45 minuti</option><option value="1">1 ora</option><option value="1.5">1 ora e mezza</option><option value="2">2 ore</option></select></label>
       </fieldset>
       <label class="f">Lievito o prefermento<select id="lbIy">
@@ -563,7 +573,7 @@ button:disabled{opacity:.45;cursor:default}
     <summary>Come calcola</summary>
     <p>Ogni fase conta come “ore equivalenti” a 21 °C. Il lievito di birra lavora circa il doppio ogni 8 °C in più fino a 32 °C, poi rallenta; i lieviti naturali sono più sensibili al freddo (il doppio ogni 6 °C, ottimo intorno a 27 °C per i lieviti e 32 °C per i batteri lattici, secondo Gänzle e colleghi). Nel frigo l'impasto non si raffredda subito: il calcolatore lo fa scendere e risalire di temperatura un po' alla volta. Il sale rallenta (circa −8% per ogni punto di sale), più acqua accelera un poco.</p>
     <p>Farine: il W del mix è la media pesata dei W (è un'approssimazione: il vero W di una miscela si misura con l'alveografo). Dal W vengono le ore che la farina regge e l'acqua che assorbe, secondo le fasce usate dai mulini (circa W 150: 4 ore; 250: 14 ore; 300: 24 ore; 350: 48 ore; oltre 380: 72 ore e più). Le ore in frigo le conto al 60%, perché al freddo la maglia si stanca meno: è una mia stima. Tipo 1, tipo 2 e integrale fermentano un po' più in fretta e vogliono più acqua. Per il freddo serve W oltre 270 e P/L tra 0,40 e 0,60; P/L sotto 0,40 è estensibile, sopra 0,70 tenace.</p>
-    <p>Aggiunte: fino al 3% di zuccheri il lievito accelera un poco; oltre rallenta per la pressione osmotica, e sopra il 10% molto. Il miele conta per l'80% come zucchero e porta il 17% di acqua. Il malto diastasico porta enzimi che liberano zuccheri: 0,5–1% sulla farina, di più rende la mollica appiccicosa. L'autolisi (solo farina e acqua) non conta nella lievitazione: aiuta il glutine e la stesura.</p>
+    <p>Aggiunte: fino al 3% di zuccheri il lievito accelera un poco; oltre rallenta per la pressione osmotica, e sopra il 10% molto. Il miele conta per l'80% come zucchero e porta il 17% di acqua. Il malto diastasico porta enzimi che liberano zuccheri: 0,5–1% sulla farina, di più rende la mollica appiccicosa. L'autolisi (solo farina e acqua) non conta nella lievitazione: aiuta il glutine e la stesura. Le pieghe si fanno durante la puntata e non cambiano la dose: rinforzano la maglia e la rendono più regolare, soprattutto nel pane e con molta acqua.</p>
     <p>Acqua: la temperatura della pasta è circa la media di acqua, farina, ambiente (e prefermento) più il calore dell'impasto, 1 °C a mano e circa 10 °C con l'impastatrice. Se scegli un'acqua diversa da quella consigliata, la lievitazione parte da quella temperatura.</p>
     <p>Lievito di birra: la dose segue una curva tarata su un punto misurato (0,48 g di istantaneo per kg di farina, 20 ore a 20 °C, dai dati riportati da Khymos) e sulle dosi abituali del pane in giornata (2–3%). Lievito naturale: conta la farina già fermentata; a 6,5 ore equivalenti ne serve il 10% della farina totale (20% di licoli), e ogni 2,5 ore in più ne basta la metà. Biga e poolish: dosi e tempi standard di Giorilli. Secco attivo = metà del fresco, istantaneo = un terzo, come nel convertitore qui sopra.</p>
     <p>Sono stime: farina, forza del tuo lievito madre e precisione del frigo cambiano i tempi. Guarda l'impasto più dell'orologio: è pronto quando è circa raddoppiato e, premuto col dito, torna su piano.</p>
@@ -576,7 +586,8 @@ const KEY="lab-impasti-v1";
 const PRESET={pizza:[4,250,65,2.8,0],teglia:[1,1000,80,2.5,3],pane:[1,900,72,2,0],focaccia:[1,800,75,2.2,4]};
 const POOL=[[1.5,2.5,"1–2 ore"],[4.5,1.5,"4–5 ore"],[6.5,1,"6–7 ore"],[8.5,.5,"8–9 ore"],[11,.3,"10–12 ore"],[13.5,.2,"13–14 ore"],[15.5,.1,"15–16 ore"]];
 const YT={fresco:[1,"Lievito di birra fresco"],attivo:[.5,"Lievito di birra secco attivo"],istantaneo:[1/3,"Lievito di birra secco istantaneo"]};
-const ids=["lbIp","lbIn","lbIg","lbIh","lbIs","lbIo","lbIy","lbIpp","lbIbt","lbIpt","lbIl","lbIt","lbIa","lbIf1","lbIf2","lbIf3","lbIft","lbIk","lbIpl2","lbIm","lbIz","lbImi","lbIaut","lbIwt"];
+const ids=["lbIp","lbIn","lbIg","lbIh","lbIs","lbIo","lbIy","lbIpp","lbIbt","lbIpt","lbIl","lbIt","lbIa","lbIf1","lbIf2","lbIf3","lbIft","lbIk","lbIpl2","lbIm","lbIz","lbImi","lbIaut","lbIwt","lbIpgk","lbIpgn","lbIpgi"];
+const PGT={sf:"stretch &amp; fold. Con la mano bagnata tira un lembo verso l'alto e ripiegalo sopra, gira la ciotola di un quarto e ripeti 4 volte",coil:"coil fold. Con due mani bagnate solleva l'impasto dal centro e lascia che si arrotoli sotto di sé, gira di un quarto e ripeti",tre:"pieghe a tre. Sul piano unto stendi un rettangolo, piega un terzo verso il centro e l'altro terzo sopra, poi ruota e ripeti",slap:"slap &amp; fold. Sul piano asciutto solleva l'impasto, sbattilo e ripiegalo su sé stesso per 2–3 minuti"};
 const FT={"00d":["00 debole, per dolci",150,0],"00":["00 o 0 per pizza e pane",240,0],"0f":["0 forte, lunghe lievitazioni",300,0],"man":["Manitoba",380,0],"t1":["Tipo 1",260,1],"t2":["Tipo 2",240,2],"int":["Integrale",200,3],"mia":["La mia farina",280,0],
 "cpiz":["Pizzeria (00, W 260–280)",270,0,0.55,{amb:12}],"cnuv":["Nuvola (0, W 270–290)",280,0,0.55,{frigo:48}],"caria":["Aria (W 300–320)",310,0,0.55],"c00":["Doppio Zero (00, W 220–240)",230,0,0.55],"cman":["Manitoba Oro (0, W 360–380)",370,0,0.5],
 "sgm":["Gran Mugnaio per pizza (00, W 230–260)",245,0],"schella":["Chella llà AVPN (0, W 250–280)",265,0,0,{amb:24}],"sman1":["Manitoba tipo 1 (W 300–330)",315,1],"sman0":["Manitoba tipo 0 (W 320–350)",335,0,0,{frigo:72}],"sxll":["XLL extra lunghe lievitazioni (0, W 380–400)",390,0,0,{frigo:96}],
@@ -635,6 +646,7 @@ function calc(){
   const M=v("lbIm")/100,Z=v("lbIz")/100,MI=v("lbImi")/100,zuc=Z+.8*MI;
   $("lbImo").value=nf(M*100,1)+"%";$("lbIzo").value=nf(Z*100,1)+"%";$("lbImio").value=nf(MI*100,1)+"%";
   const fz=zuc<=.03?1+zuc*3:Math.max(.45,1.09-(zuc-.03)*4),fm=1+.1*Math.min(M*100,2);
+  const pg=$("lbIpg").checked;$("lbIpgl").hidden=!pg;const pgN=cl(Math.round(v("lbIpgn")),1,8),pgI=v("lbIpgi"),pgK=$("lbIpgk").value;
   const O2=O+M+Z+.83*MI;const au=$("lbIau").checked;$("lbIaul").hidden=!au;const auH=au?v("lbIaut"):0;
   /* temperatura di impasto desiderata e acqua */
   const DDT=frigo?22:(T>=25?22:24);
@@ -709,7 +721,7 @@ function calc(){
   $("lbItab").innerHTML=(pre_rows?tab((y=="biga"?"Biga":"Poolish")+" (percentuali sulla sua farina)",pre_rows):"")+tab(pre_rows?"Impasto finale":"Impasto",out);
   /* tabella di marcia, a ritroso dall'infornata */
   let w=new Date($("lbIw").value);if(isNaN(w)){$("lbIw").value=defWhen();w=new Date($("lbIw").value)}
-  const steps=[];let t=w.getTime();
+  const steps=[];let t=w.getTime(),pgDone=0,pgOver=0;
   const all=[...preFasi.map(f=>[f[0],f[1],"p"]),...(au?[["Autolisi",auH,"a"]]:[]),["Impasta",0,"i"],...fasi.map(f=>[f[0],f[1],"f"])];
   const durTot=all.reduce((a,f)=>a+f[1],0);t-=durTot*3600e3;
   for(const [n,h,k] of all){
@@ -719,8 +731,10 @@ function calc(){
     else if(k=="i")d=(wsel==""?`Impasta con acqua a circa <b>${Tw} °C</b> (per una pasta a ${DDT} °C)`:`Impasta con acqua ${$("lbIwt").selectedOptions[0].text.replace(/ \(.*\)/,"")} (<b>${nf(Twu)} °C</b>): la pasta esce a circa ${nf(T0,1)} °C (l'ideale è ${DDT} °C, con acqua a ${Tw} °C)`)+(au?", unendo il lievito e l'acqua tenuta da parte all'autolisi":"")+(nat?`, con il ${y=="madre"?"lievito madre":"licoli"} al suo picco`:pre?`, sciogliendo il prefermento nell'acqua`:"")+". Sale verso la fine.";
     else d=`${n} — ${hm(h)}`+(/Frigo/.test(n)?`, a ${nf(Tf)} °C, coperto.`:`, a ${nf(T)} °C.`);
     if(k!="f"||h>0)steps.push(`<li><time>${fmtT(new Date(t))}<small>${fmtD(new Date(t))}</small></time><span>${d}</span></li>`);
+    if(k=="f"&&pg&&!pgDone){pgDone=1;for(let i=1;i<=pgN;i++){const tt=t+i*pgI*60e3;if(tt>t+h*3600e3){pgOver=1;break}steps.push(`<li class="pg"><time>${fmtT(new Date(tt))}<small>${fmtD(new Date(tt))}</small></time><span>Piega ${i} di ${pgN}: ${i==1?PGT[pgK]:PGT[pgK].split(". ")[0]}.${i==pgN?" Poi lascia riposare coperto fino alla fine della puntata.":""}</span></li>`)}}
     t+=h*3600e3;
   }
+  if(pgOver)$("lbIwarn").innerHTML+=($("lbIwarn").innerHTML?"<br>":"")+`Le ${pgN} pieghe ogni ${pgI} minuti non stanno nella puntata: ne ho messe solo quelle che ci stanno. Allunga la puntata o fai pieghe più ravvicinate.`;
   steps.push(`<li class="c"><time>${fmtT(w)}<small>${fmtD(w)}</small></time><span><b>Inforna.</b> Prima controlla: deve essere quasi raddoppiato e, premuto col dito, tornare su piano.</span></li>`);
   $("lbItl").innerHTML=steps.join("");
   /* note */
@@ -730,12 +744,12 @@ function calc(){
   if(nat)n.push(`Il ${y=="madre"?"lievito madre":"licoli"} è usato al picco, dopo un rinfresco. Se il tuo è lento, dagli un'ora in più a ogni fase calda o aumentane un po' la dose.`);
   if(pre)n.push("Il lievito del prefermento è fresco: per il secco attivo usane la metà, per l'istantaneo un terzo.");
   $("lbInote").textContent=n.join(" ");
-  try{const st={};ids.forEach(i=>st[i]=$(i).value);st.c=frigo?"frigo":"amb";st.far=FAR;st.au=au;localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  try{const st={};ids.forEach(i=>st[i]=$(i).value);st.c=frigo?"frigo":"amb";st.far=FAR;st.au=au;st.pg=pg;localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
 }
-try{const st=JSON.parse(localStorage.getItem(KEY)||"null");if(st){ids.forEach(i=>{if(st[i]!=null&&$(i))$(i).value=st[i]});const r=document.querySelector(`[name=lbIc][value=${st.c=="amb"?"amb":"frigo"}]`);if(r)r.checked=true;if(Array.isArray(st.far)&&st.far.length)FAR=st.far.filter(x=>FT[x[0]]).slice(0,3);$("lbIau").checked=!!st.au}}catch(e){}
+try{const st=JSON.parse(localStorage.getItem(KEY)||"null");if(st){ids.forEach(i=>{if(st[i]!=null&&$(i))$(i).value=st[i]});const r=document.querySelector(`[name=lbIc][value=${st.c=="amb"?"amb":"frigo"}]`);if(r)r.checked=true;if(Array.isArray(st.far)&&st.far.length)FAR=st.far.filter(x=>FT[x[0]]).slice(0,3);$("lbIau").checked=!!st.au;$("lbIpg").checked=!!st.pg}}catch(e){}
 farRows();$("lbIfar").addEventListener("input",farin);$("lbIfar").addEventListener("change",farin);
 $("lbIw").value=defWhen();
-$("lbIp").addEventListener("change",()=>{const p=PRESET[$("lbIp").value];if(p)[["lbIn",0],["lbIg",1],["lbIh",2],["lbIs",3],["lbIo",4]].forEach(([i,k])=>$(i).value=p[k]);calc()});
+$("lbIp").addEventListener("change",()=>{const p=PRESET[$("lbIp").value];if(p)$("lbIpg").checked=["pane","focaccia"].includes($("lbIp").value);if(p)[["lbIn",0],["lbIg",1],["lbIh",2],["lbIs",3],["lbIo",4]].forEach(([i,k])=>$(i).value=p[k]);calc()});
 $("lbIl").addEventListener("change",()=>{if($("lbIl").value)$("lbIt").value=$("lbIl").value;calc()});
 $("lbIt").addEventListener("input",()=>{$("lbIl").value=[...$("lbIl").options].some(o=>o.value==$("lbIt").value)?$("lbIt").value:"";});
 ["lbIn","lbIg","lbIh","lbIs","lbIo"].forEach(i=>$(i).addEventListener("input",()=>{$("lbIp").value=""}));
