@@ -219,6 +219,33 @@ button:disabled{opacity:.45;cursor:default}
 .tmnote{font-size:14px;color:var(--mute);max-width:90ch}
 .tmnote p{margin:0 0 6px}
 .tmmore{justify-self:center}
+.stg .stgi{margin:0 0 10px}
+.stg summary span{font:500 16px Barlow,sans-serif;color:var(--mute);margin-left:10px}
+.stgm{display:flex;flex-wrap:wrap;gap:6px}
+.stgm button{min-height:38px;min-width:3.6em;font-size:14px;padding:0 10px;border-color:var(--line)}
+.stgm button.now{box-shadow:inset 0 -3px 0 var(--green)}
+.stgm button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.stgl{display:grid;gap:12px;margin:14px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.stgl h3{font:700 19px "Barlow Condensed",sans-serif;color:var(--red);margin:0 0 6px}
+.stgl h3.v{color:var(--green)}
+.stgc{display:flex;flex-wrap:wrap;gap:6px}
+.stgc button{min-height:38px;font-size:15px;padding:0 12px;border-color:var(--line)}
+.stgc button small{font-size:12px;font-weight:600;margin-left:6px;color:var(--green)}
+.stgc button small.end{color:var(--mute)}
+.stgwrap{overflow:auto;max-height:75vh;border:1.5px solid var(--ink);border-radius:4px;margin:12px 0}
+.stgt{border-collapse:collapse;width:100%;font-size:14px}
+.stgt th,.stgt td{padding:4px 5px;border-top:1px solid var(--line);text-align:center;font-weight:500}
+.stgt thead th{background:var(--panel);font-weight:600;position:sticky;top:0;z-index:1;border-top:0}
+.stgt .n{text-align:left;white-space:nowrap;min-width:9em}
+.stgt .n button{all:unset;cursor:pointer;font-weight:600}.stgt .n button:hover{color:var(--red)}.stgt .n button:focus-visible{outline:3px solid var(--red)}
+.stgt td i{display:block;height:14px;min-width:16px;border-radius:3px;background:var(--red)}
+.stgt tr.sv td i{background:var(--green)}
+.stgt .sel{background:color-mix(in srgb,var(--heat) 70%,transparent)}
+.stgt tr.sg th{text-align:left;font:700 18px "Barlow Condensed",sans-serif;color:var(--red);padding-top:10px}.stgt tr.sg.sv th{color:var(--green)}
+.stgd{margin:0 0 12px}
+.stgbar{display:inline-flex;flex-wrap:wrap;gap:2px;vertical-align:middle;margin-left:4px}
+.stgbar span{width:1.5em;text-align:center;font-size:12px;line-height:1.7;border-radius:3px;border:1px solid var(--line);color:var(--mute)}
+.stgbar span.on{background:var(--green);border-color:var(--green);color:var(--bg);font-weight:700}
 .dlt{background:var(--panel);border-bottom:1px solid var(--line);padding-block:10px}.dlt.off{display:none!important}.dlt .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.dlt span{flex:1 1 20em;font-size:15px}
 .dltbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--bg);font:700 15px Barlow,sans-serif;text-decoration:none;flex:none}.dltbtn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .tmt,.tmdet,#tmN{-webkit-user-select:none;user-select:none}
@@ -354,6 +381,14 @@ button:disabled{opacity:.45;cursor:default}
     <div class="tmpre" style="margin-top:10px"><button data-p="base">Essenziali</button><button data-p="grassi">Grassi e omega</button><button data-p="min">Minerali</button><button data-p="vit">Vitamine</button><button data-p="tutti">Tutti</button><button data-p="nessuno">Nessuno</button></div>
     <div class="tmcols" id="tmCols"></div>
   </details>
+  <details class="stg" id="tmStg"><summary>Frutta e verdura di stagione<span id="stgSum"></span></summary>
+    <p class="stgi">Che cosa è di stagione in Italia, mese per mese. Tocca un prodotto per aprire la sua scheda nelle tabelle.</p>
+    <div class="stgm" id="stgM" role="group" aria-label="Scegli il mese"></div>
+    <div class="stgl" id="stgL" aria-live="polite"></div>
+    <div class="row" style="margin:0"><button id="stgAll" aria-expanded="false" aria-controls="stgW">Vedi tutto l'anno</button></div>
+    <div class="stgwrap" id="stgW" hidden><table class="stgt" id="stgT"></table></div>
+    <p class="tmnote">Fonte: calendario della stagionalità della campagna «Sai quel che mangi» del Ministero delle politiche agricole (oggi MASAF), nella versione del <a href="https://www.aslvco.it/wp-content/uploads/2026/01/6.CALENDARIO-FRUTTA-E-VERDURA-DI-STAGIONE.pdf">Servizio di Igiene degli Alimenti e della Nutrizione dell'ASL VCO</a>; confronto con il <a href="https://agriculture.ec.europa.eu/farming/crops/fruit-and-vegetables/calendar_it">calendario della Commissione europea</a> per il clima mediterraneo. Sono i mesi di raccolta in pieno campo: serre, regioni e annate possono anticipare o allungare la stagione.</p>
+  </details>
   <div id="tmDet" hidden></div>
   <div class="tmhead"><p id="tmN" aria-live="polite">Carico le tabelle…</p><div class="row" style="margin:0"><button id="tmXls" class="main">Scarica Excel</button><button id="tmReset">Azzera filtri</button></div></div>
   <div class="status" id="tmSt" style="margin:0"></div>
@@ -447,7 +482,7 @@ $("tmT").tBodies[0].onclick=e=>{const b=e.target.closest("button[data-c]");if(b)
 function detail(code){
   const a=D.alimenti.find(x=>x.c===code);if(!a)return;const al=ALN();
   const g=D.gruppi.map(([gk,gl])=>{const r=D.campi.filter(c=>c.g===gk&&a.v[c.k]!=null&&a.v[c.k]!=="");return r.length?`<table><caption>${esc(gl)}</caption>${r.map(c=>`<tr><th>${esc(c.l)}</th><td>${esc(fmt(a.v[c.k]))} ${esc(c.u)}</td></tr>`).join("")}</table>`:""}).join("");
-  $("tmDet").innerHTML=`<div class="tmdet"><div class="tmhead"><h2>${esc(a.n)}</h2><div class="row" style="margin:0"><button id="tmCopy1">Copia per Excel</button><button id="tmClose">Chiudi</button></div></div><p class="status" id="tmSt1" style="margin:0"></p><p class="meta">${esc(a.cat)}${a.en?" · "+esc(a.en):""}${a.sci?" · <i>"+esc(a.sci)+"</i>":""}${a.ed?" · parte edibile "+esc(a.ed):""}${a.por?" · porzione "+esc(a.por):""} · <a href="https://www.alimentinutrizione.it/tabelle-nutrizionali/${encodeURIComponent(a.c)}">scheda CREA ${esc(a.c)}</a></p><p><b>Allergeni:</b> ${a.al.length?a.al.map(k=>`<span class="alg">${esc(al[k])}</span>`).join(" "):"nessuno dei 14 gruppi"}</p><div class="tmdg">${g}</div></div>`;
+  $("tmDet").innerHTML=`<div class="tmdet"><div class="tmhead"><h2>${esc(a.n)}</h2><div class="row" style="margin:0"><button id="tmCopy1">Copia per Excel</button><button id="tmClose">Chiudi</button></div></div><p class="status" id="tmSt1" style="margin:0"></p><p class="meta">${esc(a.cat)}${a.en?" · "+esc(a.en):""}${a.sci?" · <i>"+esc(a.sci)+"</i>":""}${a.ed?" · parte edibile "+esc(a.ed):""}${a.por?" · porzione "+esc(a.por):""} · <a href="https://www.alimentinutrizione.it/tabelle-nutrizionali/${encodeURIComponent(a.c)}">scheda CREA ${esc(a.c)}</a></p>${stgDet(a.c)}<p><b>Allergeni:</b> ${a.al.length?a.al.map(k=>`<span class="alg">${esc(al[k])}</span>`).join(" "):"nessuno dei 14 gruppi"}</p><div class="tmdg">${g}</div></div>`;
   $("tmDet").hidden=false;$("tmClose").onclick=()=>{$("tmDet").hidden=true};$("tmCopy1").onclick=()=>copy1(a);$("tmDet").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function rows(){
@@ -476,6 +511,33 @@ $("tmXls").onclick=async()=>{
     $("tmSt").textContent=`Excel con ${F.length} alimenti e ${cols.length} valori.`;
   }catch(e){$("tmSt").textContent=e?.code==="nodl"?"Da qui il download non è disponibile: usa «Copia per Excel».":(e?.code==="cancelled"||e?.code==="declined")?"":"Download non riuscito."}
 };
+// Stagionalità: mesi di raccolta in Italia (1 = di stagione, da gennaio a dicembre) e codici CREA collegati
+const STG=[["Albicocche","f","000001100000",["007000"]],["Amarene","f","000001100000",["007700"]],["Anguria","f","000000110000",["007040"]],["Arance","f","111100000011",["008000","008001","008004","008005","008006","008007","008002","008003"]],["Castagne","f","000000000111",["008520","008521","008525"]],["Ciliegie","f","000011100000",["007710"]],["Clementine","f","110000000111",["008020"]],["Fichi","f","000001111000",["007050"]],["Fragole","f","000111110000",["007730"]],["Kaki","f","000000000111",["007090"]],["Kiwi","f","111110000011",["007570"]],["Lamponi","f","000011111100",["007740"]],["Limoni","f","111100000111",["008030"]],["Mandarini","f","110000000011",["008060"]],["Mele","f","111110011111",["007120","007110","007130","007140","007150","007160","007170","007180"]],["Meloni","f","000011111000",["007230"]],["Mirtilli","f","000000111000",["007760"]],["Nespole","f","000110000000",["007250"]],["Pere","f","111110011111",["007260","007261","007262","007263","007264","007265"]],["Pesche","f","000001111000",["007290","007280"]],["Pompelmi","f","111110000011",["008070"]],["Prugne","f","000000111000",["007340","007350","007360"]],["Susine","f","000001111000",["007340","007350","007360"]],["Uva","f","000000011111",["007380","007390","007400"]],["Aglio","v","000111111110",["005000","005004","005001","005002","005003"]],["Asparagi","v","001110000000",["005040","005045","005030","005050"]],["Bietole da coste","v","111111111111",["005080","005085","005084"]],["Broccoli","v","111000001111",["005110","005105","005180","005185"]],["Carciofi","v","111000000000",["005120","005125","005124","005131","005136","005132","005134"]],["Carote","v","111111111111",["005150","005155","005154"]],["Cavolfiori","v","111100000111",["005160","005165","005164"]],["Cavoli","v","111111111111",["005200","005205","005190","005210","005215"]],["Cetrioli","v","000001111000",["005220"]],["Cicoria","v","111111111111",["005230","005240","005245"]],["Cipolline","v","001110000000",["005310","005315"]],["Fagioli freschi","v","000011111000",["004110","004115"]],["Fagiolini","v","000011111000",["004310"]],["Fave","v","000011000000",["004400","004406"]],["Finocchi","v","111110000111",["005320","005325","005324"]],["Insalate","v","001111111111",["005410","005420","005430","005435"]],["Melanzane","v","000001111100",["005500","005506","005507"]],["Patate","v","111111111111",["006500","006505","006515","006514","006511"]],["Peperoni","v","000001111100",["005600","005610","005620","005630","005640","005606","005624","005634"]],["Piselli","v","000010000000",["004700","004706"]],["Pomodori","v","000011111000",["006610","006600","006620","006640","006630","006650"]],["Radicchio","v","111111111111",["005440","005450","005441","005442","005443"]],["Rape","v","111000000111",["005660","005665"]],["Ravanelli","v","000111111100",["005670"]],["Sedano","v","001111111110",["005680","005684"]],["Spinaci","v","111110001111",["005700","005705","005704"]],["Zucche","v","110000011111",["005720"]],["Zucchine","v","000001111000",["005730","005740","005750","005735","005741","005742","005744","005751","005752","005754"]]];
+const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const STC={};STG.forEach((p,i)=>p[3].forEach(c=>(STC[c]=STC[c]||[]).push(i)));
+const ORA=new Date().getMonth();let stgMese=ORA;
+const stgOn=(p,m)=>p[2][(m+12)%12]==="1";
+function stgRange(b){
+  if(!b.includes("0"))return"tutto l'anno";
+  const r=[];for(let s=0;s<12;s++){if(b[s]==="1"&&b[(s+11)%12]==="0"){let e=s;while(b[(e+1)%12]==="1")e=(e+1)%12;r.push(s===e?MESI[s]:MESI[s]+"–"+MESI[e])}}
+  return r.join(", ");
+}
+function stgDraw(){
+  $("stgM").innerHTML=MESI.map((m,i)=>`<button data-m="${i}" aria-pressed="${i===stgMese}"${i===ORA?' class="now" title="Questo mese"':""}>${m.slice(0,3)}</button>`).join("");
+  const grp=(t,l)=>{const p=STG.filter(x=>x[1]===t&&stgOn(x,stgMese));return`<div><h3${t==="v"?' class="v"':""}>${l} di ${MESI[stgMese]} (${p.length})</h3><div class="stgc">${p.map(x=>{const s=!x[2].includes("0")?"":!stgOn(x,stgMese-1)?'<small>inizia</small>':!stgOn(x,stgMese+1)?'<small class="end">ultimo mese</small>':"";return`<button data-c="${esc(x[3][0])}" title="${esc(stgRange(x[2]))}">${esc(x[0])}${s}</button>`}).join("")}</div></div>`};
+  $("stgL").innerHTML=grp("f","Frutta")+grp("v","Verdura");
+  $("stgSum").textContent=`${MESI[stgMese]}: ${STG.filter(x=>stgOn(x,stgMese)).length} prodotti`;
+  const row=x=>`<tr class="s${x[1]}"><th class="n" scope="row"><button data-c="${esc(x[3][0])}">${esc(x[0])}</button></th>${MESI.map((m,i)=>`<td${i===stgMese?' class="sel"':""}>${x[2][i]==="1"?`<i title="${esc(x[0])}: ${m}"></i>`:""}</td>`).join("")}</tr>`;
+  $("stgT").innerHTML=`<thead><tr><th class="n">Prodotto</th>${MESI.map((m,i)=>`<th${i===stgMese?' class="sel"':""} title="${m}">${m.slice(0,3)}</th>`).join("")}</tr></thead><tbody><tr class="sg sf"><th colspan="13">Frutta</th></tr>${STG.filter(x=>x[1]==="f").map(row).join("")}<tr class="sg sv"><th colspan="13">Verdura</th></tr>${STG.filter(x=>x[1]==="v").map(row).join("")}</tbody>`;
+}
+function stgDet(c){
+  const p=(STC[c]||[]).map(i=>STG[i]);if(!p.length)return"";
+  return p.map(x=>`<p class="stgd"><b>Di stagione in Italia${p.length>1?" ("+esc(x[0].toLowerCase())+")":""}:</b> ${esc(stgRange(x[2]))} <span class="stgbar" aria-hidden="true">${MESI.map((m,i)=>`<span${x[2][i]==="1"?' class="on"':""} title="${m}">${m[0].toUpperCase()}</span>`).join("")}</span></p>`).join("");
+}
+$("stgM").onclick=e=>{const b=e.target.closest("button");if(!b)return;stgMese=+b.dataset.m;stgDraw()};
+$("stgAll").onclick=()=>{const w=$("stgW");w.hidden=!w.hidden;$("stgAll").setAttribute("aria-expanded",String(!w.hidden));$("stgAll").textContent=w.hidden?"Vedi tutto l'anno":"Nascondi l'anno"};
+$("tmStg").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b&&D)detail(b.dataset.c)});
+stgDraw();
 fetch("alimenti.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;init()}).catch(()=>{$("tmN").textContent="Non riesco a caricare le tabelle. Ricarica la pagina."});
 }
 </script>
