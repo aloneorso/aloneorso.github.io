@@ -50,11 +50,11 @@ function giudica(st) {
   g("lbIau").checked = false; g("lbIpg").checked = false; set("lbIpl2", "");
   set("lbIuf", st.uf ?? ""); set("lbIuw", st.uw ?? ""); set("lbIuy", st.uy ?? "");
   ev(g("lbIf"), "input");
-  const righe = [...g("lbIwarn").children].map(li => [li.className, li.innerHTML.replace(/<span class="vh">.*?<\/span>/, "")]);
+  /* [colore, html della riga senza il testo per lettori di schermo, solo testo] */
+  const righe = [...g("lbIwarn").children].map(li => { const c = li.cloneNode(true); c.querySelectorAll(".vh").forEach(x => x.remove()); return [li.className, c.innerHTML, c.textContent.trim()]; });
   return {righe, F: num(g("lbIuf").placeholder), Wg: num(g("lbIuw").placeholder), Yg: num(g("lbIuy").placeholder)};
 }
-const testo = h => h.replace(/<[^>]+>/g, "");
-const riga = (res, pre) => res.righe.filter(r => testo(r[1]).startsWith(pre));
+const riga = (res, pre) => res.righe.filter(r => r[2].startsWith(pre));
 const verde = (res, pre) => riga(res, pre).every(r => r[0] == "g");
 
 /* ---------- gli errori ---------- */
@@ -162,7 +162,7 @@ const PRE = [
   ["Sale.", "«Sale (g)»", ["sal"]],
   ["Zuccheri.", "", []], ["Malto.", "", []], ["P/L.", "", []], ["Pieghe.", "", []]
 ];
-const preDi = h => { const t = testo(h); return PRE.find(p => t.startsWith(p[0])); };
+const preDi = r => PRE.find(p => r[2].startsWith(p[0]));
 
 /* ---------- stato della partita ---------- */
 let lv = 0, round = 0, punti = 0, ordine = [], R = null, rotto = null, errs = [], aiuti = 0, giocato = false, mosse = [];
@@ -255,7 +255,7 @@ function inforna() {
   const presi = esiti.filter(e => e.ok).length;
   const ins = new Set(errs.map(e => e.k));
   /* rossi nuovi: righe rosse che nessun errore della comanda spiega */
-  const nuoviRossi = res.righe.filter(r => r[0] == "r" && !(preDi(r[1]) || ["", "", []])[2].some(k => ins.has(k))).length
+  const nuoviRossi = res.righe.filter(r => r[0] == "r" && !(preDi(r) || ["", "", []])[2].some(k => ins.has(k))).length
     + (!ins.has("cott") && !R.ckOk.includes(st.ck) ? 1 : 0) + (!ins.has("acq") && (st.wt == "45" || st.wt == "80") ? 1 : 0)
     + (!ins.has("sal") && (st.S < R.S - .7 || st.S > 3.05) ? 1 : 0);
   const tuttoVerde = presi == errs.length && res.righe.every(r => r[0] == "g") && R.ckOk.includes(st.ck) && st.wt != "45" && st.wt != "80" && st.S >= R.S - .7 && st.S <= 3.05;
@@ -282,7 +282,7 @@ function inforna() {
   if (!ins.has("sal") && (st.S < R.S - .7 || st.S > 3.05)) extra.push(["r", `<b>Sale.</b> Il ${nf(st.S, 1)}% è fuori misura.`, `«Sale (g)»: circa ${nf(R.Sg, 1)} g`]);
   h += `<h3 style="font-size:22px;margin:16px 0 4px">Il parere del calcolatore</h3><ul class="calc">` +
     extra.map(([c, t, d]) => `<li class="${c}">${t}<span class="dove">👉 Dove intervenire: ${d}.</span></li>`).join("") +
-    res.righe.map(([c, t]) => { const p = preDi(t); return `<li class="${c}"><span class="vh">${c == "r" ? "Sbagliato: " : c == "y" ? "Al limite: " : "Va bene: "}</span>${t}${c != "g" && p && p[1] ? `<span class="dove">👉 Dove intervenire: ${p[1]}.</span>` : ""}</li>`; }).join("") + "</ul>";
+    res.righe.map(r => { const [c, t] = r, p = preDi(r); return `<li class="${c}"><span class="vh">${c == "r" ? "Sbagliato: " : c == "y" ? "Al limite: " : "Va bene: "}</span>${t}${c != "g" && p && p[1] ? `<span class="dove">👉 Dove intervenire: ${p[1]}.</span>` : ""}</li>`; }).join("") + "</ul>";
   const giusta = [["Farina", farNome(R.far), farNome(st.far)], ["Acqua", `${nf(R.Wg)} g (${nf(R.H)}%)`, `${nf(st.uw)} g (${nf(st.H)}%)`],
     ["Sale", `${nf(R.Sg, 1)} g`, `${nf(st.S / 100 * R.F, 1)} g`], ["Lievito", `${nf(R.Yg, 1)} g di ${YN[R.y].replace("lievito di birra ", "")}`, `${nf(st.uy, 1)} g di ${YN[st.y].replace("lievito di birra ", "")}`],
     ["Acqua che usi", "consigliata", $("gWt").selectedOptions[0].text.replace(/ dal calcolatore/, "")],
