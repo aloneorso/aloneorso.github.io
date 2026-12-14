@@ -13,17 +13,17 @@
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
 <script src="/unita.js" defer></script>
 <title>Mettiti alla prova come pizza maker · alone.orso</title>
-<meta name="description" content="Il minigioco del pizza maker: ti arriva una comanda con un impasto sbagliato (farina, acqua, lievito, frigo, sale, cottura) e devi rimetterlo a posto. Tre livelli, punteggio e la spiegazione di ogni errore.">
+<meta name="description" content="Il minigioco del pizza maker: ti arriva uno scenario con un impasto sbagliato (farina, acqua, lievito, frigo, sale, cottura) e devi rimetterlo a posto. Tre livelli, punteggio e la spiegazione di ogni errore.">
 <style>:root{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@800&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 /* VOICE giocoso, da sagra della pizza
-   IDEA la comanda appesa al passe, ma sbagliata: tu sei il pizzaiolo che la rimette a posto prima di infornare
+   IDEA uno scenario di cucina andato storto: tu sei il pizzaiolo che rimette a posto l'impasto prima di infornare
    PICTURE la pala con la pizza che gira, coriandoli quando la pizza riesce
    COLOUR pomodoro, basilico, mozzarella e giallo fiamma: stacca apposta dal blu serio del Laboratorio
    TYPE Lilita One per i titoli di gioco, Barlow per il resto
-   LAYOUT laptop: comanda a sinistra, forno (esito) a destra; telefono: una colonna */
+   LAYOUT laptop: scenario a sinistra, forno (esito) a destra; telefono: una colonna */
 :root{color-scheme:light dark;--bg:light-dark(#fffaf2,#171311);--ink:light-dark(#1d1410,#f6efe6);--mute:light-dark(#6a5a50,#b5a79b);--line:light-dark(#ecdccb,#3a302a);--panel:light-dark(#ffffff,#221c18);--tom:light-dark(#d7372a,#ff6b57);--bas:light-dark(#1f8a43,#5fd38a);--che:#ffd34d;--fire:#ff8a1f;--red:var(--tom)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -91,7 +91,7 @@ button.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7d1b12}
 .game{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){.game{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
 
-/* la comanda */
+/* lo scenario */
 .ticket{background:light-dark(#fffef8,#26201b);border-radius:6px 6px 0 0;padding:22px 20px 34px;position:relative;box-shadow:0 10px 24px rgba(60,30,10,.16);border-top:8px solid var(--fire);
  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/22px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/22px 100%}
 .ticket h2{font-size:30px;color:var(--tom)}
@@ -151,7 +151,7 @@ iframe#motore{position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0
 <header class="band"><div class="in">
   <div class="hl">
     <svg class="spin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#f2b45a"/><circle cx="50" cy="50" r="41" fill="#d7372a"/><g fill="#fff4dc"><circle cx="35" cy="34" r="8"/><circle cx="64" cy="40" r="9"/><circle cx="44" cy="64" r="9"/><circle cx="68" cy="66" r="6"/><circle cx="28" cy="56" r="5"/></g><g fill="#1f8a43"><ellipse cx="52" cy="28" rx="6" ry="3" transform="rotate(-30 52 28)"/><ellipse cx="57" cy="57" rx="6" ry="3" transform="rotate(40 57 57)"/><ellipse cx="33" cy="72" rx="5" ry="2.6" transform="rotate(10 33 72)"/></g></svg>
-    <div><span class="badge">MINIGIOCO</span><h1>Mettiti alla prova come pizza maker</h1><p>È un gioco! Ti arriva una comanda con l'impasto sbagliato: trova gli errori, rimettilo a posto e inforna. Più errori sistemi, più punti fai.</p></div>
+    <div><span class="badge">MINIGIOCO</span><h1>Mettiti alla prova come pizza maker</h1><p>È un gioco! Ti arriva uno scenario con l'impasto sbagliato: trova gli errori, rimettilo a posto e inforna. Più errori sistemi, più punti fai.</p></div>
   </div>
   <div class="logo" role="img" aria-label="Logo alone.orso: orso con cappello da cuoco">
    <svg viewBox="40 50 320 290" aria-hidden="true"><circle cx="105" cy="162" r="38" fill="#151c24" stroke="#39ff88" stroke-width="5"/><circle cx="295" cy="162" r="38" fill="#151c24" stroke="#39ff88" stroke-width="5"/><circle cx="105" cy="162" r="17" fill="#39ff88" fill-opacity=".25"/><circle cx="295" cy="162" r="17" fill="#39ff88" fill-opacity=".25"/><ellipse cx="200" cy="232" rx="118" ry="104" fill="#151c24" stroke="#39ff88" stroke-width="5"/><ellipse cx="200" cy="274" rx="54" ry="40" fill="#1d2630" stroke="#39ff88" stroke-width="3"/><path d="M146 204 L170 218 L146 232" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M232 233 L260 233" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="round"/><ellipse cx="200" cy="254" rx="17" ry="12" fill="#39ff88"/><path d="M200 266 L200 278 M200 278 Q186 292 172 281 M200 278 Q214 292 228 281" fill="none" stroke="#39ff88" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="152" cy="108" r="28" fill="#f1f4f7"/><circle cx="248" cy="108" r="28" fill="#f1f4f7"/><circle cx="200" cy="92" r="36" fill="#f1f4f7"/><rect x="150" y="108" width="100" height="42" rx="6" fill="#f1f4f7"/><rect x="148" y="140" width="104" height="16" rx="5" fill="#cfd6dd"/><path d="M176 118 L176 140 M200 118 L200 140 M224 118 L224 140" stroke="#cfd6dd" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
@@ -164,18 +164,14 @@ iframe#motore{position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0
   <!-- schermata iniziale -->
   <section id="start" aria-labelledby="stH">
     <h2 id="stH" style="font-size:34px;color:var(--tom)">Pronto a sporcarti le mani di farina?</h2>
-    <p class="lead">Ogni partita sono <b>5 comande</b>. In ognuna c'è un impasto che non va: la farina sbagliata, troppa acqua, l'acqua bollente, il lievito a caso, il frigo che non torna, il sale, il forno… Correggi i campi della comanda e premi <b>Inforna!</b> Il giudice è lo stesso calcolatore di impasti del <a href="../laboratorio/#lbImp">Laboratorio</a>.</p>
-    <ul class="rules">
-      <li><b>+100 punti</b> per ogni errore sistemato</li>
-      <li><b>+50 di bonus</b> se la pizza esce perfetta, tutta in verde</li>
-      <li><b>−25</b> per ogni nuovo rosso che combini toccando quello che andava bene</li>
-      <li><b>−40</b> per ogni aiutino 🔍</li>
-    </ul>
+    <p class="lead">Ogni partita sono <b>5 scenari</b>. In ognuna c'è un impasto che non va: la farina sbagliata, troppa acqua, l'acqua bollente, il lievito a caso, il frigo che non torna, il sale, il forno… Correggi i campi dello scenario e premi <b>Inforna!</b> Il giudice è lo stesso calcolatore di impasti del <a href="../laboratorio/#lbImp">Laboratorio</a>.</p>
+    <h3 style="font-size:26px">Come si fanno i punti <small id="rulesLv" style="font:600 16px Barlow,sans-serif;color:var(--mute)"></small></h3>
+    <ul class="rules" id="rules" aria-live="polite"></ul>
     <h3 style="font-size:26px">Scegli il livello</h3>
     <div class="lv" role="group" aria-label="Livello">
-      <button type="button" data-lv="0" aria-pressed="true"><span class="em">🍅</span><h3>Apprendista</h3><p>Un errore per comanda, e ti diciamo dove guardare. Punti ×1.</p><span class="best" data-best="0"></span></button>
-      <button type="button" data-lv="1" aria-pressed="false"><span class="em">🧀</span><h3>Pizzaiolo</h3><p>Due errori per comanda, nessun indizio. Punti ×1,5.</p><span class="best" data-best="1"></span></button>
-      <button type="button" data-lv="2" aria-pressed="false"><span class="em">🔥</span><h3>Maestro</h3><p>Tre errori, anche quelli sottili, appena al limite. Punti ×2.</p><span class="best" data-best="2"></span></button>
+      <button type="button" data-lv="0" aria-pressed="true"><span class="em">🍅</span><h3>Apprendista</h3><p>Un errore per scenario, e ti diciamo dove guardare. 100 punti a errore.</p><span class="best" data-best="0"></span></button>
+      <button type="button" data-lv="1" aria-pressed="false"><span class="em">🧀</span><h3>Pizzaiolo</h3><p>Due errori per scenario, nessun indizio. 150 punti a errore.</p><span class="best" data-best="1"></span></button>
+      <button type="button" data-lv="2" aria-pressed="false"><span class="em">🔥</span><h3>Maestro</h3><p>Tre errori, anche quelli sottili, appena al limite. 200 punti a errore.</p><span class="best" data-best="2"></span></button>
     </div>
     <div class="acts"><button type="button" class="go" id="play">Si gioca! 🍕</button><span class="note" id="ldSt" role="status">Accendo il forno (carico il calcolatore)…</span></div>
   </section>
@@ -183,11 +179,12 @@ iframe#motore{position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0
   <!-- partita -->
   <section id="game" hidden aria-label="Partita">
     <div class="board" aria-live="polite">
-      <div class="t"><span>Comanda</span><b id="bR">1/5</b></div>
+      <div class="t"><span>Scenario</span><b id="bR">1/5</b></div>
       <div class="t pt"><span>Punti</span><b id="bP">0</b></div>
       <div class="t"><span>Livello</span><b id="bL">🍅</b></div>
+      <div class="t"><span>Serie perfetta</span><b id="bS">—</b></div>
       <div class="sp"></div>
-      <button type="button" id="hint">🔍 Aiutino (−40)</button>
+      <button type="button" id="hint">🔍 Aiutino</button>
       <button type="button" id="quit">Esci dalla partita</button>
     </div>
     <div class="game">
@@ -242,12 +239,12 @@ iframe#motore{position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0
             <option value="xmw">Microonde alla massima potenza: 4 minuti</option>
           </select></label>
         </fieldset>
-        <div class="acts"><button type="button" class="go" id="bake">Inforna! 🔥</button><button type="button" id="undo">Rimetti la comanda com'era</button></div>
+        <div class="acts"><button type="button" class="go" id="bake">Inforna! 🔥</button><button type="button" id="undo">Rimetti lo scenario com'era</button></div>
       </form>
 
       <section class="panel oven" aria-labelledby="ovH" aria-live="polite">
         <h2 id="ovH">Il forno</h2>
-        <div class="wait" id="ovW"><div><div class="big">🍕</div><p>Leggi la comanda, cambia i campi che non tornano e premi <b>Inforna!</b><br>Hai un solo tentativo per comanda.</p></div></div>
+        <div class="wait" id="ovW"><div><div class="big">🍕</div><p>Leggi lo scenario, cambia i campi che non tornano e premi <b>Inforna!</b><br>Hai un solo tentativo per scenario.</p></div></div>
         <div id="ovR" hidden></div>
       </section>
     </div>
@@ -262,7 +259,7 @@ iframe#motore{position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0
     <div class="acts" style="justify-content:center"><button type="button" class="go" id="again">Un'altra partita! 🍕</button><button type="button" id="menu">Cambia livello</button></div>
   </section>
 
-  <p class="note" style="margin-top:28px">Il gioco usa il calcolatore di impasti del Laboratorio, caricato di nascosto in questa pagina: gli passa la tua comanda e legge i suoi semafori rosso, giallo e verde. Le ricette del gioco sono a dosi medie per un forno di casa; il punteggio migliore di ogni livello resta solo in questo browser.</p>
+  <p class="note" style="margin-top:28px">Il gioco usa il calcolatore di impasti del Laboratorio, caricato di nascosto in questa pagina: gli passa il tuo scenario e legge i suoi semafori rosso, giallo e verde. Le ricette del gioco sono a dosi medie per un forno di casa; il punteggio migliore di ogni livello resta solo in questo browser.</p>
 </main>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <iframe id="motore" src="../laboratorio/" title="Calcolatore di impasti (motore del gioco)" tabindex="-1" aria-hidden="true"></iframe>
