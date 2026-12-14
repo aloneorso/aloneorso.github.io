@@ -25,6 +25,8 @@ logo = uno(r'<div class="logo".*?</div>')
 hl = uno(r'<!--gl:hl-->(.*?)<!--/gl:hl-->').replace(' data-view="glossario" hidden', "")
 sec = uno(r'<!--gl:sec-->(.*?)<!--/gl:sec-->').replace(' data-view="glossario" hidden', "")
 js = uno(r'<!--gl:js-->(.*?)<!--/gl:js-->').replace("<script data-own>", "<script>")
+# la ricerca guarda anche il testo che si vede: in inglese (unita.js + lingua/en) si cerca in inglese
+js = js.replace("ws.every(x=>t._a.includes(x))", "ws.every(x=>t._a.includes(x)||nf(t.textContent).includes(x))")
 
 dlt = re.search(r'<!--tm:dlt-->(.*?)<!--/tm:dlt-->', src, flags=re.S)
 dlt = re.sub(r' data-view="[^"]*"', "", dlt.group(1), count=1).replace("<script data-own>", "<script>") if dlt else ""

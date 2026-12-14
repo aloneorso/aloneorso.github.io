@@ -13,6 +13,8 @@ aoLinguaAggiungi("en", {
     "Logo alone.orso: orso con cappello da cuoco": "alone.orso logo: a bear in a chef's hat",
     "Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.": "An idea, something missing, a criticism? Have your say, even anonymously: it helps me improve the site.",
     "Di' la tua": "Have your say",
-    "Chiudi": "Close"
+    "Chiudi": "Close",
+    "alone": "alone",
+    ".orso": ".orso"
   }
 });

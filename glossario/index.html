@@ -411,7 +411,7 @@ ts.forEach(t=>{t._a=nf(t.textContent)});
 let cat="";
 function run(){
   const w=nf(q.value.trim()),ws=w.split(/\s+/).filter(Boolean).map(x=>x.length>5?x.replace(/(zione|zioni|are|ere|ire|ato|ata|ati|ate|i|e|o|a)$/,""):x);let n=0;
-  ts.forEach(t=>{const ok=(!cat||t.dataset.c===cat)&&ws.every(x=>t._a.includes(x));t.hidden=!ok;if(ok)n++});
+  ts.forEach(t=>{const ok=(!cat||t.dataset.c===cat)&&ws.every(x=>t._a.includes(x)||nf(t.textContent).includes(x));t.hidden=!ok;if(ok)n++});
   ls.forEach(l=>{const vis=[...l.querySelectorAll(".glt")].some(t=>!t.hidden);l.hidden=!vis;const a=document.querySelector(`.glaz a[data-gl="${l.id}"]`);if(a)a.classList.toggle("off",!vis)});
   N.textContent=n===ts.length?`${n} termini`:n?`${n} ${n===1?"termine trovato":"termini trovati"}`:"Nessun termine trovato: prova con un'altra parola.";
 }
