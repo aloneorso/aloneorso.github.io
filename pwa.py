@@ -12,4 +12,5 @@ HEAD_PWA = """<link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
+<script>try{var l=JSON.parse(localStorage.getItem("aloneorso-unita-v1")||"{}").lingua;if(l&&l!=="it"){document.documentElement.lang=l;document.documentElement.classList.add("ao-tr");setTimeout(function(){document.documentElement.classList.remove("ao-tr")},3000)}}catch(e){}</script><style>html.ao-tr body{visibility:hidden}</style>
 <script src="/unita.js" defer></script>"""
