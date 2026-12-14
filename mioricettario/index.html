@@ -387,6 +387,9 @@ button:disabled{opacity:.45;cursor:default}
 .mr #list .grp{position:sticky;top:0;background:var(--bg);z-index:1}
 @media(pointer:fine){.mr #list button{min-height:36px}}
 @media(max-width:899px){.mr #list{max-height:60vh}}
+.mr .mrbk{background:var(--heat);color:var(--heatink);border-color:var(--heatink)}
+.mr .mrbk p{font-size:15px}
+.mr .mrbk button:not(.main){background:transparent;color:inherit;border-color:currentColor}
 .mrv{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.mrv button{min-height:36px;font-weight:500;font-size:14px;padding:0 12px;border-color:var(--line)}
 .mrv button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
 .mr .vuoto{text-align:center;padding:40px 16px;color:var(--mute)}
@@ -416,6 +419,11 @@ dialog.mrd .cottf textarea{min-height:70px}
 <section class="band mr" aria-label="Il mio ricettario">
 <main>
  <div id="side">
+  <div class="panel mrbk" id="mrBk" hidden>
+   <h2>Fai una copia di sicurezza</h2>
+   <p id="mrBkT"></p>
+   <div class="row"><button class="main" id="mrBkB" type="button">Scarica una copia (Excel)</button><button id="mrBkNo" type="button">Più tardi</button></div>
+  </div>
   <div class="panel">
    <h2>Le mie ricette <span class="count" id="mrN"></span></h2>
    <p class="hint">Lo storico di tutte le ricette che hai inserito, dalla più recente. Tocca una ricetta per aprirla, stamparla o scaricarla.</p>
@@ -443,11 +451,12 @@ dialog.mrd .cottf textarea{min-height:70px}
     <button id="mrExp" type="button">Scarica tutto il ricettario</button>
     <button class="danger" id="mrClr" type="button">Svuota il ricettario</button>
    </div>
+   <p class="hint" id="mrBkInfo"></p>
    <p class="status" id="mrSt" aria-live="polite"></p>
   </div>
   <div class="panel">
    <h2>Dove sono salvate</h2>
-   <p class="hint">Le ricette restano solo su questo dispositivo, in questo browser: non vengono inviate a nessuno e nessun altro le vede. Ognuno ha il suo ricettario. Se cancelli i dati del browser si perdono: ogni tanto scarica il ricettario in Excel come copia. Su iPhone l'app installata sulla schermata Home ha un archivio separato da Safari: per spostare le ricette scarica il file da una parte e importalo dall'altra.</p>
+   <p class="hint">Le ricette restano solo su questo dispositivo, in questo browser: non vengono inviate a nessuno e nessun altro le vede. Ognuno ha il suo ricettario. Se cancelli i dati del browser si perdono: ogni tanto scarica il ricettario in Excel e tieni il file sul dispositivo o nel tuo cloud (la pagina te lo ricorda). Per riaverle basta «Importa da Excel». Su iPhone l'app installata sulla schermata Home ha un archivio separato da Safari: per spostare le ricette scarica il file da una parte e importalo dall'altra.</p>
   </div>
  </div>
  <div id="card" aria-live="polite"></div>
@@ -542,7 +551,24 @@ function elenco(){
   if(q.length&&vis.length)$("mrN").textContent=`(${vis.length} di ${R.length})`;
   $("mrCats").innerHTML=[...new Set(R.map(r=>r.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it")).map(c=>`<option value="${esc(c)}">`).join("");
   $("mrExp").disabled=$("mrClr").disabled=!R.length;
+  promemoria();
 }
+/* ---------- promemoria della copia di sicurezza ---------- */
+// Le ricette vivono nel browser: se si cancellano i dati del browser si perdono. Ogni tanto si invita a scaricare il file Excel,
+// che resta sul dispositivo (e ognuno può metterlo nel suo cloud).
+const BK=KEY+"-copia";
+const copia=()=>{try{return JSON.parse(localStorage.getItem(BK)||"{}")}catch{return{}}};
+function promemoria(){
+  const c=copia(),quando=c.t?new Date(c.t):null;
+  $("mrBkInfo").textContent=!R.length?"":quando?`Ultima copia scaricata il ${giorno(quando)}.`:"Non hai ancora scaricato una copia del ricettario.";
+  const cambiate=R.filter(r=>!quando||new Date(r.agg)>quando||new Date(r.creata)>quando).length;
+  const giorni=quando?(Date.now()-quando)/864e5:Infinity,rinvio=c.rinvio&&Date.now()<c.rinvio;
+  const serve=R.length&&cambiate&&!rinvio&&(!quando?R.length>=3||cambiate>=3:giorni>=14||cambiate>=5);
+  $("mrBk").hidden=!serve;
+  if(serve)$("mrBkT").textContent=(quando?`Dall'ultima copia (${giorno(quando)}) hai ${cambiate===1?"1 ricetta nuova o modificata":cambiate+" ricette nuove o modificate"}.`:`Hai ${R.length} ricette e non ne hai ancora una copia.`)+
+    " Le ricette sono salvate solo in questo browser: scarica il file Excel e tienilo sul dispositivo (o nel tuo cloud). Se il browser cancella i dati, lo reimporti con «Importa da Excel».";
+}
+const segnaCopia=()=>{try{localStorage.setItem(BK,JSON.stringify({t:new Date().toISOString()}))}catch{}promemoria()};
 $("list").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;sel=b.dataset.id;elenco();scheda();
   if(matchMedia("(max-width:899px)").matches)$("card").scrollIntoView({behavior:"smooth",block:"start"})});
 $("mrQ").addEventListener("input",elenco);
@@ -810,7 +836,7 @@ async function scarica(ricette,fn,scheda,wbPronto){
   const wb=wbPronto||libro(ricette,scheda);
   let dati=new Uint8Array(XLSX.write(wb,{type:"array",bookType:"xlsx"}));
   try{dati=rifinisci(dati,wb)}catch{} // senza stili il file resta valido
-  try{await salvaFile(fn,dati);st("Scaricato: "+fn)}
+  try{await salvaFile(fn,dati);st("Scaricato: "+fn);return true}
   catch(e){st(e?.code==="nodl"?"Da qui il download non è disponibile.":(e?.code==="cancelled"||e?.code==="declined")?"":"Download non riuscito.",1)}
 }
 const ESEMPIO={num:0,titolo:"Biscotti di frolla (esempio)",categoria:"Dolci",porzioni:"circa 30 biscotti",
@@ -833,7 +859,9 @@ $("mrTpl").onclick=()=>{
   wb.SheetNames.unshift("Istruzioni");wb.Sheets.Istruzioni=foglio(istr,[22,110]);
   scarica(null,"Modello ricettario.xlsx",false,wb);
 };
-$("mrExp").onclick=()=>{if(R.length)scarica([...R].sort((a,b)=>a.titolo.localeCompare(b.titolo,"it")),"Il mio ricettario "+new Date().toISOString().slice(0,10)+".xlsx")};
+$("mrExp").onclick=async()=>{if(R.length&&await scarica([...R].sort((a,b)=>a.titolo.localeCompare(b.titolo,"it")),"Il mio ricettario "+new Date().toISOString().slice(0,10)+".xlsx"))segnaCopia()};
+$("mrBkB").onclick=()=>$("mrExp").click();
+$("mrBkNo").onclick=()=>{const c=copia();c.rinvio=Date.now()+3*864e5;try{localStorage.setItem(BK,JSON.stringify(c))}catch{}promemoria()};
 
 const chiave=s=>nf(s).replace(/[^a-z]/g,"");
 function leggiLibro(wb){
