@@ -15,6 +15,8 @@ const LV = [{n: "Apprendista", e: "🍅", err: 1, pt: 100, bonus: 50, rosso: 20,
   {n: "Pizzaiolo", e: "🧀", err: 2, pt: 150, bonus: 100, rosso: 40, aiuto: 60},
   {n: "Maestro", e: "🔥", err: 3, pt: 200, bonus: 150, rosso: 60, aiuto: 100}];
 const SERIE_MAX = 3;
+/* margine accettato rispetto alla dose giusta, in proporzione al valore stesso */
+const TOL = {H: .02, S: .05};
 const ROUNDS = 5;
 
 /* Gli scenari giusti. Le dosi (farina, acqua, lievito) le calcola il Laboratorio all'avvio. */
@@ -242,6 +244,11 @@ function leggi() {
   Object.assign(st, {far: $("gFar").value, H: v("gAcq") / R.F * 100, S: v("gSal") / R.F * 100, y: $("gLt").value, uy: v("gLg"),
     wt: $("gWt").value, T: v("gT"), ck: $("gCk").value, uf: Math.round(R.F), uw: v("gAcq")});
   if (R.mode == "amb") st.a = v("gOre"); else { st.f1 = v("gF1"); st.f2 = v("gF2"); st.f3 = v("gF3"); }
+  /* tolleranza: un cuoco ragiona a fasce, non a numero secco. Se l'acqua sta entro il 2% del valore giusto
+     e il sale entro il 5%, si giudica come se fossero esatti (es. 75% di acqua: va bene da 73,5 a 76,5). */
+  st.Hu = st.H; st.Su = st.S; st.uwU = st.uw;   /* i valori veri del giocatore, per la tabella finale */
+  if (Math.abs(st.H - R.H) <= R.H * TOL.H) { st.H = R.H; st.uw = Math.round(R.H / 100 * R.F); }
+  if (Math.abs(st.S - R.S) <= R.S * TOL.S) st.S = R.S;
   return st;
 }
 function percentuali() {
@@ -305,13 +312,21 @@ function inforna() {
   h += `<h3 style="font-size:22px;margin:16px 0 4px">Il parere del calcolatore</h3><ul class="calc">` +
     extra.map(([c, t, d]) => `<li class="${c}">${t}<span class="dove">👉 Dove intervenire: ${d}.</span></li>`).join("") +
     res.righe.map(r => { const [c, t] = r, p = preDi(r); return `<li class="${c}"><span class="vh">${c == "r" ? "Sbagliato: " : c == "y" ? "Al limite: " : "Va bene: "}</span>${t}${c != "g" && p && p[1] ? `<span class="dove">👉 Dove intervenire: ${p[1]}.</span>` : ""}</li>`; }).join("") + "</ul>";
-  const giusta = [["Farina", farNome(R.far), farNome(st.far)], ["Acqua", `${nf(R.Wg)} g (${nf(R.H)}%)`, `${nf(st.uw)} g (${nf(st.H)}%)`],
-    ["Sale", `${nf(R.Sg, 1)} g`, `${nf(st.S / 100 * R.F, 1)} g`], ["Lievito", `${nf(R.Yg, 1)} g di ${YN[R.y].replace("lievito di birra ", "")}`, `${nf(st.uy, 1)} g di ${YN[st.y].replace("lievito di birra ", "")}`],
+  /* acqua e sale: il valore perfetto, la fascia accettata e quanto ti sei scostato */
+  const fascia = (lo, hi, d) => `<small>va bene da ${nf(lo, d)} a ${nf(hi, d)}%</small>`;
+  const scarto = (u, v, d, ok) => { const x = u - v; if (Math.abs(x) < .005) return "<small>esatto</small>";
+    return `<small>${x > 0 ? "+" : "−"}${nf(Math.abs(x), d)} ${nf(Math.abs(x), d) == "1" ? "punto" : "punti"}: ${ok ? "dentro la tolleranza ✅" : "fuori tolleranza"}</small>`; };
+  const okH = Math.abs(st.Hu - R.H) <= R.H * TOL.H, okS = salLv(st, R) == "g";
+  /* sale: oltre al 5% vale anche la fascia verde di salLv (dalla dose giusta −0,5 fino al 3%) */
+  const sLo = Math.min(R.S - .5, R.S * (1 - TOL.S)), sHi = Math.max(3, R.S * (1 + TOL.S));
+  const giusta = [["Farina", farNome(R.far), farNome(st.far)],
+    ["Acqua", `${nf(R.Wg)} g (${nf(R.H, 1)}%)<br>${fascia(R.H * (1 - TOL.H), R.H * (1 + TOL.H), 1)}`, `${nf(st.uwU)} g (${nf(st.Hu, 1)}%)<br>${scarto(st.Hu, R.H, 1, okH)}`, okH],
+    ["Sale", `${nf(R.Sg, 1)} g (${nf(R.S, 2)}%)<br>${fascia(sLo, sHi, 2)}`, `${nf(st.Su / 100 * R.F, 1)} g (${nf(st.Su, 2)}%)<br>${scarto(st.Su, R.S, 2, okS)}`, okS], ["Lievito", `${nf(R.Yg, 1)} g di ${YN[R.y].replace("lievito di birra ", "")}`, `${nf(st.uy, 1)} g di ${YN[st.y].replace("lievito di birra ", "")}`],
     ["Acqua che usi", wtTxt(""), wtTxt(st.wt)],
     ...(R.mode == "amb" ? [["Temperatura", `${R.T} °C`, `${nf(st.T)} °C`], ["Ore fuori", `${nf(R.a, 1)}`, `${nf(st.a, 1)}`]]
       : [["In frigo", `${R.f2} ore`, `${nf(st.f2)} ore`], ["Fuori prima di cuocere", `${nf(R.f3, 1)} ore`, `${nf(st.f3, 1)} ore`]]),
     ["Cottura", ckTxt(R.ck), ckTxt(st.ck)]];
-  h += `<details class="cg"><summary>Lo scenario giusto, accanto al tuo</summary><table><thead><tr><th></th><th>Giusto</th><th>Il tuo</th></tr></thead><tbody>${giusta.map(([a, b, c]) => `<tr><th>${a}</th><td>${b}</td><td${b != c ? ' class="x"' : ""}>${c}</td></tr>`).join("")}</tbody></table></details>`;
+  h += `<details class="cg"><summary>Lo scenario giusto, accanto al tuo</summary><table><thead><tr><th></th><th>Giusto</th><th>Il tuo</th></tr></thead><tbody>${giusta.map(([a, b, c, ok]) => `<tr><th>${a}</th><td>${b}</td><td${(ok ?? b == c) ? "" : ' class="x"'}>${c}</td></tr>`).join("")}</tbody></table></details>`;
   h += `<div class="acts"><button type="button" class="go" id="next">${round + 1 < ROUNDS ? "Prossimo scenario ➜" : "Vedi il punteggio finale 🏆"}</button></div>`;
   $("ovW").hidden = true; $("ovR").innerHTML = h; $("ovR").hidden = false;
   $("next").onclick = () => { round++; round < ROUNDS ? nuovoScenario() : fine(); };
