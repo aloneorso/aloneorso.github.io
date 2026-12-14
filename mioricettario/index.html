@@ -379,6 +379,14 @@ button:disabled{opacity:.45;cursor:default}
 .mr .danger{border-color:#b3261e;color:#b3261e}
 .mr .count{font-weight:400;color:var(--mute);font-size:15px}
 .mr #mrPaste{min-height:150px}
+/* elenco: circa 15 ricette a vista, poi si scorre dentro il riquadro */
+.mr #list{max-height:min(680px,70vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 6px;scrollbar-width:thin;scrollbar-color:var(--mute) transparent}
+.mr #list::-webkit-scrollbar{width:8px}.mr #list::-webkit-scrollbar-thumb{background:var(--mute);border-radius:4px}
+.mr #list:empty{display:none}
+.mr #list button{min-height:42px}
+.mr #list .grp{position:sticky;top:0;background:var(--bg);z-index:1}
+@media(pointer:fine){.mr #list button{min-height:36px}}
+@media(max-width:899px){.mr #list{max-height:60vh}}
 .mrv{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.mrv button{min-height:36px;font-weight:500;font-size:14px;padding:0 12px;border-color:var(--line)}
 .mrv button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
 .mr .vuoto{text-align:center;padding:40px 16px;color:var(--mute)}
