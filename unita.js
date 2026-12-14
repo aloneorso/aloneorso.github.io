@@ -72,7 +72,7 @@
     for (const [k, v] of Object.entries(d.testi || {})) z.testi.set(chiave(k), v);
     if (d.regole) z.regole.push(...d.regole);
   };
-  const PAGINE_L = { "": "home", ricettario: "ricettario", mioricettario: "mioricettario", tabelle: "tabelle", laboratorio: "laboratorio", glossario: "glossario", pizzamaker: ["pizzamaker", "laboratorio"] };
+  const PAGINE_L = { "": ["home", "alimenti"], ricettario: [], mioricettario: "mioricettario", tabelle: ["tabelle", "alimenti"], laboratorio: "laboratorio", glossario: "glossario", pizzamaker: ["pizzamaker", "laboratorio"] };
   const pagina = () => PAGINE_L[(location.pathname.split("/")[1] || "").replace(/\.html$/, "").replace(/^index$/, "")] || "home";
   // l'iframe nascosto del Pizza maker legge i testi del Laboratorio in italiano: lì non si traduce
   let fuoriLingua = false;
@@ -147,8 +147,7 @@
   const RE_D = /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g;
   const testoDate = s => s.replace(RE_D, (m, g, me, a) => (+g > 31 || +me > 12) ? m : data(g, me, a));
   const converti = s => {
-    const t = traduci(s);
-    if (t !== s) s = numeriL(t);
+    if (traduce()) s = numeriL(traduci(s));
     if (imp.t === "F") s = testoInF(s);
     if (imp.d !== "gma") s = testoDate(s);
     return s;
@@ -169,7 +168,7 @@
     if (root.nodeType === 3) { if (!saltaEl(root.parentElement)) nodo(root); return; }
     if (root.nodeType !== 1 || saltaEl(root)) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: n => (/[°\/]/.test(n.nodeValue) || orig.has(n) || (traduce() && /[A-Za-zÀ-ÿ]/.test(n.nodeValue))) && !saltaEl(n.parentElement) ? 1 : 3
+      acceptNode: n => (/[°\/]/.test(n.nodeValue) || orig.has(n) || (traduce() && /[A-Za-zÀ-ÿ]|\d,\d/.test(n.nodeValue))) && !saltaEl(n.parentElement) ? 1 : 3
     });
     const l = []; for (let n; (n = w.nextNode());) l.push(n);
     l.forEach(nodo);

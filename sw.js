@@ -9,7 +9,7 @@ const PAGINE = [
   "/", "/ricettario/", "/mioricettario/", "/tabelle/", "/laboratorio/", "/glossario/", "/pizzamaker/", "/pizzamaker/gioco.js",
   "/tabelle/alimenti.json", "/manifest.webmanifest", "/unita.js",
   "/lingua/en/comune.js", "/lingua/en/home.js", "/lingua/en/mioricettario.js", "/lingua/en/pizzamaker.js",
-  "/lingua/en/laboratorio.js", "/lingua/en/glossario.js", "/lingua/en/tabelle.js", "/lingua/en/ricettario.js",
+  "/lingua/en/laboratorio.js", "/lingua/en/glossario.js", "/lingua/en/tabelle.js", "/lingua/en/alimenti.js",
   "/icone/icona.svg", "/icone/icona-192.png", "/icone/icona-512.png", "/icone/favicon-32.png", "/icone/apple-touch-icon.png"
 ];
 const ESTERNI = [
