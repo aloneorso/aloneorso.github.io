@@ -453,18 +453,34 @@ button:disabled{opacity:.45;cursor:default}
 .lbimpfw b{color:var(--red)}
 .lbimpt li.pg{padding:5px 0;font-size:15px}
 .lbimpt li.pg time{font-size:17px;color:var(--mute)}
+.lbimp .off{opacity:.45;transition:opacity .2s}
+.lbimp .off:hover,.lbimp .off:focus-within{opacity:.85}
+.lbimpv{margin:12px 0 0;padding:7px 12px;border-radius:6px;font:700 19px/1.2 "Barlow Condensed",sans-serif;color:#fff}
+.lbimpv.r{background:#b3261e}.lbimpv.y{background:#8a6500}.lbimpv.g{background:#1e7a45}
+.lbimpk{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.lbimpk li{position:relative;padding:6px 10px 6px 30px;border-radius:6px;font-size:15px}
+.lbimpk li::before{content:"";position:absolute;left:10px;top:.8em;width:12px;height:12px;border-radius:50%}
+.lbimpk li.r{background:rgba(214,48,49,.14)}.lbimpk li.r::before{background:#d63031}
+.lbimpk li.y{background:rgba(230,170,0,.17)}.lbimpk li.y::before{background:#e6aa00}
+.lbimpk li.g{background:rgba(39,174,96,.13)}.lbimpk li.g::before{background:#27ae60}
+.lbimp .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lbimp input.r{border-color:#d63031;box-shadow:0 0 0 2px rgba(214,48,49,.4)}
+.lbimp input.y{border-color:#e6aa00;box-shadow:0 0 0 2px rgba(230,170,0,.4)}
+.lbimp input.g{border-color:#27ae60;box-shadow:0 0 0 2px rgba(39,174,96,.4)}
+.lbimpt li .ck{display:block;margin-top:4px;font-variant-numeric:tabular-nums}
 </style>
   <h2 id="lbImpH">Calcolatore di impasti</h2>
   <p class="lbsub">Scegli idratazione, sale e lievito, poi di' dove e per quanto lievita. Il calcolatore ti dà le dosi in grammi e la tabella di marcia fino all'infornata.</p>
   <div class="lbimpg">
     <form class="panel" id="lbIf" onsubmit="return false">
       <label class="f">Che cosa fai<select id="lbIp">
-        <option value="pizza">Pizza tonda (4 panetti da 250 g)</option>
-        <option value="teglia">Pizza in teglia (1 panetto da 1000 g)</option>
-        <option value="pane">Pane (1 pagnotta da 900 g)</option>
+        <option value="pane">Pane comune bianco (filone da 1 kg, in giornata)</option>
+        <option value="pmadre">Pane con licoli (pagnotta da 900 g, notte in frigo)</option>
+        <option value="pizza" selected>Pizza tonda (4 panetti da 250 g)</option>
+        <option value="teglia">Pizza in teglia romana scrocchiarella (1 kg di impasto)</option>
         <option value="focaccia">Focaccia (1 teglia da 800 g)</option>
         <option value="">A modo mio</option>
-      </select></label>
+      </select><small>Scegli un impasto pronto: compila tutto da solo, poi puoi cambiare quello che vuoi.</small></label>
       <div class="two">
         <label class="f">Panetti o pezzi<input type="number" id="lbIn" min="1" max="200" step="1" value="4" inputmode="numeric"></label>
         <label class="f">Peso di ognuno (g)<input type="number" id="lbIg" min="50" max="5000" step="10" value="250" inputmode="numeric"></label>
@@ -521,6 +537,15 @@ button:disabled{opacity:.45;cursor:default}
         </div>
       </div>
       <fieldset>
+        <legend>Le tue dosi (facoltativo)</legend>
+        <small>Se hai già una ricetta, scrivi quanto metti: in verde torna, in giallo è al limite, in rosso è sbagliato. Lasciali vuoti per usare le dosi del calcolatore.</small>
+        <div class="three">
+          <label class="f">Farina (g)<input type="number" id="lbIuf" min="0" max="50000" step="10" inputmode="numeric"></label>
+          <label class="f">Acqua (g o ml)<input type="number" id="lbIuw" min="0" max="50000" step="5" inputmode="numeric"></label>
+          <label class="f"><span id="lbIuyn">Lievito (g)</span><input type="number" id="lbIuy" min="0" max="5000" step="0.1" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset>
         <legend>Dove e come lievita</legend>
         <div class="lbmode" role="radiogroup" aria-label="Conservazione">
           <label><input type="radio" name="lbIc" value="amb"> Tutto a temperatura ambiente</label>
@@ -541,7 +566,7 @@ button:disabled{opacity:.45;cursor:default}
         <div id="lbIfr">
           <div class="three">
             <label class="f">Puntata fuori (ore)<input type="number" id="lbIf1" min="0" max="12" step="0.5" value="2" inputmode="decimal"></label>
-            <label class="f">In frigo (ore)<input type="number" id="lbIf2" min="4" max="96" step="1" value="24" inputmode="numeric"></label>
+            <label class="f">In frigo (ore)<input type="number" id="lbIf2" min="1" max="96" step="1" value="24" inputmode="numeric"></label>
             <label class="f">Fuori prima di cuocere (ore)<input type="number" id="lbIf3" min="0" max="12" step="0.5" value="4" inputmode="decimal"></label>
           </div>
           <label class="f">Frigorifero: <output id="lbIfto">4 °C</output><input type="range" id="lbIft" min="1" max="10" step="1" value="4"></label>
@@ -559,11 +584,17 @@ button:disabled{opacity:.45;cursor:default}
           </select></label>
         </div>
         <label class="f">Quando inforni<input type="datetime-local" id="lbIw"></label>
+        <label class="f">Come cuoci<select id="lbIck">
+          <optgroup label="Pane"><option value="pvap">Forno con vapore</option><option value="pdo">Dutch oven (pentola di ghisa col coperchio)</option></optgroup>
+          <optgroup label="Pizza tonda"><option value="pzc" selected>Forno di casa, su pietra o acciaio</option><option value="pze">Fornetto elettrico per pizza (400 °C)</option></optgroup>
+          <optgroup label="In teglia"><option value="teg">Pizza in teglia romana</option><option value="foc">Focaccia</option></optgroup>
+        </select></label>
       </fieldset>
     </form>
     <div class="panel" aria-live="polite">
       <div class="lbres" id="lbIres"></div>
-      <p class="lbimpw" id="lbIwarn"></p>
+      <p class="lbimpv" id="lbIv" aria-live="polite"></p>
+      <ul class="lbimpk" id="lbIwarn"></ul>
       <div id="lbItab"></div>
       <p class="lbft">Tabella di marcia</p>
       <ol class="lbimpt" id="lbItl"></ol>
@@ -577,6 +608,8 @@ button:disabled{opacity:.45;cursor:default}
     <p>Aggiunte: fino al 3% di zuccheri il lievito accelera un poco; oltre rallenta per la pressione osmotica, e sopra il 10% molto. Il miele conta per l'80% come zucchero e porta il 17% di acqua. Il malto diastasico porta enzimi che liberano zuccheri: 0,5–1% sulla farina, di più rende la mollica appiccicosa. L'autolisi (solo farina e acqua) non conta nella lievitazione: aiuta il glutine e la stesura. Le pieghe si fanno durante la puntata e non cambiano la dose: rinforzano la maglia e la rendono più regolare, soprattutto nel pane e con molta acqua.</p>
     <p>Acqua: la temperatura della pasta è circa la media di acqua, farina, ambiente (e prefermento) più il calore dell'impasto, 1 °C a mano e circa 10 °C con l'impastatrice. Se scegli un'acqua diversa da quella consigliata, la lievitazione parte da quella temperatura.</p>
     <p>Lievito di birra: la dose segue una curva tarata su un punto misurato (0,48 g di istantaneo per kg di farina, 20 ore a 20 °C, dai dati riportati da Khymos) e sulle dosi abituali del pane in giornata (2–3%). Lievito naturale: conta la farina già fermentata; a 6,5 ore equivalenti ne serve il 10% della farina totale (20% di licoli), e ogni 2,5 ore in più ne basta la metà. Biga e poolish: dosi e tempi standard di Giorilli. Secco attivo = metà del fresco, istantaneo = un terzo, come nel convertitore qui sopra.</p>
+    <p>Colori: verde quando una cosa torna, giallo quando è al limite, rosso quando è sbagliata (per esempio acqua lontana dall'idratazione scelta, troppo o troppo poco lievito per i tempi, poche ore di frigo, pasta fredda di frigo messa subito in forno). Se scrivi le tue dosi, il calcolatore le confronta con le sue. I campi che non usi restano sbiaditi e non contano: tornano attivi appena li cambi.</p>
+    <p>Cottura: tempi e temperature per un forno di casa statico e per il peso di ogni pezzo; ogni forno è diverso, guarda il colore della crosta. Il pane è cotto quando, battuto sotto, suona vuoto (al cuore circa 96–98 °C).</p>
     <p>Sono stime: farina, forza del tuo lievito madre e precisione del frigo cambiano i tempi. Guarda l'impasto più dell'orologio: è pronto quando è circa raddoppiato e, premuto col dito, torna su piano.</p>
   </details>
 <script>
@@ -584,10 +617,31 @@ button:disabled{opacity:.45;cursor:default}
 const $=id=>document.getElementById(id);
 const nf=(v,d=0)=>Number(v).toLocaleString("it-IT",{maximumFractionDigits:d,minimumFractionDigits:0});
 const KEY="lab-impasti-v1";
-const PRESET={pizza:[4,250,65,2.8,0],teglia:[1,1000,80,2.5,3],pane:[1,900,72,2,0],focaccia:[1,800,75,2.2,4]};
+const PRESET={
+pane:{n:1,g:1000,h:65,s:2,o:0,m:0,z:0,mi:0,y:"fresco",c:"amb",a:5,far:[["00",240,100]],au:0,pg:1,pgk:"sf",pgn:3,pgi:30,ck:"pvap"},
+pmadre:{n:1,g:900,h:72,s:2.2,o:0,m:0,z:0,mi:0,y:"licoli",c:"frigo",f1:4,f2:14,f3:0,ft:4,far:[["t1",260,30],["0f",300,70]],au:1,aut:.75,pg:1,pgk:"coil",pgn:4,pgi:30,ck:"pdo"},
+pizza:{n:4,g:250,h:65,s:2.8,o:0,m:0,z:0,mi:0,y:"fresco",c:"frigo",f1:2,f2:24,f3:4,ft:4,far:[["0f",300,100]],au:0,pg:0,ck:"pzc"},
+teglia:{n:1,g:1000,h:78,s:2.5,o:3,m:0,z:0,mi:0,y:"istantaneo",c:"frigo",f1:1,f2:48,f3:3,ft:4,far:[["man",380,70],["0f",300,30]],au:0,pg:1,pgk:"tre",pgn:3,pgi:20,ck:"teg"},
+focaccia:{n:1,g:800,h:75,s:2.2,o:4,m:.5,z:0,mi:0,y:"fresco",c:"frigo",f1:1,f2:18,f3:3,ft:4,far:[["0f",300,70],["man",380,30]],au:0,pg:1,pgk:"sf",pgn:2,pgi:30,ck:"foc"}};
+const CK={pvap:"pane",pdo:"pane",pzc:"pizza",pze:"pizza",teg:"teglia",foc:"focaccia"};
+const HR={pane:[60,80],pizza:[55,70],teglia:[72,90],focaccia:[65,85]};
+const KN={pane:"il pane",pizza:"la pizza tonda",teglia:"la pizza in teglia",focaccia:"la focaccia"};
+/* cottura in forno di casa statico: minuti di preriscaldo, fasi [minuti, testo], fine */
+function cott(ck,g,n){
+  const s=g<=300?0:g<=700?1:2,ta=s?250:230,tb=s?220:210;
+  if(ck=="pvap"){const d=[[12,6,4],[15,12,10],[20,15,15]][s];return {pre:60,pt:`A 250 °C, statico, con una teglia vuota sul fondo per il vapore e la pietra (o una teglia rovesciata) sul ripiano basso: deve scaldare almeno 45 minuti.`,
+    st:[[d[0],`a <b>${ta} °C con vapore</b>: appena inforni versa un bicchiere d'acqua bollente nella teglia sul fondo (o usa la funzione vapore) e chiudi subito.`],[d[1],`a <b>${tb} °C senza vapore</b>: togli la teglia dell'acqua e abbassa il forno.`],[d[2],`a ${tb} °C <b>con la valvola aperta o lo sportello socchiuso</b> (a spiffero, con il manico di un cucchiaio di legno): esce l'umidità, la crosta indurisce e l'interno si asciuga.`]],
+    end:`<b>Sforna</b> quando, battuto sotto, suona vuoto. Lascialo raffreddare su una griglia almeno un'ora prima di tagliarlo: la mollica finisce di asciugare.`}}
+  if(ck=="pdo"){const d=[[15,10,0],[20,15,5],[25,20,5]][s];const st=[[d[0],`a <b>250 °C con il coperchio</b>: rovescia il pane su carta forno, fai il taglio e calalo nella pentola rovente; il coperchio tiene il vapore.`],[d[1],`a <b>230 °C senza coperchio</b>: la crosta si colora.`]];if(d[2])st.push([d[2],`a forno spento con lo sportello socchiuso, il pane fuori dalla pentola sulla griglia: la crosta resta croccante.`]);
+    return {pre:60,pt:`A 250 °C con dentro la pentola di ghisa e il suo coperchio: deve scaldare almeno 45 minuti.`,st,end:`<b>Sforna</b> quando, battuto sotto, suona vuoto. Lascialo raffreddare su una griglia almeno un'ora prima di tagliarlo.`}}
+  if(ck=="pzc")return {pre:60,pt:`Al massimo (250–280 °C), statico, con la pietra o l'acciaio sul ripiano più alto: deve scaldare almeno 45 minuti.`,st:[[8*n,`in tutto per ${n} ${n==1?"pizza":"pizze"}: <b>6–8 minuti l'una</b> su pietra o acciaio al massimo; nell'ultimo minuto accendi il grill se il cornicione resta chiaro.`]],end:`<b>Sforna</b> e servi subito.`};
+  if(ck=="pze")return {pre:30,pt:`Il fornetto elettrico per pizza deve arrivare a 400 °C: circa 20–30 minuti.`,st:[[2*n,`in tutto per ${n} ${n==1?"pizza":"pizze"}: <b>60–90 secondi l'una a 400 °C</b>, girandola a metà.`]],end:`<b>Sforna</b> e servi subito.`};
+  if(ck=="teg")return {pre:40,pt:`A 250 °C, statico, per almeno 30 minuti.`,st:[[12,`a <b>250 °C con la teglia sul fondo del forno</b> (o sul ripiano più basso): il fondo diventa croccante.`],[6,`a 250 °C <b>sul ripiano medio</b>, finché il bordo è dorato. Mozzarella e condimenti freschi negli ultimi minuti.`]],end:`<b>Sforna</b> e fai scivolare la pizza su una griglia, così il fondo resta croccante.`};
+  return {pre:40,pt:`A 230 °C, statico, per almeno 30 minuti.`,st:[[22,`a <b>230 °C sul ripiano basso</b>, finché è dorata sopra e sotto.`]],end:`<b>Sforna</b> e togli subito la focaccia dalla teglia, su una griglia.`};
+}
 const POOL=[[1.5,2.5,"1–2 ore"],[4.5,1.5,"4–5 ore"],[6.5,1,"6–7 ore"],[8.5,.5,"8–9 ore"],[11,.3,"10–12 ore"],[13.5,.2,"13–14 ore"],[15.5,.1,"15–16 ore"]];
 const YT={fresco:[1,"Lievito di birra fresco"],attivo:[.5,"Lievito di birra secco attivo"],istantaneo:[1/3,"Lievito di birra secco istantaneo"]};
-const ids=["lbIp","lbIn","lbIg","lbIh","lbIs","lbIo","lbIy","lbIpp","lbIbt","lbIpt","lbIl","lbIt","lbIa","lbIf1","lbIf2","lbIf3","lbIft","lbIk","lbIpl2","lbIm","lbIz","lbImi","lbIaut","lbIwt","lbIpgk","lbIpgn","lbIpgi"];
+const ids=["lbIp","lbIn","lbIg","lbIh","lbIs","lbIo","lbIy","lbIpp","lbIbt","lbIpt","lbIl","lbIt","lbIa","lbIf1","lbIf2","lbIf3","lbIft","lbIk","lbIpl2","lbIm","lbIz","lbImi","lbIaut","lbIwt","lbIpgk","lbIpgn","lbIpgi","lbIck","lbIuf","lbIuw","lbIuy"];
 const PGT={sf:"stretch &amp; fold. Con la mano bagnata tira un lembo verso l'alto e ripiegalo sopra, gira la ciotola di un quarto e ripeti 4 volte",coil:"coil fold. Con due mani bagnate solleva l'impasto dal centro e lascia che si arrotoli sotto di sé, gira di un quarto e ripeti",tre:"pieghe a tre. Sul piano unto stendi un rettangolo, piega un terzo verso il centro e l'altro terzo sopra, poi ruota e ripeti",slap:"slap &amp; fold. Sul piano asciutto solleva l'impasto, sbattilo e ripiegalo su sé stesso per 2–3 minuti"};
 const FT={"00d":["00 debole, per dolci (non adatta a pane e pizza)",150,0],"00":["00 o 0 per pizza e pane",240,0],"0f":["0 forte, lunghe lievitazioni",300,0],"man":["Manitoba",380,0],"t1":["Tipo 1",260,1],"t2":["Tipo 2",240,2],"int":["Integrale",200,3],"mia":["La mia farina",280,0],
 "cint":["Integrale (W 170–190)",180,3,0.85],"cpiz":["Pizzeria (00, W 260–280)",270,0,0.55,{amb:12}],"c00":["Doppio Zero (00, W 220–240)",230,0,0.55],"cnuv":["Nuvola (0, W 270–290)",280,0,0.55,{frigo:48}],"caria":["Aria (W 300–320)",310,0,0.55],"cman":["Manitoba Oro (0, W 360–380)",370,0,0.5],
@@ -632,10 +686,12 @@ function calc(){
   $("lbIpre").hidden=!pre;$("lbIbl").hidden=y!="biga";$("lbIpl").hidden=y!="poolish";
   $("lbIamb").hidden=frigo;$("lbIfr").hidden=!frigo;
   const H=v("lbIh")/100,S=v("lbIs")/100,O=v("lbIo")/100,T=v("lbIt"),Tf=v("lbIft"),att=v("lbIk");
-  $("lbIho").value=nf(H*100)+"%";$("lbIso").value=nf(S*100,1)+"%";$("lbIoo").value=nf(O*100,1)+"%";
+  const ck=$("lbIck").value,kind=CK[ck]||"pane";
+  const un=x=>x?nf(x,1)+"%":"non usato";
+  $("lbIho").value=nf(H*100)+"%";$("lbIso").value=un(S*100);$("lbIoo").value=un(O*100);
   $("lbIto").value=nf(T)+" °C";$("lbIfto").value=nf(Tf)+" °C";$("lbIao").value=hm(v("lbIa"));$("lbIppo").value=nf(v("lbIpp"))+"%";
-  const tot=cl(v("lbIn"),1,200)*cl(v("lbIg"),10,5000);
-  const warn=[];
+  const nPz=cl(v("lbIn"),1,200),gPz=cl(v("lbIg"),10,5000),tot=nPz*gPz;
+  const K=[],k=(l,t)=>K.push([l,t]);
   /* fasi dell'impasto finale */
   let fasi;
   if(frigo)fasi=[["Puntata",v("lbIf1"),T],["Frigorifero",v("lbIf2"),Tf],["Fuori frigo: staglio e appretto",v("lbIf3"),T]];
@@ -646,10 +702,14 @@ function calc(){
   const Wm=FAR.reduce((a,r)=>a+r[1]*r[2],0)/pt,bran=FAR.reduce((a,r)=>a+BRAN[FT[r[0]][2]]*r[2],0)/pt,ffa=FAR.reduce((a,r)=>a+FAST[FT[r[0]][2]]*r[2],0)/pt;
   /* aggiunte: malto, zucchero, miele (80% zuccheri, 17% acqua) */
   const M=v("lbIm")/100,Z=v("lbIz")/100,MI=v("lbImi")/100,zuc=Z+.8*MI;
-  $("lbImo").value=nf(M*100,1)+"%";$("lbIzo").value=nf(Z*100,1)+"%";$("lbImio").value=nf(MI*100,1)+"%";
+  $("lbImo").value=un(M*100);$("lbIzo").value=un(Z*100);$("lbImio").value=un(MI*100);
   const fz=zuc<=.03?1+zuc*3:Math.max(.45,1.09-(zuc-.03)*4),fm=1+.1*Math.min(M*100,2);
   const pg=$("lbIpg").checked;$("lbIpgl").hidden=!pg;const pgN=cl(Math.round(v("lbIpgn")),1,8),pgI=v("lbIpgi"),pgK=$("lbIpgk").value;
   const O2=O+M+Z+.83*MI;const au=$("lbIau").checked;$("lbIaul").hidden=!au;const auH=au?v("lbIaut"):0;
+  /* campi non usati: restano visibili ma sbiaditi, tornano attivi appena li usi */
+  ["lbIo","lbIm","lbIz","lbImi"].forEach(i=>$(i).closest("label").classList.toggle("off",!v(i)));
+  ["lbIpl2","lbIuf","lbIuw","lbIuy"].forEach(i=>$(i).closest("label").classList.toggle("off",$(i).value===""));
+  ["lbIau","lbIpg"].forEach(i=>$(i).closest("label").classList.toggle("off",!$(i).checked));
   /* temperatura di impasto desiderata e acqua */
   const DDT=frigo?22:(T>=25?22:24);
   const nPre=nat||pre?4:3;
@@ -658,88 +718,133 @@ function calc(){
   const T0=wsel==""?DDT:Math.round((Twu+T+T+att+(nPre==4?T:0))/nPre*10)/10;
   const eq=equiv(fasi,T0,nat,fs*fh*fz*fm*ffa);
   const out=[];  /* [nome, g, % farina] */
-  let F,yNome="",yG=0,pf=0,pre_rows=null,preFasi=[];
+  let F,yNome="",yG=0,pf=0,pre_rows=null,preFasi=[],yBad=0,pfY=0;
+  const hs=y=="madre"?.5:1; /* acqua sulla farina dello starter */
   if(nat){
     pf=farNat(eq);
-    if(pf>.25){warn.push("Tempo troppo corto per il lievito naturale: servirebbe più del 50% di licoli. Allunga la lievitazione o scaldala.");pf=.25}
-    if(pf<.01){warn.push("Tempo molto lungo per il lievito naturale: anche con pochissimo licoli rischi un impasto troppo acido. Accorcia o usa più frigo.");pf=.01}
-    const hs=y=="madre"?.5:1; /* acqua sulla farina dello starter */
+    if(pf>.25){k("r","<b>Lievito naturale.</b> Tempo troppo corto: servirebbe più del 50% di licoli. Allunga la lievitazione o scaldala.");pf=.25;yBad=1}
+    if(pf<.01){k("y","<b>Lievito naturale.</b> Tempo molto lungo: anche con pochissimo licoli rischi un impasto troppo acido. Accorcia o usa più frigo.");pf=.01;yBad=1}
     F=tot/(1+H+S+O2);
     const sf=pf*F,sw=sf*hs;
     yNome=y=="madre"?"Lievito madre solido":"Licoli";yG=sf+sw;
     out.push(["Farina",F-sf,(F-sf)/F],["Acqua",H*F-sw,(H*F-sw)/F],[yNome+" (maturo)",yG,yG/F]);
-    if(H*F-sw<0)warn.push("Con questo lievito l'acqua dello starter supera già l'idratazione scelta: alza l'idratazione.");
+    if(H*F-sw<0)k("r","<b>Acqua.</b> Con questo lievito l'acqua dello starter supera già l'idratazione scelta: alza l'idratazione.");
   }else if(pre){
     const pp=v("lbIpp")/100;F=null;
     let yp,hp;
     if(y=="biga"){hp=.44;yp=.01;preFasi=$("lbIbt").value=="lunga"?[["Biga in frigo",24,4.5],["Biga a 18–20 °C",24,19]]:[["Biga a 18–20 °C",16,19]]}
     else{hp=1;const p=POOL[+$("lbIpt").value];yp=p[1]/100;preFasi=[["Poolish a 20–22 °C",p[0],21]];
-      if(pp>H){warn.push("Il poolish ha il 100% di acqua: con questa idratazione può contenere al massimo il "+nf(H*100)+"% della farina.")}}
+      if(pp>H){k("r","<b>Poolish.</b> Ha il 100% di acqua: con questa idratazione può contenere al massimo il "+nf(H*100)+"% della farina.")}}
     const ppx=y=="poolish"?Math.min(pp,H):pp;
     /* lievito aggiunto nella seconda fase: stima, si riduce con la quota di prefermento */
     const ye=fresco(eq)/100*Math.pow(1-ppx,2);
     F=tot/(1+H+S+O2+ye+ppx*yp);
-    const pfF=ppx*F,pfW=pfF*hp,pfY=pfF*yp;
+    const pfF=ppx*F,pfW=pfF*hp;pfY=pfF*yp;
     pre_rows=[["Farina",pfF,1],["Acqua",pfW,hp],["Lievito di birra fresco",pfY,yp]];
     out.push([y=="biga"?"Biga matura":"Poolish maturo",pfF+pfW+pfY,(pfF+pfW+pfY)/F],["Farina",F-pfF,(F-pfF)/F],["Acqua",H*F-pfW,(H*F-pfW)/F]);
     if(ye*F>=.05)out.push(["Lievito di birra fresco (in più)",ye*F,ye]);
     yNome=y=="biga"?"Biga":"Poolish";yG=pfF+pfW+pfY;
-    if(H*F-pfW<-.5)warn.push("Il prefermento porta più acqua di quella prevista: alza l'idratazione o riduci la sua quota.");
+    if(H*F-pfW<-.5)k("r","<b>Acqua.</b> Il prefermento porta più acqua di quella prevista: alza l'idratazione o riduci la sua quota.");
   }else{
     let yf=fresco(eq)/100;
-    if(yf>.06){warn.push("Tempo troppo corto: servirebbe più del 6% di lievito fresco. Allunga la lievitazione o mettila in un posto più caldo.");yf=.06}
-    if(yf<.0005){warn.push("Lievitazione molto lunga: la dose è così piccola che conviene accorciare i tempi o usare il frigo.");yf=.0005}
-    const k=YT[y][0];
-    F=tot/(1+H+S+O2+yf*k);
-    yNome=YT[y][1];yG=yf*k*F;
-    out.push(["Farina",F,1],["Acqua",H*F,H],[yNome,yG,yf*k]);
+    if(yf>.06){k("r","<b>Lievito.</b> Tempo troppo corto: servirebbe più del 6% di lievito fresco. Allunga la lievitazione o mettila in un posto più caldo.");yf=.06;yBad=1}
+    if(yf<.0005){k("y","<b>Lievito.</b> Lievitazione molto lunga: la dose è così piccola che conviene accorciare i tempi o usare il frigo.");yf=.0005;yBad=1}
+    const kk=YT[y][0];
+    F=tot/(1+H+S+O2+yf*kk);
+    yNome=YT[y][1];yG=yf*kk*F;
+    out.push(["Farina",F,1],["Acqua",H*F,H],[yNome,yG,yf*kk]);
   }
   out.push(["Sale",S*F,S]);if(O>0)out.push(["Olio",O*F,O]);
   if(M>0)out.push(["Malto diastasico",M*F,M]);if(Z>0)out.push(["Zucchero",Z*F,Z]);
   if(MI>0){out.push(["Miele",MI*F,MI]);const a=out.find(r=>r[0]=="Acqua");if(a){a[1]-=.17*MI*F;a[2]=a[1]/F}}
   /* farine nel dettaglio */
-  if(FAR.length>1){const fr=out.find(r=>r[0]=="Farina");if(fr){const i=out.indexOf(fr);out.splice(i,1,...FAR.filter(r=>r[2]>0).map(r=>[`Farina: ${FT[r[0]][0]}${r[0]=="mia"?"":""} (W ${nf(r[1])})`,fr[1]*r[2]/pt,fr[2]*r[2]/pt]))}}
+  if(FAR.length>1){const fr=out.find(r=>r[0]=="Farina");if(fr){const i=out.indexOf(fr);out.splice(i,1,...FAR.filter(r=>r[2]>0).map(r=>[`Farina: ${FT[r[0]][0]} (W ${nf(r[1])})`,fr[1]*r[2]/pt,fr[2]*r[2]/pt]))}}
   /* consigli dalla forza */
   const oreTot=fasi.reduce((a,f)=>a+f[1]*(f[2]<=10?.6:1),0)+preFasi.reduce((a,f)=>a+f[1]*(f[2]<=10?.6:1),0),mo=FAR.reduce((a,r)=>{const L=FT[r[0]][4]||{};return a+(frigo&&L.frigo?L.frigo*.6+6:!frigo&&L.amb?L.amb:maxOre(r[1]))*r[2]},0)/pt,mi=FAR.reduce((a,r)=>{const L=FT[r[0]][4]||{};return a+(L.idr||maxIdr(r[1])+BRAN[FT[r[0]][2]])*r[2]},0)/pt;
   const PL=v("lbIpl2");
   $("lbIfw").innerHTML=`Forza del mix: <b>W ${nf(Math.round(Wm/10)*10)}</b>${PL?`, P/L ${nf(PL,2)}`:""}. Regge circa <b>${nf(Math.round(mo))} ore</b> di lievitazione in tutto (le ore in frigo contano al 60%) e fino a circa <b>${nf(Math.round(mi))}%</b> di acqua${bran?" (la crusca ne vuole di più)":""}.${FAR.some(r=>FT[r[0]][4]&&r[2]>0)?" Dove il mulino li dichiara, ore e acqua vengono dalla sua scheda.":""}${FAR.some(r=>/non dichiarato/.test(FT[r[0]][0])&&r[2]>0)?" Per le farine con W non dichiarato dal mulino il valore scritto è solo una stima, usata per la media del mix: ore e acqua vengono dalla scheda.":""}`;
   const wN=Math.round(lerp(oreTot,[4,8,14,24,48,72],[150,200,250,300,350,400])/10)*10;
-  if(oreTot>mo*1.1)warn.push(wN>Wm?`Per questa lievitazione (circa ${hm(oreTot)}, contando le ore in frigo al 60%) serve una farina più forte (circa W ${nf(wN)}): con W ${nf(Math.round(Wm))} la maglia rischia di cedere. Aggiungi Manitoba o accorcia i tempi.`:`Questa lievitazione (circa ${hm(oreTot)}, contando le ore in frigo al 60%) supera quella che il mulino indica per questa farina: accorcia i tempi o usa una farina più forte.`);
-  if(H*100>mi+3)warn.push(`${nf(H*100)}% di acqua è tanto per W ${nf(Math.round(Wm))}: l'impasto può restare colloso. Scendi verso il ${nf(Math.round(mi))}% o usa una farina più forte.`);
-  if((frigo||y=="biga")&&Wm<270&&!FAR.every(r=>(FT[r[0]][4]||{}).frigo||!r[2]))warn.push("Per il frigo e la biga i manuali chiedono una farina con W oltre 270.");
-  if(Wm<180)warn.push("Farina debole (W sotto 180): va bene per dolci e frolle, ma non trattiene il gas di pane e pizza. Tagliala con una farina più forte.");
-  if(PL&&PL<.4)warn.push("P/L sotto 0,40: farina molto estensibile, l'impasto tende ad allargarsi.");
-  if(PL&&PL>.7)warn.push("P/L sopra 0,70: farina tenace, si stende male e trattiene meno acqua.");
-  if(M>.01)warn.push("Oltre l'1% di malto diastasico la mollica può diventare appiccicosa e la crosta troppo scura.");
-  if(zuc>.1)warn.push("Con più del 10% di zuccheri il lievito rallenta molto: i tempi si allungano.");
-  if(wsel!=""&&Math.abs(T0-DDT)>3)warn.push(`Con quest'acqua la pasta esce a circa ${nf(T0,1)} °C invece di ${DDT} °C: il calcolatore ne tiene conto nella dose.`);
-  if(T>=30&&!frigo)warn.push("Sopra i 30 °C la pasta corre e si acidifica: meglio un posto più fresco o il frigo.");
-  if(frigo&&v("lbIf2")>72)warn.push("Oltre le 72 ore in frigo serve una farina forte (W 300 e più), altrimenti la maglia glutinica cede.");
+  if(Wm<180)k("r","<b>Farina.</b> Debole (W sotto 180): va bene per dolci e frolle, ma non trattiene il gas di pane e pizza. Tagliala con una farina più forte.");
+  else if(oreTot>mo*1.1)k(oreTot>mo*1.4?"r":"y",wN>Wm?`<b>Farina.</b> Per questa lievitazione (circa ${hm(oreTot)}, contando le ore in frigo al 60%) serve una farina più forte (circa W ${nf(wN)}): con W ${nf(Math.round(Wm))} la maglia rischia di cedere. Aggiungi Manitoba o accorcia i tempi.`:`<b>Farina.</b> Questa lievitazione (circa ${hm(oreTot)}, contando le ore in frigo al 60%) supera quella che il mulino indica per questa farina: accorcia i tempi o usa una farina più forte.`);
+  else k("g",`<b>Farina.</b> W ${nf(Math.round(Wm/10)*10)} regge questa lievitazione (circa ${hm(oreTot)}, contando le ore in frigo al 60%).`);
+  const hr=HR[kind];
+  if(H*100>mi+3)k(H*100>mi+8?"r":"y",`<b>Acqua.</b> ${nf(H*100)}% è tanto per W ${nf(Math.round(Wm))}: l'impasto può restare colloso. Scendi verso il ${nf(Math.round(mi))}% o usa una farina più forte.`);
+  else if(H*100<hr[0]-.1||H*100>hr[1]+.1)k("y",`<b>Acqua.</b> Per ${KN[kind]} di solito si sta tra il ${hr[0]} e il ${hr[1]}% di acqua: con il ${nf(H*100)}% verrà ${H*100<hr[0]?"più compatta e asciutta":"più morbida e difficile da maneggiare"}.`);
+  else k("g",`<b>Acqua.</b> Il ${nf(H*100)}% va bene per ${KN[kind]} e per questa farina.`);
+  if((frigo||y=="biga")&&Wm<270&&!FAR.every(r=>(FT[r[0]][4]||{}).frigo||!r[2]))k("y","<b>Farina.</b> Per il frigo e la biga i manuali chiedono una farina con W oltre 270.");
+  if(PL&&PL<.4)k("y","<b>P/L.</b> Sotto 0,40: farina molto estensibile, l'impasto tende ad allargarsi.");
+  if(PL&&PL>.7)k("y","<b>P/L.</b> Sopra 0,70: farina tenace, si stende male e trattiene meno acqua.");
+  if(!S)k("y","<b>Sale.</b> Senza sale l'impasto è insipido, più appiccicoso e lievita più in fretta.");
+  else if(S>.03)k("y","<b>Sale.</b> Oltre il 3% il sale si sente molto e frena il lievito.");
+  if(M>.01)k(M>.015?"r":"y","<b>Malto.</b> Oltre l'1% di malto diastasico la mollica può diventare appiccicosa e la crosta troppo scura.");
+  if(zuc>.1)k("y","<b>Zuccheri.</b> Con più del 10% di zuccheri il lievito rallenta molto: i tempi si allungano.");
+  if(wsel!=""&&Math.abs(T0-DDT)>6)k("y",`<b>Acqua.</b> Con quest'acqua la pasta esce a circa ${nf(T0,1)} °C invece di ${DDT} °C: il calcolatore ne tiene conto nella dose.`);
+  if(T>=30&&!frigo)k("y","<b>Temperatura.</b> Sopra i 30 °C la pasta corre e si acidifica: meglio un posto più fresco o il frigo.");
+  if(frigo){const f2=v("lbIf2"),f3=v("lbIf3");
+    if(f2<6)k("r",`<b>Frigorifero.</b> ${hm(f2)} di frigo non servono: il freddo blocca l'impasto ma non fa in tempo a maturarlo. Scegli “Tutto a temperatura ambiente” o lascialo in frigo almeno 10–12 ore.`);
+    else if(f2<10)k("y",`<b>Frigorifero.</b> ${hm(f2)} di frigo sono poche: la maturazione è appena cominciata. Meglio 12–24 ore.`);
+    else if(f2>72&&Wm<300)k("y","<b>Frigorifero.</b> Oltre le 72 ore in frigo serve una farina forte (W 300 e più), altrimenti la maglia glutinica cede.");
+    else k("g",`<b>Frigorifero.</b> ${hm(f2)} a ${nf(Tf)} °C: l'impasto ha il tempo di maturare.`);
+    if(kind!="pane"){if(f3<1)k("r",`<b>Fuori frigo.</b> Dal frigo al forno ${f3?"in meno di un'ora":"subito"}: la pasta fredda non si stende e in forno cresce poco. Lasciala fuori almeno 2–3 ore.`);else if(f3<2)k("y","<b>Fuori frigo.</b> Meno di 2 ore fuori: la pasta può essere ancora fredda al centro. Meglio 2–4 ore.")}
+    else if(f3<1)k("g","<b>Fuori frigo.</b> Il pane si può cuocere freddo di frigo: la crosta viene più bollosa e i tagli si aprono meglio.");
+  }
+  /* le tue dosi: verde se tornano, giallo se al limite, rosso se sbagliate */
+  const uF=v("lbIuf"),uWs=$("lbIuw").value,uYs=$("lbIuy").value;
+  $("lbIuyn").textContent=nat?yNome+" (g)":pre?"Lievito nel prefermento (g)":"Lievito (g)";
+  const sfC=nat?pf*F:0,fAddC=F-sfC;
+  $("lbIuf").placeholder=gr(fAddC);$("lbIuw").placeholder=gr(out.find(r=>r[0]=="Acqua")?.[1]||0);$("lbIuy").placeholder=gr(pre?pfY:yG);
+  ["lbIuw","lbIuy"].forEach(i=>$(i).classList.remove("r","y","g"));
+  const yU=uYs===""?null:parseFloat(uYs.replace(",","."))||0;
+  const sfU=nat?(yU!=null?yU/(1+hs):sfC):0,fAdd=uF>0?uF:fAddC,Ft=fAdd+sfU;
+  if(uWs!==""){
+    const wU=parseFloat(uWs.replace(",","."))||0,hu=(wU+sfU*hs+.17*MI*Ft)/Ft,need=H*Ft-sfU*hs-.17*MI*Ft,d=Math.abs(hu-H)*100;
+    const lv=d<=1.5?"g":d<=4?"y":"r";$("lbIuw").classList.add(lv);
+    k(lv,`<b>La tua acqua.</b> ${gr(wU)} g su ${gr(fAdd)} g di farina${nat?` (più il ${yNome.toLowerCase()})`:""} fanno il <b>${nf(hu*100)}%</b>`+(lv=="g"?`: torna con il ${nf(H*100)}% che hai scelto.`:`, non il ${nf(H*100)}% che hai scelto. Per il ${nf(H*100)}% ne servono <b>${gr(need)} g</b>.`));
+  }
+  if(yU!=null){
+    let pu,pe,gE,lo,hi;
+    if(nat){pu=sfU/Ft;pe=farNat(eq);gE=pe*Ft*(1+hs);lo=[.6,.4];hi=[1.7,2.5]}
+    else if(pre){pu=yU;pe=pfY;gE=pfY;lo=[.67,.45];hi=[1.5,2.2]}
+    else{const kk=YT[y][0];pu=yU/kk/Ft;pe=fresco(eq)/100;gE=pe*kk*Ft;lo=[.67,.45];hi=[1.5,2.2]}
+    const r=pe>0?pu/pe:0,lv=r>=lo[0]&&r<=hi[0]?"g":r>=lo[1]&&r<=hi[1]?"y":"r";$("lbIuy").classList.add(lv);
+    const nome=nat?yNome:pre?"lievito del prefermento":yNome.toLowerCase();
+    k(lv,`<b>Il tuo lievito.</b> ${gr(yU)} g di ${nat?yNome.toLowerCase():nome}`+(lv=="g"?` ${yU==1?"va":"vanno"} bene per ${pre?"questo prefermento":`questi tempi (${hm(fasi.reduce((a,f)=>a+f[1],0))})`}.`:` ${yU==1?(r>1?"è troppo":"è poco"):(r>1?"sono troppi":"sono pochi")} per ${pre?"questo prefermento":"questi tempi"}: ${r>1?"l'impasto arriva al punto prima di infornare, si sfonda e sa di lievito":"l'impasto non fa in tempo a lievitare"}. Ne servono circa <b>${gr(gE)} g</b>${pre?"":` per ${gr(Ft)} g di farina`}.`));
+  }else if(!yBad&&!pre)k("g",`<b>Lievito.</b> ${gr(yG)} g di ${yNome.toLowerCase()} per ${hm(fasi.reduce((a,f)=>a+f[1],0))} di lievitazione.`);
   /* risultati in evidenza */
   const totFasi=fasi.reduce((a,f)=>a+f[1],0);
   const big=[["t",yNome||"Lievito",gr(yG)+" g"],["","Farina totale",gr(F)+" g"],["","Acqua",gr(H*F)+" g"],["","Lievitazione",hm(totFasi)]];
   $("lbIres").innerHTML=big.map(([c,l,x])=>`<div class="${c}"><span>${l}</span><b>${x}</b></div>`).join("");
-  $("lbIwarn").innerHTML=warn.join("<br>");
   const tab=(cap,rows)=>{const s=rows.reduce((a,r)=>a+r[1],0);return `<table class="ntab lbtab"><caption>${cap}</caption><thead><tr><th>Ingrediente</th><th class="n">Grammi</th><th class="n">% farina</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td class="n">${gr(r[1])}</td><td class="n">${nf(r[2]*100,r[2]<.01?2:1)}</td></tr>`).join("")}<tr class="tot"><th>Totale</th><td class="n">${gr(s)}</td><td class="n"></td></tr></tbody></table>`};
   $("lbItab").innerHTML=(pre_rows?tab((y=="biga"?"Biga":"Poolish")+" (percentuali sulla sua farina)",pre_rows):"")+tab(pre_rows?"Impasto finale":"Impasto",out);
   /* tabella di marcia, a ritroso dall'infornata */
   let w=new Date($("lbIw").value);if(isNaN(w)){$("lbIw").value=defWhen();w=new Date($("lbIw").value)}
   const steps=[];let t=w.getTime(),pgDone=0,pgOver=0;
+  const li=(ts,x,c)=>steps.push([ts,`<li${c?` class="${c}"`:""}><time>${fmtT(new Date(ts))}<small>${fmtD(new Date(ts))}</small></time><span>${x}</span></li>`]);
   const all=[...preFasi.map(f=>[f[0],f[1],"p"]),...(au?[["Autolisi",auH,"a"]]:[]),["Impasta",0,"i"],...fasi.map(f=>[f[0],f[1],"f"])];
   const durTot=all.reduce((a,f)=>a+f[1],0);t-=durTot*3600e3;
-  for(const [n,h,k] of all){
+  for(const [n,h,kd] of all){
     let d=n;
-    if(k=="p")d=n.replace(/^(Biga|Poolish)/,"$1:")+` — ${hm(h)}. Impasta farina, acqua e lievito`+(y=="biga"?" grossolanamente, senza farla diventare liscia.":" fino a una pastella liscia, copri.");
-    else if(k=="a")d=`Autolisi — ${hm(h)}. Mescola solo farina e acqua (tieni da parte circa il 10% dell'acqua), copri e lascia riposare.`;
-    else if(k=="i")d=(wsel==""?`Impasta con acqua a circa <b>${Tw} °C</b> (per una pasta a ${DDT} °C)`:`Impasta con acqua ${$("lbIwt").selectedOptions[0].text.replace(/ \(.*\)/,"")} (<b>${nf(Twu)} °C</b>): la pasta esce a circa ${nf(T0,1)} °C (l'ideale è ${DDT} °C, con acqua a ${Tw} °C)`)+(au?", unendo il lievito e l'acqua tenuta da parte all'autolisi":"")+(nat?`, con il ${y=="madre"?"lievito madre":"licoli"} al suo picco`:pre?`, sciogliendo il prefermento nell'acqua`:"")+". Sale verso la fine.";
+    if(kd=="p")d=n.replace(/^(Biga|Poolish)/,"$1:")+` — ${hm(h)}. Impasta farina, acqua e lievito`+(y=="biga"?" grossolanamente, senza farla diventare liscia.":" fino a una pastella liscia, copri.");
+    else if(kd=="a")d=`Autolisi — ${hm(h)}. Mescola solo farina e acqua (tieni da parte circa il 10% dell'acqua), copri e lascia riposare.`;
+    else if(kd=="i")d=(wsel==""?`Impasta con acqua a circa <b>${Tw} °C</b> (per una pasta a ${DDT} °C)`:`Impasta con acqua ${$("lbIwt").selectedOptions[0].text.replace(/ \(.*\)/,"")} (<b>${nf(Twu)} °C</b>): la pasta esce a circa ${nf(T0,1)} °C (l'ideale è ${DDT} °C, con acqua a ${Tw} °C)`)+(au?", unendo il lievito e l'acqua tenuta da parte all'autolisi":"")+(nat?`, con il ${y=="madre"?"lievito madre":"licoli"} al suo picco`:pre?`, sciogliendo il prefermento nell'acqua`:"")+". Sale verso la fine.";
     else d=`${n} — ${hm(h)}`+(/Frigo/.test(n)?`, a ${nf(Tf)} °C, coperto.`:`, a ${nf(T)} °C.`);
-    if(k!="f"||h>0)steps.push(`<li><time>${fmtT(new Date(t))}<small>${fmtD(new Date(t))}</small></time><span>${d}</span></li>`);
-    if(k=="f"&&pg&&!pgDone){pgDone=1;for(let i=1;i<=pgN;i++){const tt=t+i*pgI*60e3;if(tt>t+h*3600e3){pgOver=1;break}steps.push(`<li class="pg"><time>${fmtT(new Date(tt))}<small>${fmtD(new Date(tt))}</small></time><span>Piega ${i} di ${pgN}: ${i==1?PGT[pgK]:PGT[pgK].split(". ")[0]}.${i==pgN?" Poi lascia riposare coperto fino alla fine della puntata.":""}</span></li>`)}}
+    if(kd!="f"||h>0)li(t,d);
+    if(kd=="f"&&pg&&!pgDone){pgDone=1;for(let i=1;i<=pgN;i++){const tt=t+i*pgI*60e3;if(tt>t+h*3600e3){pgOver=1;break}li(tt,`Piega ${i} di ${pgN}: ${i==1?PGT[pgK]:PGT[pgK].split(". ")[0]}.${i==pgN?" Poi lascia riposare coperto fino alla fine della puntata.":""}`,"pg")}}
     t+=h*3600e3;
   }
-  if(pgOver)$("lbIwarn").innerHTML+=($("lbIwarn").innerHTML?"<br>":"")+`Le ${pgN} pieghe ogni ${pgI} minuti non stanno nella puntata: ne ho messe solo quelle che ci stanno. Allunga la puntata o fai pieghe più ravvicinate.`;
-  steps.push(`<li class="c"><time>${fmtT(w)}<small>${fmtD(w)}</small></time><span><b>Inforna.</b> Prima controlla: deve essere quasi raddoppiato e, premuto col dito, tornare su piano.</span></li>`);
-  $("lbItl").innerHTML=steps.join("");
+  if(pgOver)k("y",`<b>Pieghe.</b> Le ${pgN} pieghe ogni ${pgI} minuti non stanno nella puntata: ho messo solo quelle che ci stanno. Allunga la puntata o fai pieghe più ravvicinate.`);
+  /* cottura: sempre alla fine, in evidenza */
+  const C=cott(ck,gPz,nPz),w0=w.getTime();
+  li(w0-C.pre*60e3,`<b>Accendi il forno.</b> ${C.pt}`);
+  let tc=w0;const cs=C.st.map(([m,x])=>{const s=`<span class="ck"><b>${fmtT(new Date(tc))}</b> ${hm(m/60)} ${x}</span>`;tc+=m*60e3;return s}).join("");
+  li(w0+1,`<b>Cottura.</b> Prima controlla: deve essere quasi raddoppiato e, premuto col dito, tornare su piano.${cs}<span class="ck"><b>${fmtT(new Date(tc))}</b> ${C.end}</span>`,"c");
+  steps.sort((a,b)=>a[0]-b[0]);
+  $("lbItl").innerHTML=steps.map(s=>s[1]).join("");
+  /* verdetto: rosso, giallo, verde */
+  const ord={r:0,y:1,g:2};K.sort((a,b)=>ord[a[0]]-ord[b[0]]);
+  const lv=K.some(x=>x[0]=="r")?"r":K.some(x=>x[0]=="y")?"y":"g";
+  $("lbIv").className="lbimpv "+lv;$("lbIv").textContent=lv=="r"?"Da correggere: qualcosa non torna":lv=="y"?"Attenzione: alcune cose sono al limite":"Tutto torna";
+  $("lbIwarn").innerHTML=K.map(([l,x])=>`<li class="${l}"><span class="vh">${l=="r"?"Sbagliato: ":l=="y"?"Al limite: ":"Va bene: "}</span>${x}</li>`).join("");
   /* note */
   const n=[];
   if(!nat&&yG<1)n.push(`Meno di un grammo: sciogli 1 g di lievito in 100 g dell'acqua della ricetta e usane ${nf(Math.round(yG*100))} g.`);
@@ -749,13 +854,23 @@ function calc(){
   $("lbInote").textContent=n.join(" ");
   try{const st={};ids.forEach(i=>st[i]=$(i).value);st.c=frigo?"frigo":"amb";st.far=FAR;st.au=au;st.pg=pg;localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
 }
-try{const st=JSON.parse(localStorage.getItem(KEY)||"null");if(st){ids.forEach(i=>{if(st[i]!=null&&$(i))$(i).value=st[i]});const r=document.querySelector(`[name=lbIc][value=${st.c=="amb"?"amb":"frigo"}]`);if(r)r.checked=true;if(Array.isArray(st.far)&&st.far.length)FAR=st.far.filter(x=>FT[x[0]]).slice(0,3);$("lbIau").checked=!!st.au;$("lbIpg").checked=!!st.pg}}catch(e){}
+function applyP(key){const p=PRESET[key];if(!p)return;
+  const set=(id,x)=>{if(x!=null)$(id).value=x};
+  [["lbIn","n"],["lbIg","g"],["lbIh","h"],["lbIs","s"],["lbIo","o"],["lbIm","m"],["lbIz","z"],["lbImi","mi"],["lbIy","y"],["lbIa","a"],["lbIf1","f1"],["lbIf2","f2"],["lbIf3","f3"],["lbIft","ft"],["lbIaut","aut"],["lbIpgk","pgk"],["lbIpgn","pgn"],["lbIpgi","pgi"],["lbIck","ck"]].forEach(([i,x])=>set(i,p[x]));
+  document.querySelector(`[name=lbIc][value=${p.c}]`).checked=true;
+  FAR=p.far.map(r=>r.slice());farRows();$("lbIpl2").value="";
+  $("lbIau").checked=!!p.au;$("lbIpg").checked=!!p.pg;
+  ["lbIuf","lbIuw","lbIuy"].forEach(i=>$(i).value="");
+}
+let st0=null;
+try{const st=JSON.parse(localStorage.getItem(KEY)||"null");st0=st;if(st){ids.forEach(i=>{if(st[i]!=null&&$(i))$(i).value=st[i]});const r=document.querySelector(`[name=lbIc][value=${st.c=="amb"?"amb":"frigo"}]`);if(r)r.checked=true;if(Array.isArray(st.far)&&st.far.length)FAR=st.far.filter(x=>FT[x[0]]).slice(0,3);$("lbIau").checked=!!st.au;$("lbIpg").checked=!!st.pg}}catch(e){}
+if(!st0)applyP("pizza");else if(st0.lbIck==null)$("lbIck").value={pane:"pvap",teglia:"teg",focaccia:"foc"}[st0.lbIp]||"pzc";
 farRows();$("lbIfar").addEventListener("input",farin);$("lbIfar").addEventListener("change",farin);
 $("lbIw").value=defWhen();
-$("lbIp").addEventListener("change",()=>{const p=PRESET[$("lbIp").value];if(p)$("lbIpg").checked=["pane","focaccia"].includes($("lbIp").value);if(p)[["lbIn",0],["lbIg",1],["lbIh",2],["lbIs",3],["lbIo",4]].forEach(([i,k])=>$(i).value=p[k]);calc()});
+$("lbIp").addEventListener("change",()=>{applyP($("lbIp").value);calc()});
 $("lbIl").addEventListener("change",()=>{if($("lbIl").value)$("lbIt").value=$("lbIl").value;calc()});
 $("lbIt").addEventListener("input",()=>{$("lbIl").value=[...$("lbIl").options].some(o=>o.value==$("lbIt").value)?$("lbIt").value:"";});
-["lbIn","lbIg","lbIh","lbIs","lbIo"].forEach(i=>$(i).addEventListener("input",()=>{$("lbIp").value=""}));
+["lbIn","lbIg","lbIh","lbIs","lbIo","lbIm","lbIz","lbImi","lbIy"].forEach(i=>$(i).addEventListener("input",()=>{$("lbIp").value=""}));
 $("lbIf").addEventListener("input",calc);$("lbIf").addEventListener("change",calc);
 calc();
 }
