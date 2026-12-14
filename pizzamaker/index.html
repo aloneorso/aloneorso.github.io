@@ -165,17 +165,13 @@ iframe#motore{position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0
   <section id="start" aria-labelledby="stH">
     <h2 id="stH" style="font-size:34px;color:var(--tom)">Pronto a sporcarti le mani di farina?</h2>
     <p class="lead">Ogni partita sono <b>5 scenari</b>. In ognuna c'è un impasto che non va: la farina sbagliata, troppa acqua, l'acqua bollente, il lievito a caso, il frigo che non torna, il sale, il forno… Correggi i campi dello scenario e premi <b>Inforna!</b> Il giudice è lo stesso calcolatore di impasti del <a href="../laboratorio/#lbImp">Laboratorio</a>.</p>
-    <ul class="rules">
-      <li><b>+100 punti</b> per ogni errore sistemato</li>
-      <li><b>+50 di bonus</b> se la pizza esce perfetta, tutta in verde</li>
-      <li><b>−25</b> per ogni nuovo rosso che combini toccando quello che andava bene</li>
-      <li><b>−40</b> per ogni aiutino 🔍</li>
-    </ul>
+    <h3 style="font-size:26px">Come si fanno i punti <small id="rulesLv" style="font:600 16px Barlow,sans-serif;color:var(--mute)"></small></h3>
+    <ul class="rules" id="rules" aria-live="polite"></ul>
     <h3 style="font-size:26px">Scegli il livello</h3>
     <div class="lv" role="group" aria-label="Livello">
-      <button type="button" data-lv="0" aria-pressed="true"><span class="em">🍅</span><h3>Apprendista</h3><p>Un errore per scenario, e ti diciamo dove guardare. Punti ×1.</p><span class="best" data-best="0"></span></button>
-      <button type="button" data-lv="1" aria-pressed="false"><span class="em">🧀</span><h3>Pizzaiolo</h3><p>Due errori per scenario, nessun indizio. Punti ×1,5.</p><span class="best" data-best="1"></span></button>
-      <button type="button" data-lv="2" aria-pressed="false"><span class="em">🔥</span><h3>Maestro</h3><p>Tre errori, anche quelli sottili, appena al limite. Punti ×2.</p><span class="best" data-best="2"></span></button>
+      <button type="button" data-lv="0" aria-pressed="true"><span class="em">🍅</span><h3>Apprendista</h3><p>Un errore per scenario, e ti diciamo dove guardare. 100 punti a errore.</p><span class="best" data-best="0"></span></button>
+      <button type="button" data-lv="1" aria-pressed="false"><span class="em">🧀</span><h3>Pizzaiolo</h3><p>Due errori per scenario, nessun indizio. 150 punti a errore.</p><span class="best" data-best="1"></span></button>
+      <button type="button" data-lv="2" aria-pressed="false"><span class="em">🔥</span><h3>Maestro</h3><p>Tre errori, anche quelli sottili, appena al limite. 200 punti a errore.</p><span class="best" data-best="2"></span></button>
     </div>
     <div class="acts"><button type="button" class="go" id="play">Si gioca! 🍕</button><span class="note" id="ldSt" role="status">Accendo il forno (carico il calcolatore)…</span></div>
   </section>
@@ -186,8 +182,9 @@ iframe#motore{position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0
       <div class="t"><span>Scenario</span><b id="bR">1/5</b></div>
       <div class="t pt"><span>Punti</span><b id="bP">0</b></div>
       <div class="t"><span>Livello</span><b id="bL">🍅</b></div>
+      <div class="t"><span>Serie perfetta</span><b id="bS">—</b></div>
       <div class="sp"></div>
-      <button type="button" id="hint">🔍 Aiutino (−40)</button>
+      <button type="button" id="hint">🔍 Aiutino</button>
       <button type="button" id="quit">Esci dalla partita</button>
     </div>
     <div class="game">

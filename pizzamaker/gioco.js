@@ -7,7 +7,14 @@
 const $ = id => document.getElementById(id);
 const nf = (v, d = 0) => Number(v).toLocaleString("it-IT", {maximumFractionDigits: d, minimumFractionDigits: 0});
 const KEY = "pizzamaker-v1";
-const LV = [{n: "Apprendista", e: "🍅", err: 1, x: 1}, {n: "Pizzaiolo", e: "🧀", err: 2, x: 1.5}, {n: "Maestro", e: "🔥", err: 3, x: 2}];
+/* Punti: crescono col livello. pt = ogni errore sistemato; bonus = pizza perfetta (tutto verde),
+   moltiplicato dalla serie di pizze perfette di fila (×1, ×2, poi ×3 al massimo);
+   rosso = ogni nuovo rosso combinato toccando ciò che andava bene; aiuto = costo di un aiutino.
+   Il punteggio di uno scenario non va mai sotto zero. */
+const LV = [{n: "Apprendista", e: "🍅", err: 1, pt: 100, bonus: 50, rosso: 20, aiuto: 0},
+  {n: "Pizzaiolo", e: "🧀", err: 2, pt: 150, bonus: 100, rosso: 40, aiuto: 60},
+  {n: "Maestro", e: "🔥", err: 3, pt: 200, bonus: 150, rosso: 60, aiuto: 100}];
+const SERIE_MAX = 3;
 const ROUNDS = 5;
 
 /* Gli scenari giusti. Le dosi (farina, acqua, lievito) le calcola il Laboratorio all'avvio. */
@@ -153,9 +160,9 @@ const ERR = {
 const r1 = x => Math.round(x * 10) / 10;
 /* da quale campo dipende una riga del calcolatore: per dire all'utente dove intervenire */
 const PRE = [
-  ["Farina.", "«Farina» (più forte) oppure le ore di lievitazione", ["far", "ore", "frigo"]],
+  ["Farina.", "«Farina» (più forte) oppure le ore di lievitazione", ["far", "ore", "frigo", "caldo"]],
   ["La tua acqua.", "«Acqua (g)»", ["idr"]],
-  ["Acqua.", "«Acqua (g)»", ["idr"]],
+  ["Acqua.", "«Acqua (g)» (o una farina più forte)", ["idr", "far"]],
   ["Il tuo lievito.", "«Lievito (g)» o il tipo di lievito; se hai cambiato ore o temperatura, rimettile come prima", ["lie", "caldo", "ore", "frigo", "fuori", "acq", "sal"]],
   ["Lievito.", "«Lievito (g)»", ["lie", "caldo", "ore"]],
   ["Frigorifero.", "«In frigo (ore)»", ["frigo"]],
@@ -167,7 +174,7 @@ const PRE = [
 const preDi = r => PRE.find(p => r[2].startsWith(p[0]));
 
 /* ---------- stato della partita ---------- */
-let lv = 0, round = 0, punti = 0, ordine = [], R = null, rotto = null, errs = [], aiuti = 0, giocato = false, mosse = [];
+let lv = 0, round = 0, punti = 0, ordine = [], R = null, rotto = null, errs = [], aiuti = 0, giocato = false, serie = 0;
 let best = [0, 0, 0];
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.best)) best = s.best.map(x => +x || 0).concat([0, 0, 0]).slice(0, 3); } catch (e) {}
 function salvaBest() { try { localStorage.setItem(KEY, JSON.stringify({best})); } catch (e) {} }
@@ -240,7 +247,8 @@ function percentuali() {
 }
 function tabellone() {
   $("bR").textContent = `${Math.min(round + 1, ROUNDS)}/${ROUNDS}`;
-  $("bP").textContent = nf(punti); $("bL").textContent = LV[lv].e;
+  $("bP").textContent = nf(punti); $("bL").textContent = LV[lv].e; $("bS").textContent = serie ? `🔥×${Math.min(serie, SERIE_MAX)}` : "—";
+  $("hint").textContent = lv ? `🔍 Aiutino (−${LV[lv].aiuto})` : "🔍 Aiutino";
 }
 function pop(t) {
   const d = document.createElement("div"); d.className = "pop"; d.textContent = t; d.setAttribute("aria-hidden", "true");
@@ -261,16 +269,22 @@ function inforna() {
     + (!ins.has("cott") && !R.ckOk.includes(st.ck) ? 1 : 0) + (!ins.has("acq") && (st.wt == "45" || st.wt == "80") ? 1 : 0)
     + (!ins.has("sal") && (st.S < R.S - .7 || st.S > 3.05) ? 1 : 0);
   const tuttoVerde = presi == errs.length && res.righe.every(r => r[0] == "g") && R.ckOk.includes(st.ck) && st.wt != "45" && st.wt != "80" && st.S >= R.S - .7 && st.S <= 3.05;
-  const x = LV[lv].x;
-  const p = Math.round((presi * 100 + (tuttoVerde ? 50 : 0) - nuoviRossi * 25 - aiuti * 40) * x);
-  punti = Math.max(0, punti + p);
+  const L = LV[lv];
+  serie = tuttoVerde ? serie + 1 : 0;
+  const molt = Math.min(serie, SERIE_MAX);
+  const conti = [[presi, `${presi} ${presi == 1 ? "errore sistemato" : "errori sistemati"} × ${L.pt}`, presi * L.pt]];
+  if (tuttoVerde) conti.push([1, `pizza perfetta: ${L.bonus}${molt > 1 ? ` × ${molt} (serie di ${serie})` : ""}`, L.bonus * molt]);
+  if (nuoviRossi) conti.push([1, `${nuoviRossi} ${nuoviRossi == 1 ? "nuovo rosso" : "nuovi rossi"} × −${L.rosso}`, -nuoviRossi * L.rosso]);
+  if (aiuti) conti.push([1, `${aiuti} ${aiuti == 1 ? "aiutino" : "aiutini"} × −${L.aiuto}`, -aiuti * L.aiuto]);
+  const p = Math.max(0, conti.reduce((a, c) => a + c[2], 0));
+  punti += p;
   tabellone();
 
   const tit = tuttoVerde ? ["ok", "Pizza perfetta! 🎉", "Hai sistemato tutto e il calcolatore è tutto verde."]
     : presi == errs.length ? ["mid", "Buona, ma non perfetta 👍", "Gli errori dello scenario li hai sistemati, ma qualcosa è ancora al limite: guarda i semafori qui sotto."]
     : presi ? ["mid", "Mezza pizza 😅", `Hai sistemato ${presi} errori su ${errs.length}.`]
     : ["ko", "Pizza da rifare 🔥", errs.length > 1 ? "Gli errori sono ancora tutti lì." : "L'errore è ancora lì."];
-  let h = `<div class="verdict ${tit[0]}"><h3>${tit[1]}</h3><p>${tit[2]} <b>${p >= 0 ? "+" : ""}${nf(p)} punti</b>${x > 1 ? ` (già moltiplicati per ${nf(x, 1)})` : ""}.</p></div>`;
+  let h = `<div class="verdict ${tit[0]}"><h3>${tit[1]}</h3><p>${tit[2]} <b>+${nf(p)} punti</b>: ${conti.filter(c => c[0]).map(c => c[1]).join(", ")}${conti.reduce((a, c) => a + c[2], 0) < 0 ? " (uno scenario non va mai sotto zero)" : ""}.</p></div>`;
   h += `<h3 style="font-size:22px;margin:6px 0">Gli errori dello scenario</h3><ul class="errs">`;
   for (const e of esiti) {
     const E = ERR[e.k], w = typeof e.v.w == "function" ? e.v.w(rotto) : e.v.w;
@@ -295,13 +309,14 @@ function inforna() {
   h += `<div class="acts"><button type="button" class="go" id="next">${round + 1 < ROUNDS ? "Prossimo scenario ➜" : "Vedi il punteggio finale 🏆"}</button></div>`;
   $("ovW").hidden = true; $("ovR").innerHTML = h; $("ovR").hidden = false;
   $("next").onclick = () => { round++; round < ROUNDS ? nuovoScenario() : fine(); };
-  pop(`${p >= 0 ? "+" : ""}${nf(p)}`);
+  pop(serie > 1 ? `+${nf(p)} 🔥×${molt}` : `+${nf(p)}`);
   if (tuttoVerde) coriandoli(); else if (presi == errs.length) coriandoli(60);
   $("ovR").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest"});
 }
 
 function fine() {
-  const max = ROUNDS * (LV[lv].err * 100 + 50) * LV[lv].x, q = punti / max;
+  const L = LV[lv]; let max = 0; for (let i = 1; i <= ROUNDS; i++) max += L.err * L.pt + L.bonus * Math.min(i, SERIE_MAX);
+  const q = punti / max;
   const [s, t, x] = q >= .9 ? [3, "Maestro pizzaiolo! 🏆", "Le tue pizze escono perfette: al banco ci puoi stare tu."]
     : q >= .6 ? [2, "Bravo pizzaiolo! 🍕", "Quasi tutto a posto: ancora qualche scenario e diventi un maestro."]
     : q >= .3 ? [1, "Garzone volenteroso 🧑‍🍳", "Hai l'occhio giusto per qualche errore: rileggi le spiegazioni e riprova."]
@@ -317,7 +332,7 @@ function fine() {
   $("end").scrollIntoView({block: "center"});
 }
 function inizia() {
-  round = 0; punti = 0; ordine = mescola(RIC);
+  round = 0; punti = 0; serie = 0; ordine = mescola(RIC);
   $("start").hidden = true; $("end").hidden = true; $("game").hidden = false;
   nuovoScenario();
 }
@@ -346,7 +361,22 @@ function coriandoli(n = 160) {
 /* ---------- avvio ---------- */
 document.querySelectorAll(".lv button").forEach(b => b.onclick = () => {
   lv = +b.dataset.lv; document.querySelectorAll(".lv button").forEach(o => o.setAttribute("aria-pressed", o == b));
+  regole();
 });
+/* la regola dei punti, in chiaro, per il livello scelto */
+function regole() {
+  const L = LV[lv];
+  $("rulesLv").textContent = `· livello ${L.n}`;
+  $("rules").innerHTML = [
+    [`+${L.pt} punti`, "per ogni errore sistemato"],
+    [`+${L.bonus} di bonus`, "se la pizza esce perfetta, tutta in verde"],
+    [`Serie ×2, poi ×${SERIE_MAX}`, `pizze perfette di fila: il bonus raddoppia alla seconda e triplica dalla terza (${L.bonus * 2}, poi ${L.bonus * 3}); un errore azzera la serie`],
+    [`−${L.rosso}`, "per ogni nuovo rosso che combini toccando quello che andava bene"],
+    [L.aiuto ? `−${L.aiuto}` : "Aiutino gratis", L.aiuto ? "per ogni aiutino 🔍" : "all'Apprendista lo diamo noi: il campo sbagliato è già segnato 🔍"],
+    ["Mai sotto zero", "uno scenario sbagliato vale 0 punti, non te ne toglie"]
+  ].map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("");
+}
+regole();
 mostraBest();
 $("play").disabled = true;
 $("play").onclick = inizia; $("again").onclick = inizia;
@@ -357,7 +387,7 @@ $("undo").onclick = () => { scrivi(rotto); document.querySelectorAll("#tk label.
 $("hint").onclick = () => {
   const libero = errs.find(e => !document.querySelector(`#tk label.f.sus[data-k=${e.k}]`));
   if (!libero) return;
-  aiuti++; segna(libero.k); punti = Math.max(0, punti); pop("−40");
+  aiuti++; segna(libero.k); pop(`−${LV[lv].aiuto}`);
   if (!errs.some(e => !document.querySelector(`#tk label.f.sus[data-k=${e.k}]`))) $("hint").disabled = true;
 };
 $("tk").addEventListener("input", e => {
