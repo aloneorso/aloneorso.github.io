@@ -412,7 +412,7 @@ dialog.mrd .cottf textarea{min-height:70px}
    <h2>Le mie ricette <span class="count" id="mrN"></span></h2>
    <p class="hint">Lo storico di tutte le ricette che hai inserito, dalla più recente. Tocca una ricetta per aprirla, stamparla o scaricarla.</p>
    <div class="glchips mrv" role="group" aria-label="Ordina l'elenco"><button type="button" data-v="storico" aria-pressed="true">Storico</button><button type="button" data-v="cat" aria-pressed="false">Per categoria</button><button type="button" data-v="az" aria-pressed="false">A–Z</button></div>
-   <input type="search" id="mrQ" placeholder="Cerca una ricetta o un ingrediente" aria-label="Cerca nel mio ricettario">
+   <input type="search" id="mrQ" placeholder="Cerca per parola: cacao, quiche, forno…" aria-label="Cerca nel mio ricettario">
    <ul id="list" aria-label="Elenco delle mie ricette"></ul>
    <p class="empty" id="mrEmpty" hidden>Il ricettario è vuoto: incolla una ricetta qui sotto o importa un file Excel.</p>
    <div class="row"><button class="main" id="mrNew" type="button">+ Nuova ricetta</button></div>
@@ -487,7 +487,7 @@ let R=[];
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.ricette))R=d.ricette.map(pulisci).filter(Boolean)}catch{}
 let sel=null;
 function salva(){
-  try{localStorage.setItem(KEY,JSON.stringify({v:1,ricette:R}));return true}
+  R.forEach(r=>delete r._a);try{localStorage.setItem(KEY,JSON.stringify({v:1,ricette:R}));return true}
   catch{st("Spazio del browser pieno: scarica il ricettario in Excel per non perdere le ricette.",1);return false}
 }
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -507,8 +507,9 @@ const st=(t,err)=>{const e=$("mrSt");e.textContent=t||"";e.classList.toggle("err
 
 /* ---------- elenco ---------- */
 function elenco(){
-  const q=nf($("mrQ").value.trim()).split(/\s+/).filter(Boolean);
-  const vis=R.filter(r=>{const a=nf([r.titolo,r.categoria,...r.ingr.map(i=>i.n)].join(" "));return q.every(w=>a.includes(w))});
+  // Parole chiave: titolo, categoria, ingredienti, passi, cottura e note; senza accenti, singolare o plurale ("quiche", "cacao", "uovo" trova "uova").
+  const q=nf($("mrQ").value.trim()).split(/[^a-z0-9]+/).filter(w=>w.length>1).map(w=>w.length>3?w.replace(/(zione|zioni|i|e|o|a)$/,""):w);
+  const vis=R.filter(r=>{if(!r._a)r._a=nf([r.titolo,r.categoria,...r.ingr.map(i=>i.n),...r.passi,r.cottura,r.note].join(" "));return q.every(w=>r._a.includes(w))});
   const az=(a,b)=>a.titolo.localeCompare(b.titolo,"it");
   if(vista==="storico")vis.sort((a,b)=>b.creata.localeCompare(a.creata)||az(a,b));
   else if(vista==="cat")vis.sort((a,b)=>(a.categoria||"~").localeCompare(b.categoria||"~","it")||az(a,b));
@@ -524,7 +525,8 @@ function elenco(){
   $("list").innerHTML=h;
   $("mrN").textContent=R.length?`(${R.length})`:"";
   $("mrEmpty").hidden=R.length>0;
-  if(R.length&&!vis.length)$("list").innerHTML='<li class="empty">Nessuna ricetta trovata.</li>';
+  if(R.length&&!vis.length)$("list").innerHTML='<li class="empty">Nessuna ricetta trovata: prova con un\'altra parola.</li>';
+  if(q.length&&vis.length)$("mrN").textContent=`(${vis.length} di ${R.length})`;
   $("mrCats").innerHTML=[...new Set(R.map(r=>r.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it")).map(c=>`<option value="${esc(c)}">`).join("");
   $("mrExp").disabled=$("mrClr").disabled=!R.length;
 }
