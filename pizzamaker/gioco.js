@@ -70,7 +70,7 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;",
 /* nomi di farine e cotture vengono dal DOM: si mettono nell'HTML solo dopo l'escape */
 const farNome = k => esc(FN[k] || k);
 const farW = k => ({"00d": 150, "00": 240, "0f": 300, "man": 380, "t1": 260, "t2": 240, "int": 200}[k] || 0);
-const wtTxt = v => { const o = [...$("gWt").options].find(o => o.value == v); return esc((o ? o.text : v).replace(/ dal calcolatore/, "")); };
+const wtTxt = v => { if (v === "") return "consigliata"; const o = [...$("gWt").options].find(o => o.value == v); return esc((o ? o.text : v).replace(/ dal calcolatore/, "")); };
 const ckTxt = v => { const o = [...$("gCk").options].find(o => o.value == v); return esc(o ? o.text : v); };
 const ERR = {
   far: {campo: "Farina", v: [
