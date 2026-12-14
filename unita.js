@@ -67,9 +67,13 @@
   // dizionari caricati: DIZ[codice] = { testi: Map, regole: [[RegExp, sostituzione]] }
   const DIZ = {};
   const chiave = s => s.replace(/\s+/g, " ").trim();
+  const NUM_L = /\d+(?:[.,]\d+)*/g;
   window.aoLinguaAggiungi = (cod, d) => {
-    const z = DIZ[cod] || (DIZ[cod] = { testi: new Map(), regole: [] });
+    const z = DIZ[cod] || (DIZ[cod] = { testi: new Map(), modelli: new Map(), regole: [] });
     for (const [k, v] of Object.entries(d.testi || {})) z.testi.set(chiave(k), v);
+    // modelli: testi con numeri che cambiano, scritti con # al posto di ogni numero
+    // ("# g di lievito per # ore" → "# g of yeast for # hours"; #2 = il secondo numero, per cambiare l'ordine)
+    for (const [k, v] of Object.entries(d.modelli || {})) z.modelli.set(chiave(k), v);
     if (d.regole) z.regole.push(...d.regole);
   };
   const PAGINE_L = { "": ["home", "alimenti"], ricettario: [], mioricettario: "mioricettario", tabelle: ["tabelle", "alimenti"], laboratorio: "laboratorio", glossario: "glossario", pizzamaker: ["pizzamaker", "laboratorio"] };
@@ -85,6 +89,10 @@
     const z = DIZ[lingua()], k = chiave(s);
     if (!k) return s;
     let t = z.testi.get(k);
+    if (t == null && z.modelli.size && /\d/.test(k)) {
+      const n = []; const m = z.modelli.get(k.replace(NUM_L, x => (n.push(x), "#")));
+      if (m != null) { let i = 0; t = m.replace(/#(\d)?/g, (x, j) => n[j ? j - 1 : i++] ?? ""); }
+    }
     if (t == null) {
       for (const [re, r] of z.regole) { re.lastIndex = 0; if (re.test(k)) { re.lastIndex = 0; t = k.replace(re, r); break; } }
     }
