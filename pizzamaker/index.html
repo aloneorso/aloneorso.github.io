@@ -11,6 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
+<script>try{var l=JSON.parse(localStorage.getItem("aloneorso-unita-v1")||"{}").lingua;if(l&&l!=="it"){document.documentElement.lang=l;document.documentElement.classList.add("ao-tr");setTimeout(function(){document.documentElement.classList.remove("ao-tr")},3000)}}catch(e){}</script><style>html.ao-tr body{visibility:hidden}</style>
 <script src="/unita.js" defer></script>
 <title>Mettiti alla prova come pizza maker · alone.orso</title>
 <meta name="description" content="Il minigioco del pizza maker: ti arriva uno scenario con un impasto sbagliato (farina, acqua, lievito, frigo, sale, cottura) e devi rimetterlo a posto. Tre livelli, punteggio e la spiegazione di ogni errore.">
@@ -264,6 +265,6 @@ iframe#motore{position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0
   <p class="note" style="margin-top:28px">Il gioco usa il calcolatore di impasti del Laboratorio, caricato di nascosto in questa pagina: gli passa il tuo scenario e legge i suoi semafori rosso, giallo e verde. Le ricette del gioco sono a dosi medie per un forno di casa; il punteggio migliore di ogni livello resta solo in questo browser.</p>
 </main>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<iframe id="motore" src="../laboratorio/" title="Calcolatore di impasti (motore del gioco)" tabindex="-1" aria-hidden="true"></iframe>
+<iframe id="motore" data-no-lingua src="../laboratorio/" title="Calcolatore di impasti (motore del gioco)" tabindex="-1" aria-hidden="true"></iframe>
 <script src="gioco.js"></script>
 </body></html>

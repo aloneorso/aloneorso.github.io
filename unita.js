@@ -3,7 +3,15 @@
    - temperature in gradi Celsius (°C, predefinito) o Fahrenheit (°F);
    - date come gg/mm/aaaa (predefinito), mm/gg/aaaa o aaaa-mm-gg.
    Sotto il logo alone.orso mostra l'ora (ore:minuti:secondi) e la data di adesso, nello stesso formato.
+   Lingua del sito: italiano (predefinito) o inglese, con le bandierine nello stesso riquadro.
    La scelta resta sul dispositivo (localStorage "aloneorso-unita-v1").
+
+   Traduzioni: le pagine restano scritte in italiano; per un'altra lingua questo script carica
+   /lingua/<codice>/comune.js e /lingua/<codice>/<pagina>.js (dizionari "testo italiano" → traduzione,
+   più regole per i testi con numeri) e traduce ciò che si vede, i testi aggiunti dopo dagli script,
+   le scritte disegnate nei canvas e i messaggi alert/confirm. Per aggiungere una lingua: una voce in
+   LINGUE e in UI qui sotto e la cartella lingua/<codice>/ con gli stessi file.
+   Un elemento con data-no-lingua (o un iframe con data-no-lingua) non viene tradotto.
 
    Le pagine continuano a scrivere tutto in °C e in date italiane: questo script
    converte solo ciò che si vede (testi, anche quelli che i calcolatori riscrivono),
@@ -14,16 +22,89 @@
 (() => {
   "use strict";
   // una volta per documento (il Ricettario riscrive la pagina con document.write dopo la password)
-  if (document.aoUnita) return;
-  document.aoUnita = true;
+  // (dopo document.open l'elemento <html> è nuovo: così lo script riparte sulla pagina sbloccata)
+  if (document.documentElement.hasAttribute("data-ao-unita")) return;
+  document.documentElement.setAttribute("data-ao-unita", "");
   const CHIAVE = "aloneorso-unita-v1";
   const FORMATI = { gma: "gg/mm/aaaa", mga: "mm/gg/aaaa", agm: "aaaa-mm-gg" };
-  let imp = { t: "C", d: "gma", l: false };
+  // lingue del sito: per aggiungerne una, una voce qui, una in UI e la cartella lingua/<codice>/
+  const LINGUE = { it: { nome: "Italiano", bandiera: "🇮🇹" }, en: { nome: "English", bandiera: "🇬🇧" } };
+  let imp = { t: "C", d: "gma", l: false, lingua: "it" };
   try { Object.assign(imp, JSON.parse(localStorage.getItem(CHIAVE) || "{}")); } catch {}
   if (imp.t !== "F") imp.t = "C";
   if (!FORMATI[imp.d]) imp.d = "gma";
   imp.l = imp.l === true;
+  if (!LINGUE[imp.lingua]) imp.lingua = "it";
   const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(imp)); } catch {} };
+
+  /* ---------- lingua ---------- */
+  // Testi dell'interfaccia di questo script (riquadro ⚙, orologio, luogo)
+  const UI = {
+    it: {
+      imp: "Impostazioni", chiudi: "Chiudi", lingua: "Lingua", temp: "Temperature", cel: "Gradi Celsius (°C)", fah: "Gradi Fahrenheit (°F)",
+      date: "Date", gma: "giorno/mese/anno", mga: "mese/giorno/anno", agm: "anno-mese-giorno", luogo: "Luogo",
+      luogoL: "Mostra sotto l'orologio la città in cui sono",
+      luogoS: "Usa la posizione del dispositivo, solo se la permetti. Per il nome della città si manda a OpenStreetMap (Nominatim) la posizione arrotondata a circa 1 km; il sito non la salva altrove.",
+      nota: "La scelta resta su questo dispositivo. I file scaricati (Excel) restano in °C.",
+      linguaS: "Le ricette e i testi che scrivi tu restano come li hai scritti.",
+      btnAria: "Impostazioni: lingua, gradi e formato delle date",
+      mostra: "📍 mostra luogo", nonTrovato: "📍 luogo non trovato", nonPermessa: "📍 posizione non permessa", nonDisp: "📍 posizione non disponibile",
+      fmt: { gma: "gg/mm/aaaa", mga: "mm/gg/aaaa", agm: "aaaa-mm-gg" }
+    },
+    en: {
+      imp: "Settings", chiudi: "Close", lingua: "Language", temp: "Temperatures", cel: "Degrees Celsius (°C)", fah: "Degrees Fahrenheit (°F)",
+      date: "Dates", gma: "day/month/year", mga: "month/day/year", agm: "year-month-day", luogo: "Location",
+      luogoL: "Show the city I'm in under the clock",
+      luogoS: "Uses your device's location, only if you allow it. To get the city name, the location rounded to about 1 km is sent to OpenStreetMap (Nominatim); the site doesn't store it anywhere else.",
+      nota: "Your choice stays on this device. Downloaded files (Excel) stay in °C and in Italian.",
+      linguaS: "Recipes and texts you write yourself stay as you wrote them.",
+      btnAria: "Settings: language, degrees and date format",
+      mostra: "📍 show location", nonTrovato: "📍 location not found", nonPermessa: "📍 location not allowed", nonDisp: "📍 location unavailable",
+      fmt: { gma: "dd/mm/yyyy", mga: "mm/dd/yyyy", agm: "yyyy-mm-dd" }
+    }
+  };
+  const ui = k => (UI[imp.lingua] || UI.it)[k] ?? UI.it[k];
+  // dizionari caricati: DIZ[codice] = { testi: Map, regole: [[RegExp, sostituzione]] }
+  const DIZ = {};
+  const chiave = s => s.replace(/\s+/g, " ").trim();
+  window.aoLinguaAggiungi = (cod, d) => {
+    const z = DIZ[cod] || (DIZ[cod] = { testi: new Map(), regole: [] });
+    for (const [k, v] of Object.entries(d.testi || {})) z.testi.set(chiave(k), v);
+    if (d.regole) z.regole.push(...d.regole);
+  };
+  const PAGINE_L = { "": "home", ricettario: "ricettario", mioricettario: "mioricettario", tabelle: "tabelle", laboratorio: "laboratorio", glossario: "glossario", pizzamaker: "pizzamaker" };
+  const pagina = () => PAGINE_L[(location.pathname.split("/")[1] || "").replace(/\.html$/, "").replace(/^index$/, "")] || "home";
+  // l'iframe nascosto del Pizza maker legge i testi del Laboratorio in italiano: lì non si traduce
+  let fuoriLingua = false;
+  try { fuoriLingua = !!window.frameElement?.hasAttribute("data-no-lingua"); } catch {}
+  const lingua = () => fuoriLingua ? "it" : imp.lingua;
+  const traduce = () => lingua() !== "it" && !!DIZ[lingua()];
+  const mancanti = new Set(); // testi senza traduzione (per chi aggiorna i dizionari: aoUnita.mancanti)
+  function traduci(s) {
+    if (!traduce() || !/[A-Za-zÀ-ÿ]/.test(s)) return s;
+    const z = DIZ[lingua()], k = chiave(s);
+    if (!k) return s;
+    let t = z.testi.get(k);
+    if (t == null) {
+      for (const [re, r] of z.regole) { re.lastIndex = 0; if (re.test(k)) { re.lastIndex = 0; t = k.replace(re, r); break; } }
+    }
+    if (t == null) { if (/[a-zà-ù]{3}/i.test(k)) mancanti.add(k); return s; }
+    const a = s.match(/^\s*/)[0], b = s.match(/\s*$/)[0];
+    return a + t + b;
+  }
+  // numeri all'inglese: 0,15 → 0.15 (solo virgola tra due cifre, senza spazio)
+  const numeriL = s => lingua() === "en" ? s.replace(/(\d),(\d)/g, "$1.$2") : s;
+  const caricati = {};
+  function caricaLingua(cod) {
+    if (cod === "it" || fuoriLingua) return Promise.resolve();
+    const file = ["comune", pagina()];
+    return Promise.all(file.map(f => caricati[cod + f] || (caricati[cod + f] = new Promise(ok => {
+      const sc = document.createElement("script");
+      sc.src = `/lingua/${cod}/${f}.js`; sc.onload = sc.onerror = () => ok();
+      document.head.append(sc);
+    }))));
+  }
+  const mostraPagina = () => document.documentElement.classList.remove("ao-tr");
 
   /* ---------- numeri e conversioni ---------- */
   const num = s => parseFloat(String(s).replace(/[−–]/, "-").replace(",", "."));
@@ -39,10 +120,10 @@
 
   const N = "[+\\-−]?\\d+(?:[.,]\\d+)?";
   // "21 °C", "18–20 °C", "tra 70 e 90 °C", "da 70 a 3 °C", "−196 °C", "+4 °C"
-  const RE_T = new RegExp(`(?:(${N})(\\s*(?:[–\\-]|\\be\\b|\\ba\\b|\\bo\\b)\\s*))?(${N})(\\s*)°\\s?C(?![a-zA-Z])`, "g");
+  const RE_T = new RegExp(`(?:(${N})(\\s*(?:[–\\-]|\\be\\b|\\ba\\b|\\bo\\b|\\band\\b|\\bto\\b|\\bor\\b)\\s*))?(${N})(\\s*)°\\s?C(?![a-zA-Z])`, "g");
   const RE_SOLO = /°\s?C(?![a-zA-Z])/g;
-  const PRIMA_DELTA = /(ogni|di circa|di|calore dell'impasto,)\s*$/i;
-  const DOPO_DELTA = /^\s*(a mano|con l'impastatrice)/i;
+  const PRIMA_DELTA = /(ogni|di circa|di|calore dell'impasto,|every|by about|by|dough heat,)\s*$/i;
+  const DOPO_DELTA = /^\s*(a mano|con l'impastatrice|by hand|with the mixer|with a mixer)/i;
 
   function testoInF(s) {
     if (!s.includes("°")) return s;
@@ -64,6 +145,8 @@
   const RE_D = /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g;
   const testoDate = s => s.replace(RE_D, (m, g, me, a) => (+g > 31 || +me > 12) ? m : data(g, me, a));
   const converti = s => {
+    const t = traduci(s);
+    if (t !== s) s = numeriL(t);
     if (imp.t === "F") s = testoInF(s);
     if (imp.d !== "gma") s = testoDate(s);
     return s;
@@ -72,7 +155,7 @@
   /* ---------- testi della pagina ---------- */
   const orig = new WeakMap(); // nodo -> {s: testo originale, o: testo mostrato}
   const SALTA = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "CODE", "PRE", "SVG"]);
-  const saltaEl = el => { for (; el; el = el.parentElement) { if (SALTA.has(el.tagName) || el.isContentEditable || el.hasAttribute("data-no-unita")) return true; } return false; };
+  const saltaEl = el => { for (; el; el = el.parentElement) { if (SALTA.has(el.tagName) || el.isContentEditable || el.hasAttribute("data-no-unita") || el.hasAttribute("data-no-lingua")) return true; } return false; };
   function nodo(t) {
     const r = orig.get(t);
     let s = t.nodeValue;
@@ -84,12 +167,57 @@
     if (root.nodeType === 3) { if (!saltaEl(root.parentElement)) nodo(root); return; }
     if (root.nodeType !== 1 || saltaEl(root)) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: n => (/[°\/]/.test(n.nodeValue) || orig.has(n)) && !saltaEl(n.parentElement) ? 1 : 3
+      acceptNode: n => (/[°\/]/.test(n.nodeValue) || orig.has(n) || (traduce() && /[A-Za-zÀ-ÿ]/.test(n.nodeValue))) && !saltaEl(n.parentElement) ? 1 : 3
     });
     const l = []; for (let n; (n = w.nextNode());) l.push(n);
     l.forEach(nodo);
+    attributi(root);
     root.querySelectorAll?.("input[type=number],input[type=date],input[type=datetime-local]").forEach(campo);
   }
+
+  /* ---------- attributi (placeholder, title, aria-label, alt, etichette dei gruppi) ---------- */
+  const ATTR = ["placeholder", "title", "aria-label", "alt", "label"];
+  const SEL_ATTR = ATTR.map(a => `[${a}]`).join(",") + ",input[type=button],input[type=submit]";
+  const origA = new WeakMap(); // elemento -> { attributo: [originale, mostrato] }
+  function attr1(el, a) {
+    const v = el.getAttribute(a); if (v == null) return;
+    const m = origA.get(el); let s = v;
+    if (m && m[a] && v === m[a][1]) s = m[a][0];
+    const t = traduce() ? numeriL(traduci(s)) : s;
+    if (t !== s || (m && m[a])) { const n = m || {}; n[a] = [s, t]; origA.set(el, n); if (v !== t) el.setAttribute(a, t); }
+  }
+  function attributi(root) {
+    if (root.nodeType !== 1 || saltaEl(root)) return;
+    const l = root.matches(SEL_ATTR) ? [root] : [];
+    root.querySelectorAll(SEL_ATTR).forEach(e => l.push(e));
+    for (const el of l) {
+      if (saltaEl(el)) continue;
+      for (const a of ATTR) if (a !== "label" || el.tagName === "OPTGROUP") attr1(el, a);
+      if (el.tagName === "INPUT" && (el.type === "button" || el.type === "submit")) attr1(el, "value");
+    }
+  }
+  // titolo della scheda del browser
+  let titoloIt = null, titoloMostrato = null;
+  function titolo() {
+    if (document.title !== titoloMostrato) titoloIt = document.title;
+    titoloMostrato = traduce() ? numeriL(traduci(titoloIt)) : titoloIt;
+    if (document.title !== titoloMostrato) document.title = titoloMostrato;
+  }
+  // scritte nei canvas (il cubo del gusto, il licoli al microscopio) e messaggi del browser
+  window.aoTraduciTesto = t => traduce() && typeof t === "string" ? numeriL(traduci(t)) : t;
+  (() => {
+    if (window.aoTraduciCanvas) return; // una volta sola per finestra (vale l'ultima aoTraduciTesto)
+    window.aoTraduciCanvas = true;
+    const P = window.CanvasRenderingContext2D?.prototype;
+    if (P) for (const f of ["fillText", "strokeText", "measureText"]) {
+      const o = P[f];
+      P[f] = function (t, ...a) { return o.call(this, window.aoTraduciTesto(t), ...a); };
+    }
+    for (const f of ["alert", "confirm", "prompt"]) {
+      const o = window[f];
+      if (typeof o === "function") window[f] = function (t, ...a) { return o.call(window, window.aoTraduciTesto(t), ...a); };
+    }
+  })();
 
   /* ---------- campi numerici in °C ---------- */
   // Un campo numerico con etichetta in °C: in °F se ne mostra una copia in °F
@@ -180,6 +308,7 @@
 .ao-pan h2{margin:0 0 10px;font-size:18px}
 .ao-pan fieldset{border:0;margin:0 0 12px;padding:0}
 .ao-pan legend{font-weight:600;padding:0;margin-bottom:6px}
+.ao-pan .ao-flag{font-size:20px;line-height:1}
 .ao-pan label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
 .ao-pan input{accent-color:#39ff88;width:18px;height:18px;margin:0}
 .ao-pan small{display:block;opacity:.7;font-size:13px}
@@ -201,7 +330,39 @@
 @media print{.ao-btn,.ao-pan{display:none!important}}`;
 
   let btn, pan;
-  function etichetta() { btn.textContent = `⚙ °${imp.t}`; btn.title = `Impostazioni: °${imp.t}, ${FORMATI[imp.d]}`; }
+  function etichetta() {
+    btn.textContent = `⚙ ${LINGUE[imp.lingua].bandiera} °${imp.t}`;
+    btn.title = `${ui("imp")}: ${LINGUE[imp.lingua].nome}, °${imp.t}, ${ui("fmt")[imp.d]}`;
+    btn.setAttribute("aria-label", ui("btnAria"));
+  }
+  // contenuto del riquadro, nella lingua scelta (si riscrive quando la lingua cambia)
+  function riquadro() {
+    const sc = pan && !pan.hidden;
+    pan.setAttribute("aria-label", ui("imp"));
+    pan.innerHTML = `<button type="button" class="ao-x" aria-label="${ui("chiudi")}">×</button><h2>${ui("imp")}</h2>
+<fieldset class="ao-lin"><legend>${ui("lingua")}</legend>
+${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio" name="ao-g" value="${k}"> <span class="ao-flag" aria-hidden="true">${v.bandiera}</span> ${v.nome}</label>`).join("\n")}
+<small>${ui("linguaS")}</small></fieldset>
+<fieldset><legend>${ui("temp")}</legend>
+<label><input type="radio" name="ao-t" value="C"> ${ui("cel")}</label>
+<label><input type="radio" name="ao-t" value="F"> ${ui("fah")}</label></fieldset>
+<fieldset><legend>${ui("date")}</legend>
+<label><input type="radio" name="ao-d" value="gma"> ${ui("gma")} <small>31/12/2026</small></label>
+<label><input type="radio" name="ao-d" value="mga"> ${ui("mga")} <small>12/31/2026</small></label>
+<label><input type="radio" name="ao-d" value="agm"> ${ui("agm")} <small>2026-12-31</small></label></fieldset>
+<fieldset><legend>${ui("luogo")}</legend>
+<label><input type="checkbox" name="ao-l"> ${ui("luogoL")}</label>
+<small>${ui("luogoS")}</small></fieldset>
+<small>${ui("nota")}</small>`;
+    pan.querySelector(`[name=ao-g][value=${imp.lingua}]`).checked = true;
+    pan.querySelector(`[name=ao-t][value=${imp.t}]`).checked = true;
+    pan.querySelector(`[name=ao-d][value=${imp.d}]`).checked = true;
+    pan.querySelector("[name=ao-l]").checked = imp.l;
+    if (!("geolocation" in navigator)) pan.querySelector("[name=ao-l]").closest("fieldset").hidden = true;
+    pan.querySelector(".ao-x").addEventListener("click", () => { apriPan(false); btn.focus(); });
+    if (sc) pan.querySelector("[name=ao-g]:checked").focus({ preventScroll: true });
+  }
+  let apriPan = () => {};
   function interfaccia() {
     if (btn && btn.isConnected) return;
     if (!document.getElementById("ao-unita-css")) {
@@ -211,39 +372,29 @@
     btn = document.createElement("button");
     btn.type = "button"; btn.className = "ao-btn"; btn.setAttribute("data-no-unita", "");
     btn.setAttribute("aria-haspopup", "dialog"); btn.setAttribute("aria-expanded", "false");
-    btn.setAttribute("aria-label", "Impostazioni: gradi e formato delle date");
     const nav = document.querySelector(".nav .in, nav .in, .nav");
     if (nav) nav.append(btn); else { btn.classList.add("ao-float"); document.body.append(btn); }
     etichetta();
     pan = document.createElement("div");
     pan.className = "ao-pan"; pan.hidden = true; pan.setAttribute("role", "dialog");
-    pan.setAttribute("aria-label", "Impostazioni"); pan.setAttribute("data-no-unita", "");
-    const esempio = data("31", "12", "2026");
-    pan.innerHTML = `<button type="button" class="ao-x" aria-label="Chiudi">×</button><h2>Impostazioni</h2>
-<fieldset><legend>Temperature</legend>
-<label><input type="radio" name="ao-t" value="C"> Gradi Celsius (°C)</label>
-<label><input type="radio" name="ao-t" value="F"> Gradi Fahrenheit (°F)</label></fieldset>
-<fieldset><legend>Date</legend>
-<label><input type="radio" name="ao-d" value="gma"> giorno/mese/anno <small>31/12/2026</small></label>
-<label><input type="radio" name="ao-d" value="mga"> mese/giorno/anno <small>12/31/2026</small></label>
-<label><input type="radio" name="ao-d" value="agm"> anno-mese-giorno <small>2026-12-31</small></label></fieldset>
-<fieldset><legend>Luogo</legend>
-<label><input type="checkbox" name="ao-l"> Mostra sotto l'orologio la città in cui sono</label>
-<small>Usa la posizione del dispositivo, solo se la permetti. Per il nome della città si manda a OpenStreetMap (Nominatim) la posizione arrotondata a circa 1 km; il sito non la salva altrove.</small></fieldset>
-<small>La scelta resta su questo dispositivo. I file scaricati (Excel) restano in °C.</small>`;
+    pan.setAttribute("data-no-unita", "");
     document.body.append(pan);
-    pan.querySelector(`[name=ao-t][value=${imp.t}]`).checked = true;
-    pan.querySelector(`[name=ao-d][value=${imp.d}]`).checked = true;
-    pan.querySelector("[name=ao-l]").checked = imp.l;
-    if (!("geolocation" in navigator)) pan.querySelector("[name=ao-l]").closest("fieldset").hidden = true;
+    riquadro();
     pan.addEventListener("change", e => {
+      if (e.target.name === "ao-g") {
+        imp.lingua = e.target.value; salva();
+        document.documentElement.lang = lingua();
+        riquadro(); etichetta(); mostraLuogo(ultimoLuogo);
+        caricaLingua(imp.lingua).then(aggiorna);
+        return;
+      }
       if (e.target.name === "ao-t") imp.t = e.target.value;
       if (e.target.name === "ao-d") imp.d = e.target.value;
       if (e.target.name === "ao-l") { imp.l = e.target.checked; if (imp.l) luogo(true); else spegniLuogo(); }
       salva();
       aggiorna();
     });
-    const apri = v => {
+    const apri = apriPan = v => {
       pan.hidden = !v; btn.setAttribute("aria-expanded", String(v));
       if (v) {
         // se sotto il pulsante non c'è posto, prima si fa scorrere un po' la pagina
@@ -262,7 +413,6 @@
     addEventListener("resize", () => { if (!pan.hidden) posiziona(); });
     addEventListener("scroll", () => { if (!pan.hidden) posiziona(); }, { passive: true });
     btn.addEventListener("click", () => apri(pan.hidden));
-    pan.querySelector(".ao-x").addEventListener("click", () => { apri(false); btn.focus(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !pan.hidden) { apri(false); btn.focus(); } });
     document.addEventListener("click", e => { if (!pan.hidden && !pan.contains(e.target) && e.target !== btn) apri(false); });
   }
@@ -291,14 +441,15 @@
   // il nome del posto a Nominatim di OpenStreetMap (gratuito, senza chiave). Il nome resta in
   // memoria sul dispositivo per 30 minuti, così le altre pagine non richiedono di nuovo.
   const CHIAVE_LUOGO = "aloneorso-luogo-v1";
-  let dove, cercando = false;
+  let dove, cercando = false, ultimoLuogo = "";
   function mostraLuogo(nome) {
     if (!dove) return;
     dove.replaceChildren();
+    ultimoLuogo = nome;
     if (nome) { dove.textContent = "📍 " + nome; return; }
     if (imp.l || !("geolocation" in navigator)) return;
     const b = document.createElement("button");
-    b.type = "button"; b.className = "ao-dovebtn"; b.textContent = "📍 mostra luogo";
+    b.type = "button"; b.className = "ao-dovebtn"; b.textContent = ui("mostra");
     b.addEventListener("click", () => { imp.l = true; salva(); const c = pan?.querySelector("[name=ao-l]"); if (c) c.checked = true; luogo(true); });
     dove.append(b);
   }
@@ -314,18 +465,18 @@
     navigator.geolocation.getCurrentPosition(async p => {
       const la = p.coords.latitude.toFixed(2), lo = p.coords.longitude.toFixed(2);
       try {
-        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=it&lat=${la}&lon=${lo}`, { referrerPolicy: "origin" });
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=${lingua()}&lat=${la}&lon=${lo}`, { referrerPolicy: "origin" });
         const j = await r.json(), a = j.address || {};
         const nome = a.city || a.town || a.village || a.municipality || a.county || a.state || j.name || "";
         if (!nome) throw 0;
         try { localStorage.setItem(CHIAVE_LUOGO, JSON.stringify({ nome, t: Date.now() })); } catch {}
         if (imp.l) mostraLuogo(nome);
-      } catch { if (imp.l) dove.textContent = c?.nome ? "📍 " + c.nome : "📍 luogo non trovato"; }
+      } catch { if (imp.l) dove.textContent = c?.nome ? "📍 " + c.nome : ui("nonTrovato"); }
       cercando = false;
     }, err => {
       cercando = false;
-      if (err.code === 1) { imp.l = false; salva(); const k = pan?.querySelector("[name=ao-l]"); if (k) k.checked = false; spegniLuogo(); if (chiesto) dove.textContent = "📍 posizione non permessa"; }
-      else dove.textContent = c?.nome ? "📍 " + c.nome : "📍 posizione non disponibile";
+      if (err.code === 1) { imp.l = false; salva(); const k = pan?.querySelector("[name=ao-l]"); if (k) k.checked = false; spegniLuogo(); if (chiesto) dove.textContent = ui("nonPermessa"); }
+      else dove.textContent = c?.nome ? "📍 " + c.nome : ui("nonDisp");
     }, { maximumAge: 30 * 60e3, timeout: 15000, enableHighAccuracy: false });
   }
   function segna() {
@@ -338,7 +489,7 @@
 
   function aggiorna() {
     etichetta(); segna();
-    albero(document.body);
+    albero(document.body); titolo();
     copie.forEach((k, inp) => applicaCampo(inp));
     campiData.forEach((k, inp) => scriviData(inp, true));
     document.dispatchEvent(new CustomEvent("ao-unita", { detail: { ...imp } }));
@@ -349,16 +500,29 @@
   const mo = new MutationObserver(ms => {
     for (const m of ms) {
       if (m.type === "characterData") inCoda.add(m.target);
+      else if (m.type === "attributes") { if (traduce() || origA.has(m.target)) inCoda.add(m.target); }
       else m.addedNodes.forEach(n => inCoda.add(n));
     }
-    if (!atteso) { atteso = true; queueMicrotask(() => { atteso = false; const l = inCoda; inCoda = new Set(); l.forEach(n => n.isConnected && albero(n)); interfaccia(); orologio(); }); }
+    if (!atteso) { atteso = true; queueMicrotask(() => { atteso = false; const l = inCoda; inCoda = new Set(); l.forEach(n => n.isConnected && albero(n)); interfaccia(); orologio(); });
+    if (traduce() || titoloMostrato !== null) titolo(); }
   });
 
   function avvia() {
     if (!document.body) return;
+    document.documentElement.lang = lingua();
     interfaccia(); orologio();
-    albero(document.body);
-    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    const via = () => {
+      mancanti.clear(); // quelli segnati prima che arrivassero i dizionari non contano
+      albero(document.body); titolo();
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR.concat("value") });
+      mostraPagina();
+    };
+    if (lingua() === "it") via();
+    else {
+      // in attesa del dizionario la pagina resta nascosta (al massimo 2,5 secondi)
+      setTimeout(mostraPagina, 2500);
+      caricaLingua(lingua()).then(() => { etichetta(); via(); });
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia); else avvia();
 
@@ -366,6 +530,10 @@
   window.aoUnita = {
     get temperatura() { return imp.t; },         // "C" o "F"
     get formatoData() { return FORMATI[imp.d]; }, // "gg/mm/aaaa", "mm/gg/aaaa", "aaaa-mm-gg"
+    get lingua() { return lingua(); },            // "it", "en"
+    t: s => converti(String(s)),                  // traduce (e converte) un testo scritto in italiano
+    tr: s => traduci(String(s)),                 // solo la traduzione (per le regole dei dizionari)
+    mancanti,
     gradi: c => imp.t === "F" ? fTemp(c) + " °F" : virgola(c, 1) + " °C",
     data: d => { d = new Date(d); return data(d.getDate(), d.getMonth() + 1, d.getFullYear()); },
     converti
