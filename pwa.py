@@ -1,5 +1,5 @@
 """Righe da mettere nell'<head> di ogni pagina per rendere il sito installabile come app (PWA).
-Le usano build_home.py, build_tabelle.py, build_laboratorio.py e build.py.
+Le usano build_home.py, build_tabelle.py, build_laboratorio.py, build_glossario.py e build.py.
 Il resto è in manifest.webmanifest, sw.js e icone/."""
 
 HEAD_PWA = """<link rel="manifest" href="/manifest.webmanifest">

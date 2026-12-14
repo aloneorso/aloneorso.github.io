@@ -4,9 +4,9 @@
    Tutto il resto (contatore accessi, Google Moduli, link esterni) passa diretto e non viene salvato.
    Il Ricettario si salva così com'è, cifrato: offline serve comunque la password.
    I dati in localStorage (diario del licoli, "Ricorda su questo dispositivo") non vengono toccati. */
-const VERSIONE = "aloneorso-v1";
+const VERSIONE = "aloneorso-v2";
 const PAGINE = [
-  "/", "/ricettario/", "/tabelle/", "/laboratorio/",
+  "/", "/ricettario/", "/tabelle/", "/laboratorio/", "/glossario/",
   "/tabelle/alimenti.json", "/manifest.webmanifest",
   "/icone/icona.svg", "/icone/icona-192.png", "/icone/icona-512.png", "/icone/favicon-32.png", "/icone/apple-touch-icon.png"
 ];

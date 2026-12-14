@@ -8,6 +8,7 @@ Termini tecnici e tecniche di cucina con ricerca, filtro per argomento e rimandi
 Nessun link al Ricettario: le ricette sono private.
 """
 import re, sys
+from pwa import HEAD_PWA
 
 src = open(sys.argv[1], encoding="utf-8").read()
 out = sys.argv[2] if len(sys.argv) > 2 else "glossario/index.html"
@@ -33,6 +34,7 @@ html = f"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Glossario di cucina · alone.orso</title>
 <meta name="description" content="Glossario di cucina di alone.orso: cotture, tagli, impasti e lievitazione, pasticceria, salse e fondi, scienza del gusto. Oltre 120 termini tecnici spiegati in poche righe, con ricerca.">
+{HEAD_PWA}
 <style>:root{{box-sizing:border-box}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 {fonts}
 {stile}
