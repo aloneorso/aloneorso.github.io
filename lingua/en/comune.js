@@ -16,5 +16,9 @@ aoLinguaAggiungi("en", {
     "Chiudi": "Close",
     "alone": "alone",
     ".orso": ".orso"
-  }
+  },
+  regole: [
+    // segnaposto dei campi data vuoti: gg/mm/aaaa, hh:mm → dd/mm/yyyy, hh:mm
+    [/^(?:gg|mm|aaaa)[\/-](?:gg|mm|aaaa)[\/-](?:gg|mm|aaaa)(?:, hh:mm)?$/, m => m.replace(/gg/, "dd").replace(/aaaa/, "yyyy")]
+  ]
 });

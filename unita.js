@@ -105,8 +105,10 @@
   // numeri all'inglese: 0,15 → 0.15 (solo virgola tra due cifre, senza spazio)
   const numeriL = s => lingua() === "en" ? s.replace(/(\d),(\d)/g, "$1.$2") : s;
   const caricati = {};
-  function caricaLingua(cod) {
-    if (cod === "it" || fuoriLingua) return Promise.resolve();
+  function caricaLingua(scelta) {
+    // il nome della cartella si prende solo dall'elenco LINGUE, mai dal testo salvato o dalla pagina
+    const cod = Object.keys(LINGUE).find(k => k === scelta);
+    if (!cod || cod === "it" || fuoriLingua) return Promise.resolve();
     const file = ["comune"].concat(pagina()); // il Pizza maker usa anche le frasi del Laboratorio
     return Promise.all(file.map(f => caricati[cod + f] || (caricati[cod + f] = new Promise(ok => {
       const sc = document.createElement("script");
@@ -391,6 +393,7 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
     riquadro();
     pan.addEventListener("change", e => {
       if (e.target.name === "ao-g") {
+        if (!LINGUE[e.target.value]) return;
         imp.lingua = e.target.value; salva();
         document.documentElement.lang = lingua();
         riquadro(); etichetta(); mostraLuogo(ultimoLuogo);
