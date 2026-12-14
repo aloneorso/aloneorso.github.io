@@ -72,7 +72,7 @@
     for (const [k, v] of Object.entries(d.testi || {})) z.testi.set(chiave(k), v);
     if (d.regole) z.regole.push(...d.regole);
   };
-  const PAGINE_L = { "": "home", ricettario: "ricettario", mioricettario: "mioricettario", tabelle: "tabelle", laboratorio: "laboratorio", glossario: "glossario", pizzamaker: "pizzamaker" };
+  const PAGINE_L = { "": "home", ricettario: "ricettario", mioricettario: "mioricettario", tabelle: "tabelle", laboratorio: "laboratorio", glossario: "glossario", pizzamaker: ["pizzamaker", "laboratorio"] };
   const pagina = () => PAGINE_L[(location.pathname.split("/")[1] || "").replace(/\.html$/, "").replace(/^index$/, "")] || "home";
   // l'iframe nascosto del Pizza maker legge i testi del Laboratorio in italiano: lì non si traduce
   let fuoriLingua = false;
@@ -88,16 +88,18 @@
     if (t == null) {
       for (const [re, r] of z.regole) { re.lastIndex = 0; if (re.test(k)) { re.lastIndex = 0; t = k.replace(re, r); break; } }
     }
-    if (t == null) { if (/[a-zà-ù]{3}/i.test(k)) mancanti.add(k); return s; }
+    if (t == null) { if (/[a-zà-ù]{3}/i.test(k) && !valori(z).has(k)) mancanti.add(k); return s; }
     const a = s.match(/^\s*/)[0], b = s.match(/\s*$/)[0];
     return a + t + b;
   }
+  // testi già tradotti (le pagine a volte rileggono una scritta già tradotta): non sono "mancanti"
+  const valori = z => z.v && z.v.n === z.testi.size ? z.v : (z.v = Object.assign(new Set(z.testi.values()), { n: z.testi.size }));
   // numeri all'inglese: 0,15 → 0.15 (solo virgola tra due cifre, senza spazio)
   const numeriL = s => lingua() === "en" ? s.replace(/(\d),(\d)/g, "$1.$2") : s;
   const caricati = {};
   function caricaLingua(cod) {
     if (cod === "it" || fuoriLingua) return Promise.resolve();
-    const file = ["comune", pagina()];
+    const file = ["comune"].concat(pagina()); // il Pizza maker usa anche le frasi del Laboratorio
     return Promise.all(file.map(f => caricati[cod + f] || (caricati[cod + f] = new Promise(ok => {
       const sc = document.createElement("script");
       sc.src = `/lingua/${cod}/${f}.js`; sc.onload = sc.onerror = () => ok();
