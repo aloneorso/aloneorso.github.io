@@ -10,6 +10,7 @@ senza la password non si legge nulla. La password non viene mai salvata nel repo
 """
 import base64, datetime, glob, hashlib, json, os, re, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from pwa import HEAD_PWA
 
 ITERAZIONI = 1_000_000
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
@@ -23,6 +24,7 @@ CSS_LETTURA = """<style id="sola-lettura">
 LUCCHETTO = """<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+__PWA__
 <meta name="robots" content="noindex,nofollow">
 <meta name="sorgente" content="__HASH__">
 <title>Ricettario Orso</title>
@@ -102,11 +104,12 @@ def pagina_lettura(src, ricette, data_testo):
     corpo = re.sub(r'<script data-own>\s*\{\s*const g=id=>document\.getElementById\(id\);.*?</script>', "", corpo, count=1, flags=re.S)
     corpo = corpo.replace(' data-view="ricettario" hidden', "")
     corpo = corpo.replace('h==="ricettario"?"ricettario":"home"', '"ricettario"')
-    # Tabelle merceologiche e Laboratorio sono pagine pubbliche a parte (build_tabelle.py, build_laboratorio.py).
-    corpo = re.sub(r'<!--(tm|lb):(\w+)-->.*?<!--/\1:\2-->', "", corpo, flags=re.S)
-    corpo = corpo.replace('<a href="#home">Home</a><a href="#ricettario">Ricettario</a><a href="#tabelle">Tabelle merceologiche</a><a href="#laboratorio">Laboratorio</a>',
-                          '<a href="../">Home</a><a href="./" aria-current="page">Ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="../laboratorio/">Laboratorio</a>')
-    corpo = corpo.replace('["ricettario","tabelle","laboratorio"].includes(h)?h:"home"', '"ricettario"')
+    # Tabelle merceologiche, Laboratorio e Glossario sono pagine pubbliche a parte (build_tabelle.py, build_laboratorio.py, build_glossario.py).
+    corpo = re.sub(r'<!--(tm|lb|gl):(\w+)-->.*?<!--/\1:\2-->', "", corpo, flags=re.S)
+    # Barra delle pagine: i link #pagina diventano cartelle.
+    link = lambda m: '<a href="../">' if m.group(1) == "home" else '<a href="./" aria-current="page">' if m.group(1) == "ricettario" else f'<a href="../{m.group(1)}/">'
+    corpo = re.sub(r'<nav class="nav band".*?</nav>', lambda n: re.sub(r'<a href="#(\w+)">', link, n.group(0)), corpo, count=1, flags=re.S)
+    corpo = re.sub(r'\[[^\]]*\]\.includes\(h\)\?h:"home"', '"ricettario"', corpo, count=1)
     corpo = corpo.replace('a.getAttribute("href")==="#"+v', 'a.getAttribute("href")==="./"')
     js = json.dumps({"creata": data_testo, "ricette": ricette, "pubblica": True},
                     ensure_ascii=False).replace("<", "\\u003c")
@@ -143,7 +146,7 @@ def main():
     ct = AESGCM(key).encrypt(iv, html.encode("utf-8"), None)
     e = lambda b: base64.b64encode(b).decode()
     dati = json.dumps({"salt": e(salt), "iv": e(iv), "ct": e(ct), "it": ITERAZIONI})
-    out = LUCCHETTO.replace("__HASH__", impronta).replace("__DATI__", dati)
+    out = LUCCHETTO.replace("__PWA__", HEAD_PWA).replace("__HASH__", impronta).replace("__DATI__", dati)
     with open(uscita, "w", encoding="utf-8") as fh:
         fh.write(out)
     print(f"{uscita}: {len(ricette)} ricette cifrate, {len(out)//1024} KB")

@@ -1,8 +1,18 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1d3f6e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14294a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icone/icona.svg" type="image/svg+xml">
+<link rel="icon" href="/icone/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="alone.orso">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
 <title>Laboratorio · alone.orso</title>
-<meta name="description" content="Enzimi della panificazione (amilasi, lipasi, proteasi, glucosio ossidasi), lieviti e batteri lattici, lievito di birra fresco e secco con convertitore, biga, poolish, lievito madre e licoli. Guida giorno per giorno, calcolatore dei rinfreschi e diario per far nascere il proprio licoli.">
+<meta name="description" content="Enzimi della panificazione (amilasi, lipasi, proteasi, glucosio ossidasi), lieviti e batteri lattici, lievito di birra fresco e secco con convertitore, biga, poolish, lievito madre e licoli. Calcolatore di impasti (dosi e tabella di marcia per lievito di birra, lievito madre, licoli, biga e poolish). Guida giorno per giorno, calcolatore dei rinfreschi e diario per far nascere il proprio licoli.">
 <style>:root{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@800&display=swap" rel="stylesheet">
@@ -329,11 +339,11 @@ button:disabled{opacity:.45;cursor:default}
    <span class="wm"><span style="color:#f1f4f7">alone</span><span style="color:#39ff88">.orso</span><i></i></span>
   </div>
 </div></header>
-<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="./" aria-current="page">Laboratorio</a></div></nav>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="./" aria-current="page">Laboratorio</a><a href="../glossario/">Glossario</a></div></nav>
 <div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
 <script>{const F="https://docs.google.com/forms/d/e/1FAIpQLScts2NJiZ-BcWz77TYoUwKRyyugApnciWFdttUelrUgiQTC9Q/viewform";if(/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(F)){document.getElementById("dltA").href=F;document.querySelector(".dlt").classList.remove("off")}}</script>
 <div class="band lab"><div class="lbin">
-<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Biga, poolish, madre, licoli</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
+<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Biga, poolish, madre, licoli</button><button type="button" data-go="lbImp">Calcolatore di impasti</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
 
 <section class="lbmec" id="lbMec" aria-labelledby="lbMecH">
   <h2 id="lbMecH">Una lievitazione è una catena: gli enzimi tagliano, i lieviti respirano, i batteri acidificano</h2>
@@ -411,6 +421,251 @@ button:disabled{opacity:.45;cursor:default}
     <p class="lbnote" style="margin-top:0">Lievito di birra fresco sul peso della farina del poolish, a 20–22 °C. È maturo quando raddoppia e la superficie comincia a cedere al centro.</p>
     <div class="lbbars" id="lbPool"></div>
   </div>
+</section>
+
+<section class="lbimp" id="lbImp" aria-labelledby="lbImpH">
+<style>
+.lbimp .lbimpg{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.lbimp select,.lbimp input[type=datetime-local]{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.lbimp input[type=range]{accent-color:var(--red);min-height:32px;padding:0;border:0;background:none}
+.lbimp output{font-variant-numeric:tabular-nums;color:var(--red)}
+.lbimp fieldset{border:0;border-top:1px solid var(--line);margin:6px 0 0;padding:10px 0 0;min-width:0}
+.lbimp legend{font:700 18px "Barlow Condensed",sans-serif;color:var(--red);padding:0 6px 0 0}
+.lbimp .lbmode{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.lbimp .three{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
+.lbimp table{margin-top:4px}
+.lbimp td.n,.lbimp th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbimp tr.tot th,.lbimp tr.tot td{font-weight:700;border-top:1.5px solid var(--ink)}
+.lbimp .lbft{margin-top:14px}
+.lbimpt{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
+.lbimpt li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.lbimpt li time{font:700 20px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.lbimpt li time small{display:block;font:400 13px Barlow,sans-serif;color:var(--mute)}
+.lbimpt li.c{background:var(--heat);color:var(--heatink);border-radius:6px;padding-inline:8px;border-top-color:transparent}
+.lbimpt li.c time small{color:inherit}
+.lbimpw{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--heatink);background:var(--heat);color:var(--heatink);font-size:15px}
+.lbimpw:empty{display:none}
+</style>
+  <h2 id="lbImpH">Calcolatore di impasti</h2>
+  <p class="lbsub">Scegli idratazione, sale e lievito, poi di' dove e per quanto lievita. Il calcolatore ti dà le dosi in grammi e la tabella di marcia fino all'infornata.</p>
+  <div class="lbimpg">
+    <form class="panel" id="lbIf" onsubmit="return false">
+      <label class="f">Che cosa fai<select id="lbIp">
+        <option value="pizza">Pizza tonda (4 panetti da 250 g)</option>
+        <option value="teglia">Pizza in teglia (1 panetto da 1000 g)</option>
+        <option value="pane">Pane (1 pagnotta da 900 g)</option>
+        <option value="focaccia">Focaccia (1 teglia da 800 g)</option>
+        <option value="">A modo mio</option>
+      </select></label>
+      <div class="two">
+        <label class="f">Panetti o pezzi<input type="number" id="lbIn" min="1" max="200" step="1" value="4" inputmode="numeric"></label>
+        <label class="f">Peso di ognuno (g)<input type="number" id="lbIg" min="50" max="5000" step="10" value="250" inputmode="numeric"></label>
+      </div>
+      <label class="f">Idratazione: <output id="lbIho">65%</output><input type="range" id="lbIh" min="50" max="100" step="1" value="65"><small>Acqua sul peso della farina. 60–65% pizza tonda, 70–75% pane e focaccia, 80% e oltre teglia romana.</small></label>
+      <div class="two">
+        <label class="f">Sale: <output id="lbIso">2,8%</output><input type="range" id="lbIs" min="0" max="3.5" step="0.1" value="2.8"></label>
+        <label class="f">Olio: <output id="lbIoo">0%</output><input type="range" id="lbIo" min="0" max="10" step="0.5" value="0"></label>
+      </div>
+      <label class="f">Lievito o prefermento<select id="lbIy">
+        <optgroup label="Lievito di birra">
+          <option value="fresco">Lievito di birra fresco</option>
+          <option value="attivo">Lievito di birra secco attivo</option>
+          <option value="istantaneo">Lievito di birra secco istantaneo</option>
+        </optgroup>
+        <optgroup label="Lievito naturale">
+          <option value="madre">Lievito madre solido (50% di acqua)</option>
+          <option value="licoli">Licoli, lievito madre liquido (100%)</option>
+        </optgroup>
+        <optgroup label="Prefermento con lievito di birra">
+          <option value="biga">Biga (44% di acqua)</option>
+          <option value="poolish">Poolish (100% di acqua)</option>
+        </optgroup>
+      </select></label>
+      <div id="lbIpre" hidden>
+        <div class="two">
+          <label class="f">Farina nel prefermento: <output id="lbIppo">30%</output><input type="range" id="lbIpp" min="10" max="100" step="5" value="30"><small>Di solito un terzo della farina; la biga anche il 100%.</small></label>
+          <label class="f" id="lbIbl">Biga<select id="lbIbt"><option value="corta">corta: 16 ore a 18–20 °C</option><option value="lunga">lunga: 24 ore a 4–5 °C, poi 24 ore a 18–20 °C</option></select></label>
+          <label class="f" id="lbIpl" hidden>Il poolish matura in<select id="lbIpt"><option value="0">1–2 ore</option><option value="1">4–5 ore</option><option value="2">6–7 ore</option><option value="3">8–9 ore</option><option value="4">10–12 ore</option><option value="5" selected>13–14 ore</option><option value="6">15–16 ore</option></select><small>a 20–22 °C</small></label>
+        </div>
+      </div>
+      <fieldset>
+        <legend>Dove e come lievita</legend>
+        <div class="lbmode" role="radiogroup" aria-label="Conservazione">
+          <label><input type="radio" name="lbIc" value="amb"> Tutto a temperatura ambiente</label>
+          <label><input type="radio" name="lbIc" value="frigo" checked> Con una notte (o più) in frigorifero</label>
+        </div>
+        <label class="f">Luogo<select id="lbIl">
+          <option value="15">Cantina o stanza fresca (15 °C)</option>
+          <option value="18">Cucina d'inverno (18 °C)</option>
+          <option value="21" selected>Cucina a mezza stagione (21 °C)</option>
+          <option value="26">Cucina d'estate (26 °C)</option>
+          <option value="28">Forno spento con la luce accesa (28 °C)</option>
+          <option value="">Lo misuro io</option>
+        </select></label>
+        <label class="f">Temperatura del luogo: <output id="lbIto">21 °C</output><input type="range" id="lbIt" min="10" max="34" step="1" value="21"></label>
+        <div id="lbIamb" hidden>
+          <label class="f">Ore di lievitazione in tutto: <output id="lbIao">8 ore</output><input type="range" id="lbIa" min="1" max="48" step="0.5" value="8"></label>
+        </div>
+        <div id="lbIfr">
+          <div class="three">
+            <label class="f">Puntata fuori (ore)<input type="number" id="lbIf1" min="0" max="12" step="0.5" value="2" inputmode="decimal"></label>
+            <label class="f">In frigo (ore)<input type="number" id="lbIf2" min="4" max="96" step="1" value="24" inputmode="numeric"></label>
+            <label class="f">Fuori prima di cuocere (ore)<input type="number" id="lbIf3" min="0" max="12" step="0.5" value="4" inputmode="decimal"></label>
+          </div>
+          <label class="f">Frigorifero: <output id="lbIfto">4 °C</output><input type="range" id="lbIft" min="1" max="10" step="1" value="4"></label>
+        </div>
+        <div class="two">
+          <label class="f">Impasti<select id="lbIk"><option value="1">a mano</option><option value="10">con l'impastatrice</option></select></label>
+          <label class="f">Quando inforni<input type="datetime-local" id="lbIw"></label>
+        </div>
+      </fieldset>
+    </form>
+    <div class="panel" aria-live="polite">
+      <div class="lbres" id="lbIres"></div>
+      <p class="lbimpw" id="lbIwarn"></p>
+      <div id="lbItab"></div>
+      <p class="lbft">Tabella di marcia</p>
+      <ol class="lbimpt" id="lbItl"></ol>
+      <p class="lbnote" id="lbInote"></p>
+    </div>
+  </div>
+  <details class="lbnote">
+    <summary>Come calcola</summary>
+    <p>Ogni fase conta come “ore equivalenti” a 21 °C. Il lievito di birra lavora circa il doppio ogni 8 °C in più fino a 32 °C, poi rallenta; i lieviti naturali sono più sensibili al freddo (il doppio ogni 6 °C, ottimo intorno a 27 °C per i lieviti e 32 °C per i batteri lattici, secondo Gänzle e colleghi). Nel frigo l'impasto non si raffredda subito: il calcolatore lo fa scendere e risalire di temperatura un po' alla volta. Il sale rallenta (circa −8% per ogni punto di sale), più acqua accelera un poco.</p>
+    <p>Lievito di birra: la dose segue una curva tarata su un punto misurato (0,48 g di istantaneo per kg di farina, 20 ore a 20 °C, dai dati riportati da Khymos) e sulle dosi abituali del pane in giornata (2–3%). Lievito naturale: conta la farina già fermentata; a 6,5 ore equivalenti ne serve il 10% della farina totale (20% di licoli), e ogni 2,5 ore in più ne basta la metà. Biga e poolish: dosi e tempi standard di Giorilli. Secco attivo = metà del fresco, istantaneo = un terzo, come nel convertitore qui sopra.</p>
+    <p>Sono stime: farina, forza del tuo lievito madre e precisione del frigo cambiano i tempi. Guarda l'impasto più dell'orologio: è pronto quando è circa raddoppiato e, premuto col dito, torna su piano.</p>
+  </details>
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(v,d=0)=>Number(v).toLocaleString("it-IT",{maximumFractionDigits:d,minimumFractionDigits:0});
+const KEY="lab-impasti-v1";
+const PRESET={pizza:[4,250,65,2.8,0],teglia:[1,1000,80,2.5,3],pane:[1,900,72,2,0],focaccia:[1,800,75,2.2,4]};
+const POOL=[[1.5,2.5,"1–2 ore"],[4.5,1.5,"4–5 ore"],[6.5,1,"6–7 ore"],[8.5,.5,"8–9 ore"],[11,.3,"10–12 ore"],[13.5,.2,"13–14 ore"],[15.5,.1,"15–16 ore"]];
+const YT={fresco:[1,"Lievito di birra fresco"],attivo:[.5,"Lievito di birra secco attivo"],istantaneo:[1/3,"Lievito di birra secco istantaneo"]};
+const ids=["lbIp","lbIn","lbIg","lbIh","lbIs","lbIo","lbIy","lbIpp","lbIbt","lbIpt","lbIl","lbIt","lbIa","lbIf1","lbIf2","lbIf3","lbIft","lbIk"];
+const v=id=>parseFloat($(id).value)||0;
+const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+/* velocità relativa a 21 °C */
+function rate(T,nat){
+  if(nat){const t=Math.min(T,30);let r=Math.pow(2,(t-21)/6);if(T>30)r*=Math.max(.15,1-(T-30)/8);return r}
+  const t=Math.min(T,32);let r=Math.pow(2,(t-21)/8);if(T>32)r*=Math.max(.15,1-(T-32)/8);return r;
+}
+/* fasi: [nome, ore, temperatura ambiente]; la pasta insegue la temperatura con costante 2,5 h */
+function equiv(fasi,T0,nat,f){
+  let Td=T0,eq=0;const dt=.05;
+  for(const [,h,Te] of fasi){for(let t=0;t<h-1e-9;t+=dt){const s=Math.min(dt,h-t);Td+=(Te-Td)*(1-Math.exp(-s/2.5));eq+=rate(Td,nat)*f*s}}
+  return eq;
+}
+const fresco=eq=>17.3*Math.pow(Math.max(eq,.5),-1.78);          /* % sulla farina */
+const farNat=eq=>.10*Math.pow(2,(6.5-eq)/2.5);                   /* frazione di farina fermentata */
+function hm(h){const m=Math.round(h*60);const H=Math.floor(m/60),M=m%60;return H?(M?`${H} h ${M} min`:`${H} ${H==1?"ora":"ore"}`):`${M} min`}
+function gr(x){return x<10?nf(x,x<1?2:1):nf(Math.round(x))}
+const fmtT=d=>d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+const fmtD=d=>d.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
+function defWhen(){const d=new Date();d.setHours(20,0,0,0);if(d-new Date()<3*3600e3)d.setDate(d.getDate()+1);const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T20:00`}
+
+function calc(){
+  const y=$("lbIy").value,frigo=document.querySelector("[name=lbIc]:checked").value=="frigo";
+  const nat=y=="madre"||y=="licoli",pre=y=="biga"||y=="poolish";
+  $("lbIpre").hidden=!pre;$("lbIbl").hidden=y!="biga";$("lbIpl").hidden=y!="poolish";
+  $("lbIamb").hidden=frigo;$("lbIfr").hidden=!frigo;
+  const H=v("lbIh")/100,S=v("lbIs")/100,O=v("lbIo")/100,T=v("lbIt"),Tf=v("lbIft"),att=v("lbIk");
+  $("lbIho").value=nf(H*100)+"%";$("lbIso").value=nf(S*100,1)+"%";$("lbIoo").value=nf(O*100,1)+"%";
+  $("lbIto").value=nf(T)+" °C";$("lbIfto").value=nf(Tf)+" °C";$("lbIao").value=hm(v("lbIa"));$("lbIppo").value=nf(v("lbIpp"))+"%";
+  const tot=cl(v("lbIn"),1,200)*cl(v("lbIg"),10,5000);
+  const warn=[];
+  /* fasi dell'impasto finale */
+  let fasi;
+  if(frigo)fasi=[["Puntata",v("lbIf1"),T],["Frigorifero",v("lbIf2"),Tf],["Fuori frigo: staglio e appretto",v("lbIf3"),T]];
+  else{const a=v("lbIa");fasi=[["Puntata (in massa)",a*.4,T],["Staglio o formatura, poi appretto",a*.6,T]]}
+  const fs=Math.max(.4,1-8*S),fh=cl(1+.4*(H-.65),.85,1.15);
+  /* temperatura di impasto desiderata e acqua */
+  const DDT=frigo?22:(T>=25?22:24);
+  const nPre=nat||pre?4:3;
+  let Tw=nPre*DDT-(T+T+att+(nPre==4?T:0));Tw=Math.round(cl(Tw,2,40));
+  const eq=equiv(fasi,DDT,nat,fs*fh);
+  const out=[];  /* [nome, g, % farina] */
+  let F,yNome="",yG=0,pf=0,pre_rows=null,preFasi=[];
+  if(nat){
+    pf=farNat(eq);
+    if(pf>.25){warn.push("Tempo troppo corto per il lievito naturale: servirebbe più del 50% di licoli. Allunga la lievitazione o scaldala.");pf=.25}
+    if(pf<.01){warn.push("Tempo molto lungo per il lievito naturale: anche con pochissimo licoli rischi un impasto troppo acido. Accorcia o usa più frigo.");pf=.01}
+    const hs=y=="madre"?.5:1; /* acqua sulla farina dello starter */
+    F=tot/(1+H+S+O);
+    const sf=pf*F,sw=sf*hs;
+    yNome=y=="madre"?"Lievito madre solido":"Licoli";yG=sf+sw;
+    out.push(["Farina",F-sf,(F-sf)/F],["Acqua",H*F-sw,(H*F-sw)/F],[yNome+" (maturo)",yG,yG/F]);
+    if(H*F-sw<0)warn.push("Con questo lievito l'acqua dello starter supera già l'idratazione scelta: alza l'idratazione.");
+  }else if(pre){
+    const pp=v("lbIpp")/100;F=null;
+    let yp,hp;
+    if(y=="biga"){hp=.44;yp=.01;preFasi=$("lbIbt").value=="lunga"?[["Biga in frigo",24,4.5],["Biga a 18–20 °C",24,19]]:[["Biga a 18–20 °C",16,19]]}
+    else{hp=1;const p=POOL[+$("lbIpt").value];yp=p[1]/100;preFasi=[["Poolish a 20–22 °C",p[0],21]];
+      if(pp>H){warn.push("Il poolish ha il 100% di acqua: con questa idratazione può contenere al massimo il "+nf(H*100)+"% della farina.")}}
+    const ppx=y=="poolish"?Math.min(pp,H):pp;
+    /* lievito aggiunto nella seconda fase: stima, si riduce con la quota di prefermento */
+    const ye=fresco(eq)/100*Math.pow(1-ppx,2);
+    F=tot/(1+H+S+O+ye+ppx*yp);
+    const pfF=ppx*F,pfW=pfF*hp,pfY=pfF*yp;
+    pre_rows=[["Farina",pfF,1],["Acqua",pfW,hp],["Lievito di birra fresco",pfY,yp]];
+    out.push([y=="biga"?"Biga matura":"Poolish maturo",pfF+pfW+pfY,(pfF+pfW+pfY)/F],["Farina",F-pfF,(F-pfF)/F],["Acqua",H*F-pfW,(H*F-pfW)/F]);
+    if(ye*F>=.05)out.push(["Lievito di birra fresco (in più)",ye*F,ye]);
+    yNome=y=="biga"?"Biga":"Poolish";yG=pfF+pfW+pfY;
+    if(H*F-pfW<-.5)warn.push("Il prefermento porta più acqua di quella prevista: alza l'idratazione o riduci la sua quota.");
+  }else{
+    let yf=fresco(eq)/100;
+    if(yf>.06){warn.push("Tempo troppo corto: servirebbe più del 6% di lievito fresco. Allunga la lievitazione o mettila in un posto più caldo.");yf=.06}
+    if(yf<.0005){warn.push("Lievitazione molto lunga: la dose è così piccola che conviene accorciare i tempi o usare il frigo.");yf=.0005}
+    const k=YT[y][0];
+    F=tot/(1+H+S+O+yf*k);
+    yNome=YT[y][1];yG=yf*k*F;
+    out.push(["Farina",F,1],["Acqua",H*F,H],[yNome,yG,yf*k]);
+  }
+  out.push(["Sale",S*F,S]);if(O>0)out.push(["Olio",O*F,O]);
+  if(T>=30&&!frigo)warn.push("Sopra i 30 °C la pasta corre e si acidifica: meglio un posto più fresco o il frigo.");
+  if(frigo&&v("lbIf2")>72)warn.push("Oltre le 72 ore in frigo serve una farina forte (W 300 e più), altrimenti la maglia glutinica cede.");
+  /* risultati in evidenza */
+  const totFasi=fasi.reduce((a,f)=>a+f[1],0);
+  const big=[["t",yNome||"Lievito",gr(yG)+" g"],["","Farina totale",gr(F)+" g"],["","Acqua",gr(H*F)+" g"],["","Lievitazione",hm(totFasi)]];
+  $("lbIres").innerHTML=big.map(([c,l,x])=>`<div class="${c}"><span>${l}</span><b>${x}</b></div>`).join("");
+  $("lbIwarn").innerHTML=warn.join("<br>");
+  const tab=(cap,rows)=>{const s=rows.reduce((a,r)=>a+r[1],0);return `<table class="ntab lbtab"><caption>${cap}</caption><thead><tr><th>Ingrediente</th><th class="n">Grammi</th><th class="n">% farina</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td class="n">${gr(r[1])}</td><td class="n">${nf(r[2]*100,r[2]<.01?2:1)}</td></tr>`).join("")}<tr class="tot"><th>Totale</th><td class="n">${gr(s)}</td><td class="n"></td></tr></tbody></table>`};
+  $("lbItab").innerHTML=(pre_rows?tab((y=="biga"?"Biga":"Poolish")+" (percentuali sulla sua farina)",pre_rows):"")+tab(pre_rows?"Impasto finale":"Impasto",out);
+  /* tabella di marcia, a ritroso dall'infornata */
+  let w=new Date($("lbIw").value);if(isNaN(w)){$("lbIw").value=defWhen();w=new Date($("lbIw").value)}
+  const steps=[];let t=w.getTime();
+  const all=[...preFasi.map(f=>[f[0],f[1],"p"]),["Impasta",0,"i"],...fasi.map(f=>[f[0],f[1],"f"])];
+  const durTot=all.reduce((a,f)=>a+f[1],0);t-=durTot*3600e3;
+  for(const [n,h,k] of all){
+    let d=n;
+    if(k=="p")d=n.replace(/^(Biga|Poolish)/,"$1:")+` — ${hm(h)}. Impasta farina, acqua e lievito`+(y=="biga"?" grossolanamente, senza farla diventare liscia.":" fino a una pastella liscia, copri.");
+    else if(k=="i")d=`Impasta con acqua a circa <b>${Tw} °C</b> (per una pasta a ${DDT} °C)`+(nat?`, con il ${y=="madre"?"lievito madre":"licoli"} al suo picco`:pre?`, sciogliendo il prefermento nell'acqua`:"")+". Sale verso la fine.";
+    else d=`${n} — ${hm(h)}`+(/Frigo/.test(n)?`, a ${nf(Tf)} °C, coperto.`:`, a ${nf(T)} °C.`);
+    if(k!="f"||h>0)steps.push(`<li><time>${fmtT(new Date(t))}<small>${fmtD(new Date(t))}</small></time><span>${d}</span></li>`);
+    t+=h*3600e3;
+  }
+  steps.push(`<li class="c"><time>${fmtT(w)}<small>${fmtD(w)}</small></time><span><b>Inforna.</b> Prima controlla: deve essere quasi raddoppiato e, premuto col dito, tornare su piano.</span></li>`);
+  $("lbItl").innerHTML=steps.join("");
+  /* note */
+  const n=[];
+  if(!nat&&yG<1)n.push(`Meno di un grammo: sciogli 1 g di lievito in 100 g dell'acqua della ricetta e usane ${nf(Math.round(yG*100))} g.`);
+  if(y=="fresco")n.push(`Al posto del fresco: ${gr(yG/2)} g di secco attivo oppure ${gr(yG/3)} g di istantaneo.`);
+  if(nat)n.push(`Il ${y=="madre"?"lievito madre":"licoli"} è usato al picco, dopo un rinfresco. Se il tuo è lento, dagli un'ora in più a ogni fase calda o aumentane un po' la dose.`);
+  if(pre)n.push("Il lievito del prefermento è fresco: per il secco attivo usane la metà, per l'istantaneo un terzo.");
+  $("lbInote").textContent=n.join(" ");
+  try{const st={};ids.forEach(i=>st[i]=$(i).value);st.c=frigo?"frigo":"amb";localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+}
+try{const st=JSON.parse(localStorage.getItem(KEY)||"null");if(st){ids.forEach(i=>{if(st[i]!=null&&$(i))$(i).value=st[i]});const r=document.querySelector(`[name=lbIc][value=${st.c=="amb"?"amb":"frigo"}]`);if(r)r.checked=true}}catch(e){}
+$("lbIw").value=defWhen();
+$("lbIp").addEventListener("change",()=>{const p=PRESET[$("lbIp").value];if(p)[["lbIn",0],["lbIg",1],["lbIh",2],["lbIs",3],["lbIo",4]].forEach(([i,k])=>$(i).value=p[k]);calc()});
+$("lbIl").addEventListener("change",()=>{if($("lbIl").value)$("lbIt").value=$("lbIl").value;calc()});
+$("lbIt").addEventListener("input",()=>{$("lbIl").value=[...$("lbIl").options].some(o=>o.value==$("lbIt").value)?$("lbIt").value:"";});
+["lbIn","lbIg","lbIh","lbIs","lbIo"].forEach(i=>$(i).addEventListener("input",()=>{$("lbIp").value=""}));
+$("lbIf").addEventListener("input",calc);$("lbIf").addEventListener("change",calc);
+calc();
+}
+</script>
 </section>
 
 <section class="lbmio" id="lbMio" aria-labelledby="lbMioH">
@@ -567,6 +822,9 @@ button:disabled{opacity:.45;cursor:default}
     <li>American Society for Microbiology, <a href="https://asm.org/articles/2020/june/the-sourdough-microbiome" target="_blank" rel="noopener">The Sourdough Microbiome</a>, 2020.</li>
     <li>King Arthur Baking, <a href="https://www.kingarthurbaking.com/recipes/sourdough-starter-recipe" target="_blank" rel="noopener">Sourdough Starter</a> e <a href="https://www.kingarthurbaking.com/recipes/feeding-and-maintaining-your-sourdough-starter-recipe" target="_blank" rel="noopener">Feeding and Maintaining Your Sourdough Starter</a> (rinfreschi giorno per giorno, maturità, frigorifero).</li>
     <li>Dissapore, <a href="https://www.dissapore.com/cucina/biga-e-poolish-fatti-in-casa-senza-errori/" target="_blank" rel="noopener">Biga e poolish senza errori</a> (standard Giorilli, tabella del poolish) e <a href="https://www.dissapore.com/cucina/lievito-madre-come-rinfrescarlo/" target="_blank" rel="noopener">Come rinfrescare il lievito madre</a> (solido e liquido, temperature).</li>
+    <li>Gänzle M.G., Ehmann M., Hammes W.P., <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC106434/" target="_blank" rel="noopener">Modeling of growth of Lactobacillus sanfranciscensis and Candida milleri in response to process parameters of sourdough fermentation</a>, Applied and Environmental Microbiology, 1998 (temperature ottimali e massime, sale: calcolatore di impasti).</li>
+    <li>Lersch M., Khymos, <a href="https://khymos.org/2020/11/15/how-much-yeast/" target="_blank" rel="noopener">Take the guessing out of baking: calculate the right amount of yeast</a>, 2020 (dose di lievito per ore e temperatura).</li>
+    <li>The Perfect Loaf, <a href="https://www.theperfectloaf.com/the-importance-of-dough-temperature-in-baking/" target="_blank" rel="noopener">The importance of dough temperature</a> (temperatura dell'acqua, tempi di puntata per temperatura).</li>
   </ul>
   <p class="lbnote">Tempi e temperature sono indicazioni medie: farina, acqua, stagione e il tuo barattolo cambiano i risultati. Il diario serve proprio a imparare come si comporta il tuo.</p>
 </section>

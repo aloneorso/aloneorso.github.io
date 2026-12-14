@@ -7,6 +7,7 @@ Uso: python3 build_tabelle.py PAGINA.html [tabelle/index.html]
 I dati stanno in tabelle/alimenti.json (generato da crea_alimenti.py): la pagina li carica con fetch.
 """
 import re, sys
+from pwa import HEAD_PWA
 
 src = open(sys.argv[1], encoding="utf-8").read()
 out = sys.argv[2] if len(sys.argv) > 2 else "tabelle/index.html"
@@ -31,6 +32,7 @@ dlt = re.sub(r' data-view="[^"]*"', "", dlt.group(1), count=1).replace("<script 
 html = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{HEAD_PWA}
 <title>Tabelle merceologiche · alone.orso</title>
 <meta name="description" content="Tabelle di composizione di circa 900 alimenti per 100 g (fonte CREA): proteine, grassi, carboidrati, fibre, omega 3, 6 e 9, minerali, vitamine e i 14 allergeni del Reg. UE 1169/2011. Ricerca, filtri ed export Excel.">
 <style>:root{{box-sizing:border-box}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
@@ -42,7 +44,7 @@ html = f"""<!DOCTYPE html>
   {hl}
   {logo}
 </div></header>
-<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="./" aria-current="page">Tabelle merceologiche</a><a href="../laboratorio/">Laboratorio</a></div></nav>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="./" aria-current="page">Tabelle merceologiche</a><a href="../laboratorio/">Laboratorio</a><a href="../glossario/">Glossario</a></div></nav>
 {dlt}
 {sec}
 {js}
