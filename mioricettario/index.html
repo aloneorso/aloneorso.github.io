@@ -379,6 +379,8 @@ button:disabled{opacity:.45;cursor:default}
 .mr .danger{border-color:#b3261e;color:#b3261e}
 .mr .count{font-weight:400;color:var(--mute);font-size:15px}
 .mr #mrPaste{min-height:150px}
+.mrv{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.mrv button{min-height:36px;font-weight:500;font-size:14px;padding:0 12px;border-color:var(--line)}
+.mrv button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
 .mr .vuoto{text-align:center;padding:40px 16px;color:var(--mute)}
 .mr .vuoto h2{color:var(--ink);font-size:30px;margin-bottom:8px}
 .mr .stepl{display:inline-flex;gap:3px;margin-right:6px;vertical-align:-6px}
@@ -408,7 +410,9 @@ dialog.mrd .cottf textarea{min-height:70px}
  <div id="side">
   <div class="panel">
    <h2>Le mie ricette <span class="count" id="mrN"></span></h2>
-   <input type="search" id="mrQ" placeholder="Cerca una ricetta o un ingrediente" aria-label="Cerca nel mio ricettario">
+   <p class="hint">Lo storico di tutte le ricette che hai inserito, dalla più recente. Tocca una ricetta per aprirla, stamparla o scaricarla.</p>
+   <div class="glchips mrv" role="group" aria-label="Ordina l'elenco"><button type="button" data-v="storico" aria-pressed="true">Storico</button><button type="button" data-v="cat" aria-pressed="false">Per categoria</button><button type="button" data-v="az" aria-pressed="false">A–Z</button></div>
+   <input type="search" id="mrQ" placeholder="Cerca per parola: cacao, quiche, forno…" aria-label="Cerca nel mio ricettario">
    <ul id="list" aria-label="Elenco delle mie ricette"></ul>
    <p class="empty" id="mrEmpty" hidden>Il ricettario è vuoto: incolla una ricetta qui sotto o importa un file Excel.</p>
    <div class="row"><button class="main" id="mrNew" type="button">+ Nuova ricetta</button></div>
@@ -483,7 +487,7 @@ let R=[];
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.ricette))R=d.ricette.map(pulisci).filter(Boolean)}catch{}
 let sel=null;
 function salva(){
-  try{localStorage.setItem(KEY,JSON.stringify({v:1,ricette:R}));return true}
+  R.forEach(r=>delete r._a);try{localStorage.setItem(KEY,JSON.stringify({v:1,ricette:R}));return true}
   catch{st("Spazio del browser pieno: scarica il ricettario in Excel per non perdere le ricette.",1);return false}
 }
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -494,31 +498,44 @@ function pulisci(r){
   return{id:s(r.id)||uid(),titolo:t,categoria:s(r.categoria),porzioni:s(r.porzioni),
     ingr:(Array.isArray(r.ingr)?r.ingr:[]).map(i=>({b:s(i.b).toUpperCase().slice(0,2),n:s(i.n),q:s(i.q)})).filter(i=>i.n),
     passi:(Array.isArray(r.passi)?r.passi:[]).map(s).filter(Boolean),cottura:s(r.cottura),note:s(r.note),
-    agg:r.agg||new Date().toISOString()};
+    creata:dataOk(r.creata)||dataOk(r.agg)||new Date().toISOString(),agg:dataOk(r.agg)||dataOk(r.creata)||new Date().toISOString()};
 }
+function dataOk(d){if(!d)return "";const x=new Date(d);return isNaN(x)?"":x.toISOString()}
+const giorno=d=>{d=new Date(d);if(window.aoUnita&&aoUnita.data)return aoUnita.data(d);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
+const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const st=(t,err)=>{const e=$("mrSt");e.textContent=t||"";e.classList.toggle("err",!!err)};
 
 /* ---------- elenco ---------- */
 function elenco(){
-  const q=nf($("mrQ").value.trim()).split(/\s+/).filter(Boolean);
-  const vis=R.filter(r=>{const a=nf([r.titolo,r.categoria,...r.ingr.map(i=>i.n)].join(" "));return q.every(w=>a.includes(w))});
-  vis.sort((a,b)=>(a.categoria||"~").localeCompare(b.categoria||"~","it")||a.titolo.localeCompare(b.titolo,"it"));
+  // Parole chiave: titolo, categoria, ingredienti, passi, cottura e note; senza accenti, singolare o plurale ("quiche", "cacao", "uovo" trova "uova").
+  const q=nf($("mrQ").value.trim()).split(/[^a-z0-9]+/).filter(w=>w.length>1).map(w=>w.length>3?w.replace(/(zione|zioni|i|e|o|a)$/,""):w);
+  const vis=R.filter(r=>{if(!r._a)r._a=nf([r.titolo,r.categoria,...r.ingr.map(i=>i.n),...r.passi,r.cottura,r.note].join(" "));return q.every(w=>r._a.includes(w))});
+  const az=(a,b)=>a.titolo.localeCompare(b.titolo,"it");
+  if(vista==="storico")vis.sort((a,b)=>b.creata.localeCompare(a.creata)||az(a,b));
+  else if(vista==="cat")vis.sort((a,b)=>(a.categoria||"~").localeCompare(b.categoria||"~","it")||az(a,b));
+  else vis.sort(az);
   let h="",g=null;
   for(const r of vis){
-    const c=r.categoria||"Senza categoria";
-    if(c!==g){h+=`<li class="grp">${esc(c)}</li>`;g=c}
-    h+=`<li><button type="button" data-id="${esc(r.id)}"${r.id===sel?' aria-current="true"':""}><span>${esc(r.titolo)}</span><small>${r.ingr.length} ingr.</small></button></li>`;
+    const d=new Date(r.creata);
+    const c=vista==="storico"?MESI[d.getMonth()]+" "+d.getFullYear():vista==="cat"?(r.categoria||"Senza categoria"):r.titolo.charAt(0).toUpperCase();
+    if(c!==g){h+=`<li class="grp">${esc(c.charAt(0).toUpperCase()+c.slice(1))}</li>`;g=c}
+    const info=vista==="storico"?giorno(r.creata)+(r.categoria?" · "+r.categoria:""):r.ingr.length+" ingr.";
+    h+=`<li><button type="button" data-id="${esc(r.id)}"${r.id===sel?' aria-current="true"':""}><span>${esc(r.titolo)}</span><small>${esc(info)}</small></button></li>`;
   }
   $("list").innerHTML=h;
   $("mrN").textContent=R.length?`(${R.length})`:"";
   $("mrEmpty").hidden=R.length>0;
-  if(R.length&&!vis.length)$("list").innerHTML='<li class="empty">Nessuna ricetta trovata.</li>';
+  if(R.length&&!vis.length)$("list").innerHTML='<li class="empty">Nessuna ricetta trovata: prova con un\'altra parola.</li>';
+  if(q.length&&vis.length)$("mrN").textContent=`(${vis.length} di ${R.length})`;
   $("mrCats").innerHTML=[...new Set(R.map(r=>r.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it")).map(c=>`<option value="${esc(c)}">`).join("");
   $("mrExp").disabled=$("mrClr").disabled=!R.length;
 }
 $("list").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;sel=b.dataset.id;elenco();scheda();
   if(matchMedia("(max-width:899px)").matches)$("card").scrollIntoView({behavior:"smooth",block:"start"})});
 $("mrQ").addEventListener("input",elenco);
+let vista="storico";try{vista=localStorage.getItem(KEY+"-vista")||"storico"}catch{}
+document.querySelectorAll(".mrv button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===vista);b.onclick=()=>{vista=b.dataset.v;try{localStorage.setItem(KEY+"-vista",vista)}catch{}
+  document.querySelectorAll(".mrv button").forEach(x=>x.setAttribute("aria-pressed",x===b));elenco()}});
 
 /* ---------- scheda della ricetta (comanda) ---------- */
 const chip=l=>`<span class="l">${esc(l)}</span>`;
@@ -544,7 +561,7 @@ function scheda(){
   const passi=r.passi.map(p=>`<li><span>${lettere(p,B)}</span></li>`).join("");
   const kot=r.cottura?r.cottura.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])/).filter(Boolean):[];
   $("card").innerHTML=`<article class="ticket" id="mrTicket">
-   <div class="thead"><div>${r.categoria?`<div class="tag">${esc(r.categoria)}</div>`:""}<h2>${esc(r.titolo)}</h2>${r.porzioni?`<div class="meta">${esc(r.porzioni)}</div>`:""}</div></div>
+   <div class="thead"><div>${r.categoria?`<div class="tag">${esc(r.categoria)}</div>`:""}<h2>${esc(r.titolo)}</h2>${r.porzioni?`<div class="meta">${esc(r.porzioni)}</div>`:""}<div class="meta">Inserita il ${giorno(r.creata)}${giorno(r.agg)!==giorno(r.creata)?` · modificata il ${giorno(r.agg)}`:""}</div></div></div>
    <div class="cols">
     <div><h3>Ingredienti</h3>${r.ingr.length?`<ul class="ing">${ing}</ul>`:'<p class="hint">Nessun ingrediente.</p>'}</div>
     <div><h3>Procedimento</h3>${r.passi.length?`<ol class="steps">${passi}</ol>`:'<p class="hint">Nessun passo.</p>'}
@@ -592,7 +609,8 @@ function rigaIngr(l){
 }
 $("mrForm").addEventListener("submit",e=>{
   if(e.submitter&&e.submitter.value!=="save")return;
-  const r=pulisci({id:inModifica||uid(),titolo:$("fT").value,categoria:$("fC").value,porzioni:$("fP").value,
+  const vecchia=R.find(x=>x.id===inModifica),ora=new Date().toISOString();
+  const r=pulisci({id:inModifica||uid(),creata:vecchia?vecchia.creata:ora,agg:ora,titolo:$("fT").value,categoria:$("fC").value,porzioni:$("fP").value,
     ingr:$("fI").value.split("\n").map(x=>x.trim()).filter(Boolean).map(rigaIngr),
     passi:$("fS").value.split("\n").map(x=>x.replace(/^\s*(\d+[.)]|[-•*])\s*/,"").trim()).filter(Boolean),
     cottura:$("fK").value.replace(/\s*\n\s*/g," "),note:$("fN").value});
@@ -712,16 +730,16 @@ const salvaFile=async(filename,data)=>{
   const a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 const nomeFile=t=>String(t).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,80)+".xlsx";
 const pronto=()=>{if(window.XLSX)return true;st("Il modulo Excel non è ancora caricato: riprova tra un attimo (la prima volta serve la rete).",1);return false};
-const H_RIC=["Titolo","Categoria","Porzioni","Cottura (temperatura e tempo)","Note"],H_ING=["Ricetta","Blocco","Ingrediente","Quantità"],H_PAS=["Ricetta","Passo","Testo"];
+const H_RIC=["Titolo","Categoria","Porzioni","Cottura (temperatura e tempo)","Note","Inserita il","Modificata il"],H_ING=["Ricetta","Blocco","Ingrediente","Quantità"],H_PAS=["Ricetta","Passo","Testo"];
 function foglio(a,cols){const ws=XLSX.utils.aoa_to_sheet(a);ws["!cols"]=cols.map(c=>({wch:c}));return ws}
 function libro(ricette,scheda){
   const wb=XLSX.utils.book_new();
   if(scheda&&ricette.length===1){
-    const r=ricette[0],a=[[r.titolo],[r.categoria?"Categoria: "+r.categoria:""],[r.porzioni?"Porzioni: "+r.porzioni:""],[],["Blocco","Ingrediente","Quantità"],...r.ingr.map(i=>[i.b,i.n,i.q]),[],["Passo","Procedimento"],...r.passi.map((p,n)=>[n+1,p]),[],["COTTURA",r.cottura||""]];
+    const r=ricette[0],a=[[r.titolo],[r.categoria?"Categoria: "+r.categoria:""],[r.porzioni?"Porzioni: "+r.porzioni:""],["Inserita il "+giorno(r.creata)],[],["Blocco","Ingrediente","Quantità"],...r.ingr.map(i=>[i.b,i.n,i.q]),[],["Passo","Procedimento"],...r.passi.map((p,n)=>[n+1,p]),[],["COTTURA",r.cottura||""]];
     if(r.note)a.push([],["Note",r.note]);
     XLSX.utils.book_append_sheet(wb,foglio(a,[10,60,16]),"Scheda");
   }
-  XLSX.utils.book_append_sheet(wb,foglio([H_RIC,...ricette.map(r=>[r.titolo,r.categoria,r.porzioni,r.cottura,r.note])],[34,18,18,60,40]),"Ricette");
+  XLSX.utils.book_append_sheet(wb,foglio([H_RIC,...ricette.map(r=>[r.titolo,r.categoria,r.porzioni,r.cottura,r.note,(r.creata||"").slice(0,10),(r.agg||"").slice(0,10)])],[34,18,18,60,40,12,12]),"Ricette");
   XLSX.utils.book_append_sheet(wb,foglio([H_ING,...ricette.flatMap(r=>r.ingr.map(i=>[r.titolo,i.b,i.n,i.q]))],[34,8,40,16]),"Ingredienti");
   XLSX.utils.book_append_sheet(wb,foglio([H_PAS,...ricette.flatMap(r=>r.passi.map((p,n)=>[r.titolo,n+1,p]))],[34,7,90]),"Procedimento");
   return wb;
@@ -765,7 +783,7 @@ function leggiLibro(wb){
   if(!ric)return[];
   for(const o of righe(ric)){
     const t=col(o,"titolo","ricetta","nome");if(!t)continue;
-    const r={titolo:t,categoria:col(o,"categoria"),porzioni:col(o,"porzion","dosi","resa"),cottura:col(o,"cottura"),note:col(o,"note"),ingr:[],passi:[]};
+    const r={titolo:t,categoria:col(o,"categoria"),porzioni:col(o,"porzion","dosi","resa"),cottura:col(o,"cottura"),note:col(o,"note"),creata:col(o,"inserit"),agg:col(o,"modificat"),ingr:[],passi:[]};
     // formato in un solo foglio: ingredienti e procedimento in una cella, una riga per voce
     const iCell=col(o,"ingredient"),pCell=col(o,"procediment","preparazion","passi");
     if(iCell)r.ingr=iCell.split(/\n|;/).map(x=>x.trim()).filter(Boolean).map(rigaIngr);
@@ -783,7 +801,7 @@ $("mrFile").addEventListener("change",async e=>{
   try{nuove=leggiLibro(XLSX.read(await f.arrayBuffer(),{type:"array"}))}catch{st("Non riesco a leggere il file: usa il modello Excel.",1);return}
   nuove=nuove.filter(r=>!/\(esempio\)$/i.test(r.titolo));
   if(!nuove.length){st("Nel file non ho trovato ricette: controlla il foglio Ricette (colonna Titolo).",1);return}
-  const unisci=()=>{let a=0,s=0;for(const r of nuove){const i=R.findIndex(x=>nf(x.titolo)===nf(r.titolo));if(i>=0){r.id=R[i].id;R[i]=r;s++}else{R.push(r);a++}}
+  const unisci=()=>{let a=0,s=0;for(const r of nuove){const i=R.findIndex(x=>nf(x.titolo)===nf(r.titolo));if(i>=0){r.id=R[i].id;r.creata=R[i].creata;r.agg=new Date().toISOString();R[i]=r;s++}else{R.push(r);a++}}
     salva();elenco();scheda();st(nuove.length===1?`Importata 1 ricetta (${a?"nuova":"aggiornata"}).`:`Importate ${nuove.length} ricette: ${a} nuove${s?`, ${s} aggiornate`:""}.`)};
   if(!R.length)return unisci();
   chiedi("Come le importo?",`Nel file ci sono ${nuove.length} ricette. Nel tuo ricettario ce ne sono ${R.length}.`,[
