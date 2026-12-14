@@ -434,7 +434,7 @@ dialog.mrd .cottf textarea{min-height:70px}
   </div>
   <div class="panel">
    <h2>Excel</h2>
-   <p>Per caricare tante ricette insieme: scarica il modello, riempilo (un foglio per le ricette, uno per gli ingredienti, uno per il procedimento) e importalo.</p>
+   <p>Per caricare tante ricette insieme: scarica il modello, riempilo (ogni ricetta su più righe: ingredienti uno per riga e, accanto, il procedimento passo per passo) e importalo. Lo stesso formato vale per il ricettario scaricato.</p>
    <div class="row">
     <button id="mrTpl" type="button">Scarica il modello Excel</button>
     <label class="filebtn">Importa da Excel<input type="file" id="mrFile" accept=".xlsx,.xls,.ods,.csv"></label>
@@ -494,6 +494,11 @@ const LET="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 let R=[];
 try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&Array.isArray(d.ricette))R=d.ricette.map(pulisci).filter(Boolean)}catch{}
 let sel=null;
+// Ogni ricetta ha un numero fisso: l'ID (R001, R002…) che compare nella scheda e nell'Excel e collega il file al ricettario.
+const prossimo=()=>R.reduce((m,r)=>Math.max(m,r.num||0),0)+1;
+const ID=r=>"R"+String(r.num).padStart(3,"0");
+const leggiID=t=>{const m=String(t||"").trim().match(/^r?\s*0*(\d{1,6})$/i);return m?+m[1]:0};
+[...R].sort((a,b)=>a.creata.localeCompare(b.creata)).forEach(r=>{if(!(r.num>0)||R.some(x=>x!==r&&x.num===r.num))r.num=prossimo()});
 function salva(){
   R.forEach(r=>delete r._a);try{localStorage.setItem(KEY,JSON.stringify({v:1,ricette:R}));return true}
   catch{st("Spazio del browser pieno: scarica il ricettario in Excel per non perdere le ricette.",1);return false}
@@ -503,7 +508,7 @@ function pulisci(r){
   if(!r||typeof r!=="object")return null;
   const t=String(r.titolo||"").trim();if(!t)return null;
   const s=x=>String(x??"").trim();
-  return{id:s(r.id)||uid(),titolo:t,categoria:s(r.categoria),porzioni:s(r.porzioni),
+  return{id:s(r.id)||uid(),num:+r.num>0?Math.floor(+r.num):0,titolo:t,categoria:s(r.categoria),porzioni:s(r.porzioni),
     ingr:(Array.isArray(r.ingr)?r.ingr:[]).map(i=>({b:s(i.b).toUpperCase().slice(0,2),n:s(i.n),q:s(i.q)})).filter(i=>i.n),
     passi:(Array.isArray(r.passi)?r.passi:[]).map(s).filter(Boolean),cottura:s(r.cottura),note:s(r.note),
     creata:dataOk(r.creata)||dataOk(r.agg)||new Date().toISOString(),agg:dataOk(r.agg)||dataOk(r.creata)||new Date().toISOString()};
@@ -517,7 +522,7 @@ const st=(t,err)=>{const e=$("mrSt");e.textContent=t||"";e.classList.toggle("err
 function elenco(){
   // Parole chiave: titolo, categoria, ingredienti, passi, cottura e note; senza accenti, singolare o plurale ("quiche", "cacao", "uovo" trova "uova").
   const q=nf($("mrQ").value.trim()).split(/[^a-z0-9]+/).filter(w=>w.length>1).map(w=>w.length>3?w.replace(/(zione|zioni|i|e|o|a)$/,""):w);
-  const vis=R.filter(r=>{if(!r._a)r._a=nf([r.titolo,r.categoria,...r.ingr.map(i=>i.n),...r.passi,r.cottura,r.note].join(" "));return q.every(w=>r._a.includes(w))});
+  const vis=R.filter(r=>{if(!r._a)r._a=nf([ID(r),r.titolo,r.categoria,...r.ingr.map(i=>i.n),...r.passi,r.cottura,r.note].join(" "));return q.every(w=>r._a.includes(w))});
   const az=(a,b)=>a.titolo.localeCompare(b.titolo,"it");
   if(vista==="storico")vis.sort((a,b)=>b.creata.localeCompare(a.creata)||az(a,b));
   else if(vista==="cat")vis.sort((a,b)=>(a.categoria||"~").localeCompare(b.categoria||"~","it")||az(a,b));
@@ -569,7 +574,7 @@ function scheda(){
   const passi=r.passi.map(p=>`<li><span>${lettere(p,B)}</span></li>`).join("");
   const kot=r.cottura?r.cottura.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])/).filter(Boolean):[];
   $("card").innerHTML=`<article class="ticket" id="mrTicket">
-   <div class="thead"><div>${r.categoria?`<div class="tag">${esc(r.categoria)}</div>`:""}<h2>${esc(r.titolo)}</h2>${r.porzioni?`<div class="meta">${esc(r.porzioni)}</div>`:""}<div class="meta">Inserita il ${giorno(r.creata)}${giorno(r.agg)!==giorno(r.creata)?` · modificata il ${giorno(r.agg)}`:""}</div></div></div>
+   <div class="thead"><div>${r.categoria?`<div class="tag">${esc(r.categoria)}</div>`:""}<h2>${esc(r.titolo)}</h2>${r.porzioni?`<div class="meta">${esc(r.porzioni)}</div>`:""}<div class="meta">ID ${ID(r)} · Inserita il ${giorno(r.creata)}${giorno(r.agg)!==giorno(r.creata)?` · modificata il ${giorno(r.agg)}`:""}</div></div></div>
    <div class="cols">
     <div><h3>Ingredienti</h3>${r.ingr.length?`<ul class="ing">${ing}</ul>`:'<p class="hint">Nessun ingrediente.</p>'}</div>
     <div><h3>Procedimento</h3>${r.passi.length?`<ol class="steps">${passi}</ol>`:'<p class="hint">Nessun passo.</p>'}
@@ -610,6 +615,9 @@ function apri(r,avviso){
   $("mrEd").showModal();
 }
 function rigaIngr(l){
+  l=l.replace(/^\s*[-•*·]\s*/,"").trim();
+  // "A farina 00 500 g", "A) farina", "A - farina: 500 g" (lettera del blocco in testa, senza barre)
+  if(!l.includes("|")){const m=l.match(/^([A-Z])(?:\s*[):.\-–—]\s*|\s+)(.+)$/);if(m){const x=ingrediente(m[2]);return{b:m[1],n:x.n,q:x.q}}}
   const p=l.split("|").map(x=>x.trim());
   if(p.length>=3)return{b:p[0].toUpperCase().slice(0,2),n:p[1],q:p.slice(2).join(" ")};
   if(p.length===2)return /^[A-Za-z]{1,2}$/.test(p[0])?{b:p[0].toUpperCase(),n:p[1],q:""}:{b:"",n:p[0],q:p[1]};
@@ -618,7 +626,7 @@ function rigaIngr(l){
 $("mrForm").addEventListener("submit",e=>{
   if(e.submitter&&e.submitter.value!=="save")return;
   const vecchia=R.find(x=>x.id===inModifica),ora=new Date().toISOString();
-  const r=pulisci({id:inModifica||uid(),creata:vecchia?vecchia.creata:ora,agg:ora,titolo:$("fT").value,categoria:$("fC").value,porzioni:$("fP").value,
+  const r=pulisci({id:inModifica||uid(),num:vecchia?vecchia.num:prossimo(),creata:vecchia?vecchia.creata:ora,agg:ora,titolo:$("fT").value,categoria:$("fC").value,porzioni:$("fP").value,
     ingr:$("fI").value.split("\n").map(x=>x.trim()).filter(Boolean).map(rigaIngr),
     passi:$("fS").value.split("\n").map(x=>x.replace(/^\s*(\d+[.)]|[-•*])\s*/,"").trim()).filter(Boolean),
     cottura:$("fK").value.replace(/\s*\n\s*/g," "),note:$("fN").value});
@@ -738,39 +746,89 @@ const salvaFile=async(filename,data)=>{
   const a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 const nomeFile=t=>String(t).replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,80)+".xlsx";
 const pronto=()=>{if(window.XLSX)return true;st("Il modulo Excel non è ancora caricato: riprova tra un attimo (la prima volta serve la rete).",1);return false};
-const H_RIC=["Titolo","Categoria","Porzioni","Cottura (temperatura e tempo)","Note","Inserita il","Modificata il"],H_ING=["Ricetta","Blocco","Ingrediente","Quantità"],H_PAS=["Ricetta","Passo","Testo"];
+// Un solo foglio "Ricettario". Ogni ricetta occupa più righe: una per ingrediente e, accanto, un passo per riga.
+// ID, titolo, cottura, note e date stanno in celle unite sull'altezza della ricetta.
+const H_RIC=["ID (non modificare)","Titolo","Categoria","Porzioni","Blocco","Ingrediente","Quantità","Passo","Procedimento","COTTURA (temperatura e tempo)","Dopo la cottura","Note","Inserita il","Modificata il"];
+const W_RIC=[11,24,13,13,7,28,12,6,60,30,30,24,11,11];
+const UNITE=[0,1,2,3,9,10,11,12,13];
+// La cottura si divide in due colonne: la prima frase (temperatura e tempo) e quello che si fa dopo (sfornare, servire…).
+const cottParti=c=>{const f=String(c||"").split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])/);return[f[0]||"",f.slice(1).join(" ")]};
 function foglio(a,cols){const ws=XLSX.utils.aoa_to_sheet(a);ws["!cols"]=cols.map(c=>({wch:c}));return ws}
+function foglioRicette(ricette){
+  const a=[H_RIC],merges=[],inizi=[];
+  for(const r of ricette){
+    const n=Math.max(1,r.ingr.length,r.passi.length),r0=a.length;inizi.push(r0+1);
+    for(let k=0;k<n;k++){const i=r.ingr[k],p=r.passi[k];
+      a.push(k===0?[r.num?ID(r):"",r.titolo,r.categoria,r.porzioni,i?.b||"",i?.n||"",i?.q||"",p?k+1:"",p||"",...cottParti(r.cottura),r.note,(r.creata||"").slice(0,10),(r.agg||"").slice(0,10)]
+        :["","","","",i?.b||"",i?.n||"",i?.q||"",p?k+1:"",p||"","","","","",""])}
+    if(n>1)for(const c of UNITE)merges.push({s:{r:r0,c},e:{r:r0+n-1,c}});
+  }
+  const ws=foglio(a,W_RIC);ws["!merges"]=merges;ws.__inizi=inizi;return ws;
+}
 function libro(ricette,scheda){
   const wb=XLSX.utils.book_new();
   if(scheda&&ricette.length===1){
-    const r=ricette[0],a=[[r.titolo],[r.categoria?"Categoria: "+r.categoria:""],[r.porzioni?"Porzioni: "+r.porzioni:""],["Inserita il "+giorno(r.creata)],[],["Blocco","Ingrediente","Quantità"],...r.ingr.map(i=>[i.b,i.n,i.q]),[],["Passo","Procedimento"],...r.passi.map((p,n)=>[n+1,p]),[],["COTTURA",r.cottura||""]];
+    const r=ricette[0],a=[[r.titolo],["ID "+ID(r)+(r.categoria?" · "+r.categoria:"")+(r.porzioni?" · "+r.porzioni:"")],["Inserita il "+giorno(r.creata)],[],["Blocco","Ingrediente","Quantità"],...r.ingr.map(i=>[i.b,i.n,i.q]),[],["Passo","Procedimento"],...r.passi.map((p,n)=>[n+1,p]),[],["COTTURA",r.cottura||""]];
     if(r.note)a.push([],["Note",r.note]);
-    XLSX.utils.book_append_sheet(wb,foglio(a,[10,60,16]),"Scheda");
+    XLSX.utils.book_append_sheet(wb,foglio(a,[10,70,16]),"Scheda");
   }
-  XLSX.utils.book_append_sheet(wb,foglio([H_RIC,...ricette.map(r=>[r.titolo,r.categoria,r.porzioni,r.cottura,r.note,(r.creata||"").slice(0,10),(r.agg||"").slice(0,10)])],[34,18,18,60,40,12,12]),"Ricette");
-  XLSX.utils.book_append_sheet(wb,foglio([H_ING,...ricette.flatMap(r=>r.ingr.map(i=>[r.titolo,i.b,i.n,i.q]))],[34,8,40,16]),"Ingredienti");
-  XLSX.utils.book_append_sheet(wb,foglio([H_PAS,...ricette.flatMap(r=>r.passi.map((p,n)=>[r.titolo,n+1,p]))],[34,7,90]),"Procedimento");
+  XLSX.utils.book_append_sheet(wb,foglioRicette(ricette),"Ricettario");
   return wb;
+}
+// SheetJS (versione libera) non scrive stili: li aggiungo nel file .xlsx (testo a capo, intestazione, colonna ID grigia e bloccata).
+function rifinisci(dati,wb){
+  const C=XLSX.CFB,z=C.read(dati,{type:"array"}),dec=new TextDecoder(),enc=new TextEncoder();
+  const f=p=>z.FileIndex[z.FullPaths.findIndex(x=>x.endsWith("/"+p))];
+  const st=f("xl/styles.xml");let x=dec.decode(st.content);
+  x=x.replace(/<borders count="1">(.*?)<\/borders>/s,(m,a)=>`<borders count="2">${a}<border><left/><right/><top style="medium"><color rgb="FF1D3F6E"/></top><bottom/><diagonal/></border></borders>`);
+  x=x.replace(/<fonts count="1">(.*?)<\/fonts>/s,(m,a)=>`<fonts count="5">${a}<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="12"/><color rgb="FF555555"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="12"/><color rgb="FF6B4A00"/><name val="Calibri"/><family val="2"/></font><font><sz val="12"/><color rgb="FF6B4A00"/><name val="Calibri"/><family val="2"/></font></fonts>`)
+   .replace(/<fills count="2">(.*?)<\/fills>/s,(m,a)=>`<fills count="5">${a}<fill><patternFill patternType="solid"><fgColor rgb="FF1D3F6E"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3E3E3"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1C2"/><bgColor indexed="64"/></patternFill></fill></fills>`)
+   .replace(/<cellXfs count="1">(.*?)<\/cellXfs>/s,(m,a)=>`<cellXfs count="10">${a}`+
+     `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1" applyProtection="1"><alignment vertical="top" wrapText="1"/><protection locked="0"/></xf>`+
+     `<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1"><alignment vertical="top"/><protection locked="1"/></xf>`+
+     `<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1"><alignment vertical="center" wrapText="1"/><protection locked="1"/></xf>`+
+     `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1" applyProtection="1"><alignment vertical="top" wrapText="1"/><protection locked="0"/></xf>`+
+     `<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1"><alignment vertical="top"/><protection locked="1"/></xf>`+
+     [3,4].flatMap(font=>[0,1].map(bd=>`<xf numFmtId="0" fontId="${font}" fillId="4" borderId="${bd}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyProtection="1"><alignment vertical="top" wrapText="1"/><protection locked="0"/></xf>`)).join("")+`</cellXfs>`);
+  st.content=enc.encode(x);
+  const n=wb.SheetNames.indexOf("Ricettario")+1,sh=f(`xl/worksheets/sheet${n}.xml`);let y=dec.decode(sh.content);
+  const inizi=new Set((wb.Sheets.Ricettario.__inizi||[]).map(String));
+  y=y.replace(/<c r="([A-Z]+)(\d+)"/g,(m,c,r)=>{const bd=inizi.has(r)&&r!=="2";return `<c r="${c}${r}" s="${r==="1"?3:c==="A"?(bd?5:2):c==="J"?(bd?7:6):c==="K"?(bd?9:8):(bd?4:1)}"`})
+   .replace(/<col min="(\d+)" max="(\d+)"/g,(m,a,b)=>`${m} style="${a==="1"?2:a==="10"?6:a==="11"?8:1}"`)
+   .replace(/<row r="1"/,'<row r="1" ht="48" customHeight="1"')
+   .replace(/<sheetView workbookViewId="0"\/>/,'<sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView>')
+   .replace(/<sheetData>/,'<sheetFormatPr defaultRowHeight="16"/>$&')
+   .replace(/<\/sheetData>/,'</sheetData><sheetProtection sheet="1" objects="1" scenarios="1" formatCells="0" formatColumns="0" formatRows="0" insertRows="0" sort="0" autoFilter="0"/>');
+  // stampa: orizzontale, tutte le colonne in una pagina di larghezza
+  y=y.replace(/(<worksheet[^>]*>)/,'$1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>')
+   .replace(/(<ignoredErrors>|<\/worksheet>)/,'<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>$1');
+  sh.content=enc.encode(y);
+  return new Uint8Array(C.write(z,{fileType:"zip",type:"array"}));
 }
 async function scarica(ricette,fn,scheda,wbPronto){
   if(!pronto())return;
   const wb=wbPronto||libro(ricette,scheda);
-  try{await salvaFile(fn,new Uint8Array(XLSX.write(wb,{type:"array",bookType:"xlsx"})));st("Scaricato: "+fn)}
+  let dati=new Uint8Array(XLSX.write(wb,{type:"array",bookType:"xlsx"}));
+  try{dati=rifinisci(dati,wb)}catch{} // senza stili il file resta valido
+  try{await salvaFile(fn,dati);st("Scaricato: "+fn)}
   catch(e){st(e?.code==="nodl"?"Da qui il download non è disponibile.":(e?.code==="cancelled"||e?.code==="declined")?"":"Download non riuscito.",1)}
 }
-const ESEMPIO={titolo:"Biscotti di frolla (esempio)",categoria:"Dolci",porzioni:"circa 30 biscotti",
+const ESEMPIO={num:0,titolo:"Biscotti di frolla (esempio)",categoria:"Dolci",porzioni:"circa 30 biscotti",
   ingr:[{b:"A",n:"farina 00",q:"250 g"},{b:"A",n:"zucchero a velo",q:"100 g"},{b:"A",n:"sale",q:"1 pizzico"},{b:"B",n:"burro freddo a cubetti",q:"150 g"},{b:"B",n:"tuorli",q:"2"},{b:"C",n:"scorza di limone grattugiata",q:"1 limone"}],
   passi:["Setacciare A in una ciotola.","Aggiungere B e lavorare con la punta delle dita fino a un composto sabbioso.","Unire C, compattare l'impasto, avvolgerlo nella pellicola e farlo riposare in frigorifero a 4 °C per 1 ora.","Stendere a 4 mm di spessore, ritagliare i biscotti e disporli sulla teglia con carta forno."],
   cottura:"Forno statico a 170 °C per 12-14 minuti, finché i bordi sono appena dorati. Sfornare e lasciar raffreddare sulla teglia per 10 minuti.",note:"Questa riga è un esempio: cancellala e scrivi le tue ricette."};
 $("mrTpl").onclick=()=>{
   if(!pronto())return;
   const wb=libro([ESEMPIO]);
-  const istr=[["Modello per importare ricette nel tuo ricettario"],[],
-    ["Foglio Ricette","Una riga per ricetta. Il Titolo è obbligatorio ed è il nome che collega gli altri fogli."],
-    ["Foglio Ingredienti","Una riga per ingrediente. Ricetta = lo stesso titolo del foglio Ricette. Blocco = A, B, C…: gli ingredienti che entrano insieme nello stesso passo hanno la stessa lettera."],
-    ["Foglio Procedimento","Una riga per passo, in ordine (colonna Passo = 1, 2, 3…). Nei passi usa le lettere dei blocchi: «Impastare A, poi aggiungere B»."],
-    ["Cottura","Va nel foglio Ricette, colonna Cottura, mai in mezzo ai passi: temperatura e tempo, poi cosa fare subito dopo (sfornare, servire). Nella scheda compare alla fine, in evidenza."],
-    ["Importare","Nella pagina «Il mio ricettario» premi «Importa da Excel» e scegli questo file. Una ricetta con lo stesso titolo di una che hai già la sostituisce."],
+  const istr=[["Come si usa questo modello"],[],
+    ["Una ricetta = un gruppo di righe","Nel foglio Ricettario ogni ricetta comincia dalla riga dove scrivi il Titolo e continua nelle righe sotto: una riga per ingrediente (Blocco, Ingrediente, Quantità) e, accanto, un passo per riga (Passo, Procedimento). Il testo lungo va a capo da solo. L'esempio in cima viene saltato all'import: puoi sovrascriverlo o lasciarlo."],
+    ["ID","La prima colonna, grigia, è bloccata: la riempie il ricettario e serve a riconoscere le ricette quando reimporti il file. Per una ricetta nuova lasciala vuota."],
+    ["Ingredienti","Uno per riga. Blocco = A, B, C…: gli ingredienti che entrano insieme nello stesso passo hanno la stessa lettera."],
+    ["Procedimento","Un passo per riga, in ordine (Passo = 1, 2, 3…), accanto agli ingredienti. Usa le lettere dei blocchi: «Impastare A, poi aggiungere B»."],
+    ["Cottura","Colonna gialla, sulla riga del titolo, mai in mezzo ai passi: temperatura e tempo (per esempio «Forno statico a 180 °C per 35 minuti.»). Nella scheda compare alla fine, in evidenza."],
+    ["Dopo la cottura","Colonna gialla accanto: cosa fare subito dopo (sfornare, far riposare, servire)."],
+    ["Righe in più","Per aggiungere un ingrediente o un passo inserisci una riga sotto (tasto destro sul numero di riga → Inserisci)."],
+    ["Importare","Nella pagina «Il mio ricettario» premi «Importa da Excel» e scegli il file. Una riga con un ID che hai già aggiorna quella ricetta; senza ID diventa una ricetta nuova."],
     ["Privacy","Le ricette restano sul tuo dispositivo: non vengono inviate a nessuno."]];
   wb.SheetNames.unshift("Istruzioni");wb.Sheets.Istruzioni=foglio(istr,[22,110]);
   scarica(null,"Modello ricettario.xlsx",false,wb);
@@ -787,16 +845,29 @@ function leggiLibro(wb){
   };
   const col=(o,...nomi)=>{for(const n of nomi){const k=Object.keys(o).find(k=>k.startsWith(n));if(k&&o[k])return o[k]}return ""};
   const out=new Map();
-  const ric=fogli.ricette||fogli.ricetta||(!fogli.ingredienti&&fogli[chiave(wb.SheetNames[0])]);
+  const primo=wb.SheetNames.map(chiave).find(k=>!/^(istruzion|scheda)/.test(k));
+  const ric=fogli.ricettario||fogli.ricette||fogli.ricetta||(!fogli.ingredienti&&fogli[primo]);
   if(!ric)return[];
+  let cor=null;
   for(const o of righe(ric)){
-    const t=col(o,"titolo","ricetta","nome");if(!t)continue;
-    const r={titolo:t,categoria:col(o,"categoria"),porzioni:col(o,"porzion","dosi","resa"),cottura:col(o,"cottura"),note:col(o,"note"),creata:col(o,"inserit"),agg:col(o,"modificat"),ingr:[],passi:[]};
+    const t=col(o,"titolo","ricetta","nome");
+    if(!t){ // riga che continua la ricetta sopra (formato a più righe)
+      if(!cor)continue;
+      const n=col(o,"ingredient");if(n&&("blocco" in o))cor.ingr.push({b:col(o,"blocco").toUpperCase(),n,q:col(o,"quantit")});
+      const p=col(o,"procediment");if(p&&("passo" in o))cor.passi.push([parseFloat(col(o,"passo"))||cor.passi.length+1,p]);
+      continue;
+    }
+    const r={num:leggiID(col(o,"id")),titolo:t,categoria:col(o,"categoria"),porzioni:col(o,"porzion","dosi","resa"),cottura:[col(o,"cottura"),col(o,"dopolacottura","dopocottura","postcottura")].filter(Boolean).join(" "),note:col(o,"note"),creata:col(o,"inserit"),agg:col(o,"modificat"),ingr:[],passi:[]};
     // formato in un solo foglio: ingredienti e procedimento in una cella, una riga per voce
+    cor=r;
+    const multi=("blocco" in o)&&("passo" in o);
+    if(multi){const n=col(o,"ingredient");if(n)r.ingr.push({b:col(o,"blocco").toUpperCase(),n,q:col(o,"quantit")});
+      const p=col(o,"procediment");if(p)r.passi.push([parseFloat(col(o,"passo"))||1,p]);
+      out.set(r.num?"#"+r.num:nf(t),r);continue}
     const iCell=col(o,"ingredient"),pCell=col(o,"procediment","preparazion","passi");
-    if(iCell)r.ingr=iCell.split(/\n|;/).map(x=>x.trim()).filter(Boolean).map(rigaIngr);
-    if(pCell)r.passi=pCell.split(/\n/).map(x=>x.replace(/^\s*\d+[.)]\s*/,"").trim()).filter(Boolean);
-    out.set(nf(t),r);
+    if(iCell)r.ingr=iCell.split(/\r?\n|;/).map(x=>x.trim()).filter(Boolean).map(rigaIngr);
+    if(pCell)r.passi=pCell.split(/\r?\n/).map(x=>x.replace(/^\s*\d+[.)]\s*/,"").trim()).filter(Boolean);
+    out.set(r.num?"#"+r.num:nf(t),r);
   }
   if(fogli.ingredienti)for(const o of righe(fogli.ingredienti)){const r=out.get(nf(col(o,"ricetta","titolo")));const n=col(o,"ingredient","nome");if(r&&n)r.ingr.push({b:col(o,"blocco","lettera").toUpperCase(),n,q:col(o,"quantit","dose")})}
   if(fogli.procedimento)for(const o of righe(fogli.procedimento)){const r=out.get(nf(col(o,"ricetta","titolo")));const t=col(o,"testo","descrizion","procediment");if(r&&t)r.passi.push([parseFloat(col(o,"passo","n"))||r.passi.length+1,t])}
@@ -808,8 +879,14 @@ $("mrFile").addEventListener("change",async e=>{
   let nuove;
   try{nuove=leggiLibro(XLSX.read(await f.arrayBuffer(),{type:"array"}))}catch{st("Non riesco a leggere il file: usa il modello Excel.",1);return}
   nuove=nuove.filter(r=>!/\(esempio\)$/i.test(r.titolo));
-  if(!nuove.length){st("Nel file non ho trovato ricette: controlla il foglio Ricette (colonna Titolo).",1);return}
-  const unisci=()=>{let a=0,s=0;for(const r of nuove){const i=R.findIndex(x=>nf(x.titolo)===nf(r.titolo));if(i>=0){r.id=R[i].id;r.creata=R[i].creata;r.agg=new Date().toISOString();R[i]=r;s++}else{R.push(r);a++}}
+  if(!nuove.length){st("Nel file non ho trovato ricette: controlla il foglio Ricettario (colonna Titolo).",1);return}
+  const unisci=()=>{let a=0,s=0;for(const r of nuove){
+      let i=r.num?R.findIndex(x=>x.num===r.num):-1;
+      if(i<0)i=R.findIndex(x=>nf(x.titolo)===nf(r.titolo));
+      if(i>=0){r.id=R[i].id;r.num=R[i].num;r.creata=R[i].creata;
+        const diversa=JSON.stringify([R[i].titolo,R[i].categoria,R[i].porzioni,R[i].ingr,R[i].passi,R[i].cottura,R[i].note])!==JSON.stringify([r.titolo,r.categoria,r.porzioni,r.ingr,r.passi,r.cottura,r.note]);
+        r.agg=diversa?new Date().toISOString():R[i].agg;R[i]=r;s++}
+      else{if(!r.num||R.some(x=>x.num===r.num))r.num=prossimo();R.push(r);a++}}
     salva();elenco();scheda();st(nuove.length===1?`Importata 1 ricetta (${a?"nuova":"aggiornata"}).`:`Importate ${nuove.length} ricette: ${a} nuove${s?`, ${s} aggiornate`:""}.`)};
   if(!R.length)return unisci();
   chiedi("Come le importo?",`Nel file ci sono ${nuove.length} ricette. Nel tuo ricettario ce ne sono ${R.length}.`,[
