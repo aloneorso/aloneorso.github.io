@@ -639,6 +639,7 @@ aoLinguaAggiungi("en", {
       "Molino Quaglia (Petra)": "Molino Quaglia (Petra)",
       "Laboratorio · alone.orso": "Laboratory · alone.orso",
       "su pietra o acciaio al massimo; nell'ultimo minuto accendi il grill se il cornicione resta chiaro.": "on a stone or steel at maximum heat; in the last minute turn on the grill if the rim stays pale.",
+      "Debole (W sotto 180): va bene per dolci e frolle, ma non trattiene il gas di pane e pizza.": "Weak (W under 180): fine for cakes and shortcrust, but it doesn't hold the gas of bread and pizza.",
       ": appena inforni versa un bicchiere d'acqua bollente nella teglia sul fondo (o usa la funzione vapore) e chiudi subito.": ": as soon as you put it in, pour a glass of boiling water into the tray on the bottom (or use the steam function) and close at once.",
       ": togli la teglia dell'acqua e abbassa il forno.": ": remove the water tray and lower the oven.",
       "con la valvola aperta o lo sportello socchiuso": "with the vent open or the door ajar",
