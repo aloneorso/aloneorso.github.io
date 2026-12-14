@@ -99,10 +99,11 @@ button.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7d1b12}
 .ticket fieldset{border:0;border-top:2px dotted var(--line);margin:8px 0 0;padding:12px 0 0}
 .ticket legend{font:400 20px "Lilita One",sans-serif;color:var(--bas);padding-right:8px}
 .f.sus>input,.f.sus>select{border-color:var(--fire);box-shadow:0 0 0 3px rgba(255,138,31,.35)}
-.f.sus::after{content:"🔍 qui c'è qualcosa che non va";position:absolute;right:0;top:0;font-size:12px;font-weight:700;background:var(--che);color:#3b2600;border-radius:99px;padding:1px 8px;animation:bal 1s ease-in-out infinite alternate}
+.f.sus::after{content:"🔍 qui c'è qualcosa che non va";display:block;width:fit-content;margin-top:6px;font-size:13px;font-weight:700;background:var(--che);color:#3b2600;border-radius:99px;padding:2px 10px;animation:bal 1s ease-in-out infinite alternate}
 @keyframes bal{to{transform:translateY(-2px)}}
 .f.chg>input,.f.chg>select{border-color:var(--bas)}
-.pct{font-weight:400;color:var(--mute);font-size:14px}
+.pct{display:inline-block;margin-left:4px;font:700 15px Barlow,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--che) 55%,transparent);border-radius:6px;padding:0 7px;font-variant-numeric:tabular-nums}
+.pct:empty{display:none}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 
 /* il forno: esito */
@@ -120,6 +121,7 @@ button.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7d1b12}
 .errs li{border-radius:12px;padding:12px 14px;border:2px solid var(--line);background:var(--bg)}
 .errs li.ok{border-color:var(--bas)}
 .errs li.ko{border-color:var(--tom)}
+.errs li.mid{border-color:#e6aa00}.errs li.mid h4{color:light-dark(#8a6500,#ffd36b)}
 .errs h4{margin:0 0 4px;font:400 19px "Lilita One",sans-serif}
 .errs li.ok h4{color:var(--bas)}.errs li.ko h4{color:var(--tom)}
 .errs p{margin:4px 0 0;font-size:15px}

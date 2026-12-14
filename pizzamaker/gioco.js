@@ -58,7 +58,7 @@ function giudica(st) {
   set("lbIuf", st.uf ?? ""); set("lbIuw", st.uw ?? ""); set("lbIuy", st.uy ?? "");
   ev(g("lbIf"), "input");
   /* [colore, html della riga senza il testo per lettori di schermo, solo testo] */
-  const righe = [...g("lbIwarn").children].map(li => { const c = li.cloneNode(true); c.querySelectorAll(".vh").forEach(x => x.remove()); return [li.className, c.innerHTML, c.textContent.trim()]; });
+  const righe = [...g("lbIwarn").children].map(li => { const c = li.cloneNode(true); c.querySelectorAll(".vh,.fix").forEach(x => x.remove()); /* i consigli del Laboratorio parlano dei suoi campi: qui si usano quelli del gioco */ return [li.className, c.innerHTML, c.textContent.trim()]; });
   return {righe, F: num(g("lbIuf").placeholder), Wg: num(g("lbIuw").placeholder), Yg: num(g("lbIuy").placeholder)};
 }
 const riga = (res, pre) => res.righe.filter(r => r[2].startsWith(pre));
@@ -70,6 +70,7 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;",
 /* nomi di farine e cotture vengono dal DOM: si mettono nell'HTML solo dopo l'escape */
 const farNome = k => esc(FN[k] || k);
 const farW = k => ({"00d": 150, "00": 240, "0f": 300, "man": 380, "t1": 260, "t2": 240, "int": 200}[k] || 0);
+const wtTxt = v => { const o = [...$("gWt").options].find(o => o.value == v); return esc((o ? o.text : v).replace(/ dal calcolatore/, "")); };
 const ckTxt = v => { const o = [...$("gCk").options].find(o => o.value == v); return esc(o ? o.text : v); };
 const ERR = {
   far: {campo: "Farina", v: [
@@ -141,7 +142,8 @@ const ERR = {
       why: () => "Il 5% di sale è immangiabile e frena molto il lievito: per la pizza si sta tra il 2,5 e il 3% della farina."},
     {s: 1, when: () => 1, set: st => st.S = 3.4, w: "sale al 3,4%",
       why: () => "Oltre il 3% il sale si sente troppo e comincia a frenare il lievito."}],
-    ok: (st, res, R) => st.S >= R.S - .7 && st.S <= 3.05,
+    ok: (st, res, R) => salLv(st, R) == "g",
+    quasi: (st, res, R) => salLv(st, R) == "y",
     dove: R => `circa ${nf(R.Sg, 1)} g (il ${nf(R.S, 1)}% della farina).`},
   cott: {campo: "Come la cuoci", v: [
     {s: 0, when: () => 1, set: st => st.ck = "x180", w: "180 °C ventilato per 25 minuti",
@@ -158,6 +160,8 @@ const ERR = {
     dove: R => `«${ckTxt(R.ck)}».`}
 };
 const r1 = x => Math.round(x * 10) / 10;
+/* sale: verde vicino alla dose giusta, giallo se è solo un po' sciapo o un po' salato, rosso se è sbagliato */
+const salLv = (st, R) => st.S >= R.S - .5 && st.S <= 3 ? "g" : st.S >= 1.2 && st.S <= 3.6 ? "y" : "r";
 /* da quale campo dipende una riga del calcolatore: per dire all'utente dove intervenire */
 const PRE = [
   ["Farina.", "«Farina» (più forte) oppure le ore di lievitazione", ["far", "ore", "frigo", "caldo"]],
@@ -242,8 +246,8 @@ function leggi() {
 }
 function percentuali() {
   const a = parseFloat($("gAcq").value) || 0, s = parseFloat(String($("gSal").value).replace(",", ".")) || 0;
-  $("gAp").textContent = R ? `· ${nf(a / R.F * 100)}%` : "";
-  $("gSp").textContent = R ? `· ${nf(s / R.F * 100, 1)}%` : "";
+  $("gAp").textContent = R ? `${nf(a / R.F * 100)}% della farina` : "";
+  $("gSp").textContent = R ? `${nf(s / R.F * 100, 1)}% della farina` : "";
 }
 function tabellone() {
   $("bR").textContent = `${Math.min(round + 1, ROUNDS)}/${ROUNDS}`;
@@ -261,18 +265,19 @@ function inforna() {
   giocato = true; $("bake").disabled = true; $("undo").disabled = true; $("hint").disabled = true;
   const st = leggi();
   const res = giudica(st);
-  const esiti = errs.map(e => ({...e, ok: !!ERR[e.k].ok(st, res, R)}));
-  const presi = esiti.filter(e => e.ok).length;
+  const esiti = errs.map(e => { const ok = !!ERR[e.k].ok(st, res, R); return {...e, ok, quasi: !ok && !!(ERR[e.k].quasi && ERR[e.k].quasi(st, res, R))}; });
+  const presi = esiti.filter(e => e.ok).length, quasi = esiti.filter(e => e.quasi).length, sl = salLv(st, R);
   const ins = new Set(errs.map(e => e.k));
   /* rossi nuovi: righe rosse che nessun errore dello scenario spiega */
   const nuoviRossi = res.righe.filter(r => r[0] == "r" && !(preDi(r) || ["", "", []])[2].some(k => ins.has(k))).length
     + (!ins.has("cott") && !R.ckOk.includes(st.ck) ? 1 : 0) + (!ins.has("acq") && (st.wt == "45" || st.wt == "80") ? 1 : 0)
-    + (!ins.has("sal") && (st.S < R.S - .7 || st.S > 3.05) ? 1 : 0);
-  const tuttoVerde = presi == errs.length && res.righe.every(r => r[0] == "g") && R.ckOk.includes(st.ck) && st.wt != "45" && st.wt != "80" && st.S >= R.S - .7 && st.S <= 3.05;
+    + (!ins.has("sal") && sl == "r" ? 1 : 0);
+  const tuttoVerde = presi == errs.length && res.righe.every(r => r[0] == "g") && R.ckOk.includes(st.ck) && st.wt != "45" && st.wt != "80" && sl == "g";
   const L = LV[lv];
   serie = tuttoVerde ? serie + 1 : 0;
   const molt = Math.min(serie, SERIE_MAX);
-  const conti = [[presi, `${presi} ${presi == 1 ? "errore sistemato" : "errori sistemati"} × ${L.pt}`, presi * L.pt]];
+  const conti = [[presi, `${presi} ${presi == 1 ? "errore sistemato" : "errori sistemati"} × ${L.pt}`, presi * L.pt],
+    [quasi, `${quasi} ${quasi == 1 ? "errore sistemato" : "errori sistemati"} a metà × ${L.pt / 2}`, quasi * L.pt / 2]];
   if (tuttoVerde) conti.push([1, `pizza perfetta: ${L.bonus}${molt > 1 ? ` × ${molt} (serie di ${serie})` : ""}`, L.bonus * molt]);
   if (nuoviRossi) conti.push([1, `${nuoviRossi} ${nuoviRossi == 1 ? "nuovo rosso" : "nuovi rossi"} × −${L.rosso}`, -nuoviRossi * L.rosso]);
   if (aiuti) conti.push([1, `${aiuti} ${aiuti == 1 ? "aiutino" : "aiutini"} × −${L.aiuto}`, -aiuti * L.aiuto]);
@@ -282,26 +287,27 @@ function inforna() {
 
   const tit = tuttoVerde ? ["ok", "Pizza perfetta! 🎉", "Hai sistemato tutto e il calcolatore è tutto verde."]
     : presi == errs.length ? ["mid", "Buona, ma non perfetta 👍", "Gli errori dello scenario li hai sistemati, ma qualcosa è ancora al limite: guarda i semafori qui sotto."]
-    : presi ? ["mid", "Mezza pizza 😅", `Hai sistemato ${presi} errori su ${errs.length}.`]
+    : !presi && quasi == errs.length ? ["mid", "Ci sei quasi 🟡", "L'errore non è più grave, ma è ancora al limite: guarda sotto."]
+    : presi || quasi ? ["mid", "Mezza pizza 😅", `Hai sistemato ${presi} ${presi == 1 ? "errore" : "errori"} su ${errs.length}${quasi ? `, e ${quasi == 1 ? "uno" : quasi} quasi` : ""}.`]
     : ["ko", "Pizza da rifare 🔥", errs.length > 1 ? "Gli errori sono ancora tutti lì." : "L'errore è ancora lì."];
   let h = `<div class="verdict ${tit[0]}"><h3>${tit[1]}</h3><p>${tit[2]} <b>+${nf(p)} punti</b>: ${conti.filter(c => c[0]).map(c => c[1]).join(", ")}${conti.reduce((a, c) => a + c[2], 0) < 0 ? " (uno scenario non va mai sotto zero)" : ""}.</p></div>`;
   h += `<h3 style="font-size:22px;margin:6px 0">Gli errori dello scenario</h3><ul class="errs">`;
   for (const e of esiti) {
     const E = ERR[e.k], w = typeof e.v.w == "function" ? e.v.w(rotto) : e.v.w;
-    h += `<li class="${e.ok ? "ok" : "ko"}"><h4>${e.ok ? "✅ Sistemato" : "❌ Ancora sbagliato"}: ${w}</h4><p>${e.v.why(R, rotto)}</p>` +
+    h += `<li class="${e.ok ? "ok" : e.quasi ? "mid" : "ko"}"><h4>${e.ok ? "✅ Sistemato" : e.quasi ? "🟡 Quasi, è al limite" : "❌ Ancora sbagliato"}: ${w}</h4><p>${e.v.why(R, rotto)}</p>` +
       `<span class="dove">👉 <b>Dove intervenire: campo «${E.campo}»</b>, ${E.dove(R)}</span></li>`;
   }
   h += "</ul>";
   const extra = [];
-  if (!ins.has("cott") && !R.ckOk.includes(st.ck)) extra.push(["r", `<b>Cottura.</b> «${ckTxt(st.ck)}» non va bene per questo scenario.`, `«Come la cuoci»: «${ckTxt(R.ck)}»`]);
-  if (!ins.has("acq") && (st.wt == "45" || st.wt == "80")) extra.push(["r", "<b>Acqua.</b> Acqua troppo calda: uccide il lievito.", "«Acqua che usi»: quella consigliata"]);
-  if (!ins.has("sal") && (st.S < R.S - .7 || st.S > 3.05)) extra.push(["r", `<b>Sale.</b> Il ${nf(st.S, 1)}% è fuori misura.`, `«Sale (g)»: circa ${nf(R.Sg, 1)} g`]);
+  if (!ins.has("cott") && !R.ckOk.includes(st.ck)) extra.push(["r", `<b>Cottura.</b> «${ckTxt(st.ck)}» non va bene per questo scenario.`, `campo «Come la cuoci», «${ckTxt(R.ck)}»`]);
+  if (!ins.has("acq") && (st.wt == "45" || st.wt == "80")) extra.push(["r", "<b>Acqua.</b> Acqua troppo calda: uccide il lievito.", "campo «Acqua che usi», quella consigliata"]);
+  if (!ins.has("sal") && sl != "g") extra.push([sl, `<b>Sale.</b> ${nf(st.S / 100 * R.F, 1)} g (${nf(st.S, 1)}% della farina): ${sl == "y" ? (st.S < R.S ? "la pizza viene un po' sciapa" : "la pizza viene un po' salata") : "è fuori misura"}.`, `campo «Sale (g)», circa ${nf(R.Sg, 1)} g`]);
   h += `<h3 style="font-size:22px;margin:16px 0 4px">Il parere del calcolatore</h3><ul class="calc">` +
     extra.map(([c, t, d]) => `<li class="${c}">${t}<span class="dove">👉 Dove intervenire: ${d}.</span></li>`).join("") +
     res.righe.map(r => { const [c, t] = r, p = preDi(r); return `<li class="${c}"><span class="vh">${c == "r" ? "Sbagliato: " : c == "y" ? "Al limite: " : "Va bene: "}</span>${t}${c != "g" && p && p[1] ? `<span class="dove">👉 Dove intervenire: ${p[1]}.</span>` : ""}</li>`; }).join("") + "</ul>";
   const giusta = [["Farina", farNome(R.far), farNome(st.far)], ["Acqua", `${nf(R.Wg)} g (${nf(R.H)}%)`, `${nf(st.uw)} g (${nf(st.H)}%)`],
     ["Sale", `${nf(R.Sg, 1)} g`, `${nf(st.S / 100 * R.F, 1)} g`], ["Lievito", `${nf(R.Yg, 1)} g di ${YN[R.y].replace("lievito di birra ", "")}`, `${nf(st.uy, 1)} g di ${YN[st.y].replace("lievito di birra ", "")}`],
-    ["Acqua che usi", "consigliata", esc($("gWt").selectedOptions[0].text.replace(/ dal calcolatore/, ""))],
+    ["Acqua che usi", wtTxt(""), wtTxt(st.wt)],
     ...(R.mode == "amb" ? [["Temperatura", `${R.T} °C`, `${nf(st.T)} °C`], ["Ore fuori", `${nf(R.a, 1)}`, `${nf(st.a, 1)}`]]
       : [["In frigo", `${R.f2} ore`, `${nf(st.f2)} ore`], ["Fuori prima di cuocere", `${nf(R.f3, 1)} ore`, `${nf(st.f3, 1)} ore`]]),
     ["Cottura", ckTxt(R.ck), ckTxt(st.ck)]];

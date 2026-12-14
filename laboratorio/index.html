@@ -862,7 +862,7 @@ function calc(){
   const ord={r:0,y:1,g:2};K.sort((a,b)=>ord[a[0]]-ord[b[0]]);
   const lv=K.some(x=>x[0]=="r")?"r":K.some(x=>x[0]=="y")?"y":"g";
   $("lbIv").className="lbimpv "+lv;$("lbIv").textContent=lv=="r"?"Da correggere: qualcosa non torna":lv=="y"?"Attenzione: alcune cose sono al limite":"Tutto torna";
-  $("lbIwarn").innerHTML=K.map(([l,x,f])=>`<li class="${l}"><span class="vh">${l=="r"?"Sbagliato: ":l=="y"?"Al limite: ":"Va bene: "}</span>${x}${f?`<span class="fix"><b>Cosa cambiare:</b> ${f}</span>`:""}</li>`).join("");
+  $("lbIwarn").innerHTML=K.map(([l,x,f])=>`<li class="${l}"><span class="vh">${l=="r"?"Sbagliato: ":l=="y"?"Al limite: ":"Va bene: "}</span>${x}${f&&l!="g"?`<span class="fix"><b>Cosa cambiare:</b> ${f}</span>`:""}</li>`).join("");
   /* note */
   const n=[];
   if(!nat&&yG<1)n.push(`Meno di un grammo: sciogli 1 g di lievito in 100 g dell'acqua della ricetta e usane ${nf(Math.round(yG*100))} g.`);
