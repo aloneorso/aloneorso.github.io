@@ -344,7 +344,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
 <script>{const F="https://docs.google.com/forms/d/e/1FAIpQLScts2NJiZ-BcWz77TYoUwKRyyugApnciWFdttUelrUgiQTC9Q/viewform";if(/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(F)){document.getElementById("dltA").href=F;document.querySelector(".dlt").classList.remove("off")}}</script>
 <div class="band lab"><div class="lbin">
-<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Biga, poolish, madre, licoli</button><button type="button" data-go="lbImp">Calcolatore di impasti</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
+<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Biga, poolish, madre, licoli</button><button type="button" data-go="lbImp">Calcolatore di impasti</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbSim">Licoli virtuale</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
 
 <section class="lbmec" id="lbMec" aria-labelledby="lbMecH">
   <h2 id="lbMecH">Una lievitazione è una catena: gli enzimi tagliano, i lieviti respirano, i batteri acidificano</h2>
@@ -1004,6 +1004,389 @@ calc();
       </div>
     </div>
   </div>
+
+  <div class="panel lbsim" id="lbSim" aria-labelledby="lbSimH">
+    <h3 id="lbSimH">Il licoli virtuale: provalo prima di farlo</h3>
+    <p class="lbsub">Premi <b>Avvia</b> e guarda nascere un licoli nel computer, con il tempo accelerato: lieviti e batteri lattici crescono, l'acidità sale, il barattolo si gonfia e si sgonfia. Reagisce alla temperatura, alla farina, al rapporto e agli orari dei rinfreschi che scegli, e puoi cambiarli mentre va. Parte con il nome, l'innesco e i numeri che hai già messo qui sopra. Il diario vero non viene toccato.</p>
+    <div class="lbsset">
+      <label class="f">Nome<input type="text" id="lbSnome" maxlength="40" placeholder="Il tuo licoli" autocomplete="off"></label>
+      <label class="f">Innesco<select id="lbSinn"><option value="farina">Solo farina e acqua</option><option value="succo">Succo acido</option><option value="malto">Malto diastasico</option><option value="yogurt">Yogurt</option><option value="birra">Lievito di birra</option></select></label>
+      <label class="f">Farina<select id="lbSfar"><option value="segale">Segale integrale</option><option value="integrale" selected>Grano integrale</option><option value="t2">Tipo 2</option><option value="t1">Tipo 1</option><option value="t0">Tipo 0</option><option value="t00">Tipo 00</option></select></label>
+      <label class="f">Rapporto licoli : farina : acqua<select id="lbSR"><option value="1">1 : 1 : 1</option><option value="2">1 : 2 : 2</option><option value="3">1 : 3 : 3</option><option value="5">1 : 5 : 5</option></select></label>
+      <label class="f">Rinfresca ogni<select id="lbSint"><option value="8">8 ore</option><option value="12" selected>12 ore</option><option value="24">24 ore</option></select></label>
+      <label class="f">Primo rinfresco alle<input type="time" id="lbSora" value="08:00"></label>
+      <label class="f lbstemp">Temperatura del barattolo: <output id="lbSTo">24 °C</output><input type="range" id="lbST" min="4" max="35" step="1" value="24"><small>4 °C è il frigorifero; il licoli sta meglio tra 21 e 28 °C.</small></label>
+      <label class="f">Velocità<select id="lbSvel"><option value="0.25">1 secondo = 15 minuti</option><option value="1" selected>1 secondo = 1 ora</option><option value="3">1 secondo = 3 ore</option><option value="6">1 secondo = 6 ore</option></select></label>
+    </div>
+    <label class="lbck"><input type="checkbox" id="lbSauto" checked> Rinfresca da solo agli orari (se lo togli, rinfreschi tu col pulsante)</label>
+    <div class="row">
+      <button type="button" class="main lbsgo" id="lbSgo">▶ Avvia</button>
+      <button type="button" id="lbSrin" disabled>Rinfresca adesso</button>
+      <button type="button" id="lbSskip" disabled>Avanti di 12 ore</button>
+      <button type="button" id="lbSreset" disabled>Ricomincia</button>
+    </div>
+
+    <div class="lbsstage">
+      <div class="lbsjar">
+        <svg viewBox="0 0 236 250" role="img" aria-label="Barattolo del licoli virtuale"><rect x="44" y="14" width="112" height="22" rx="5" class="lid"/><path d="M40 40h120v186a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16z" class="glass"/><clipPath id="lbSclip"><path d="M42 42h116v184a14 14 0 0 1-14 14H56a14 14 0 0 1-14-14z"/></clipPath><g clip-path="url(#lbSclip)"><rect x="40" y="180" width="120" height="70" class="dough" id="lbSdough"/><rect x="40" y="176" width="120" height="0" class="hooch" id="lbShooch"/><g id="lbSbub"></g><g id="lbSmold"></g></g><line x1="34" x2="166" y1="180" y2="180" class="lvl" id="lbSband"/><text x="170" y="184" class="lbl">elastico</text><text x="170" y="60" class="lbl lbsx" id="lbSx"></text></svg>
+        <p class="lbsclock" id="lbSclock">Pronto a partire</p>
+      </div>
+      <div class="lbsinfo">
+        <p class="lbsfase" id="lbSfase" aria-live="polite">Premi Avvia</p>
+        <p class="lbsdesc" id="lbSdesc">Il barattolo contiene farina e acqua. Nella farina ci sono già, in piccolo numero, i lieviti e i batteri che diventeranno il licoli.</p>
+        <div class="lbsnum">
+          <div><span>Crescita</span><b id="lbSv">×1</b></div>
+          <div><span>pH</span><b id="lbSph">6,1</b></div>
+          <div><span>Lieviti per grammo</span><b id="lbSy">–</b></div>
+          <div><span>Batteri lattici per grammo</span><b id="lbSl">–</b></div>
+        </div>
+        <div class="lbsfood"><span>Cibo (zuccheri dalla farina)</span><i><em id="lbSfood"></em></i></div>
+        <p class="lbsodor"><b>Odore:</b> <span id="lbSodor">farina</span> · <b>Prossimo rinfresco:</b> <span id="lbSnext">–</span></p>
+      </div>
+    </div>
+    <figure class="lbmic lbsmic">
+      <canvas id="lbScv" role="img" aria-label="Microrganismi del licoli virtuale"></canvas>
+      <div class="lbleg"><span><i class="y"></i>lieviti selvatici</span><span><i class="yb"></i>lievito di birra</span><span><i class="b"></i>batteri lattici</span><span><i class="c"></i>batteri dei primi giorni</span></div>
+    </figure>
+    <figure class="lbschart"><canvas id="lbSch" role="img" aria-label="Grafico della crescita e del pH"></canvas><figcaption><span class="v">crescita (volte)</span> <span class="p">pH</span> <span class="r">rinfreschi</span></figcaption></figure>
+    <ol class="lbslog" id="lbSlog" aria-live="polite"></ol>
+    <p class="lbnote">È una simulazione, non una previsione: un modello semplice costruito su quello che si sa dei lieviti naturali (i batteri dei primi giorni che fanno il falso avvio, l'acidità che li elimina, i lieviti selvatici e i batteri lattici che si adattano e prendono il sopravvento in circa una o due settimane, la temperatura e la diluizione dei rinfreschi). Un licoli vero dipende dalla tua farina, dalla tua acqua e dalla tua cucina, quindi giorni e numeri possono essere diversi. I numeri di cellule sono ordini di grandezza tipici: un licoli maturo ha circa 10 milioni di lieviti e un miliardo di batteri lattici per grammo.</p>
+  </div>
+<style>
+.lbsim{margin-top:24px;border:2px solid var(--green)}
+.lbsim>h3{font:700 clamp(26px,3vw,32px)/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px;color:var(--green)}
+.lbsset{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:12px}
+.lbsset input[type=range]{width:100%;accent-color:var(--green);min-height:32px}
+.lbsset select{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.lbsset input:disabled,.lbsset select:disabled{opacity:.55}
+.lbsgo{background:var(--green)!important;border-color:var(--green)!important;color:#fff!important;font-size:17px;min-width:130px;justify-content:center}
+.lbsstage{display:grid;gap:18px;grid-template-columns:minmax(0,200px) minmax(0,1fr);align-items:center;margin-top:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+@media(max-width:560px){.lbsstage{grid-template-columns:minmax(0,1fr)}.lbsjar{max-width:220px;margin:auto}}
+.lbsjar svg{width:100%;height:auto;display:block}
+.lbsjar .lid{fill:var(--mute)}.lbsjar .glass{fill:color-mix(in srgb,var(--panel) 70%,transparent);stroke:var(--ink);stroke-width:3}
+.lbsjar .dough{fill:#e9dcc0}.lbsjar #lbSmold circle{fill:#6f8f5a;stroke:#e8f0d8;stroke-width:1.5}.lbsjar .hooch{fill:#8d8a7e;opacity:.85}
+.lbsjar circle{fill:#fff8e8;stroke:#c9b48a;stroke-width:1}
+.lbsjar .lvl{stroke:var(--red);stroke-width:5;stroke-linecap:round}.lbsjar .lbl{font:600 13px Barlow,sans-serif;fill:var(--red)}
+.lbsjar .lbsx{font:700 20px "Barlow Condensed",sans-serif;fill:var(--green)}
+.lbsclock{text-align:center;font:600 16px Barlow,sans-serif;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.lbsfase{font:700 clamp(24px,3vw,32px)/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.lbsfase.ok{color:var(--green)}
+.lbsdesc{margin:0 0 10px}
+.lbsnum{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.lbsnum div{background:var(--panel);border:1.5px solid var(--line);border-radius:6px;padding:6px 10px}
+.lbsnum span{display:block;font-size:13px;color:var(--mute)}
+.lbsnum b{font:700 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.lbsfood{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:14px;margin-top:10px}
+.lbsfood i{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.lbsfood em{display:block;height:100%;width:100%;background:#c9a25a;border-radius:6px}
+.lbsodor{margin:8px 0 0;font-size:15px}
+.lbsmic{margin-top:14px}.lbsmic canvas{aspect-ratio:21/8}
+.lbleg i.yb{background:#f2b84a}.lbleg i.c{background:#f0a0b4;width:10px;height:10px}
+.lbschart{margin:14px 0 0}.lbschart canvas{display:block;width:100%;height:170px}
+.lbschart figcaption{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:4px}
+.lbschart figcaption span::before{content:"";display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:middle;background:var(--green)}
+.lbschart figcaption .p::before{background:var(--red)}.lbschart figcaption .r::before{width:2px;height:12px;background:var(--mute)}
+.lbslog{list-style:none;margin:12px 0 0;padding:0;max-height:260px;overflow:auto;font-size:15px}
+.lbslog li{border-top:1px solid var(--line);padding:6px 0}
+.lbslog li small{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:6px}
+.lbslog li.ok{font-weight:600;color:var(--green)}.lbslog li.warn b{color:var(--red)}
+.lbsconf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbsconf i{position:absolute;top:-10px;width:8px;height:12px;animation:lbsfall 2.4s ease-in forwards}
+@keyframes lbsfall{to{transform:translateY(320px) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.lbsconf{display:none}}
+</style>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* modello: densità relative (1 = pieno), pH dall'acido accumulato, volume dal gas trattenuto */
+const SIM_FAR={segale:{n:"Segale integrale",k:1.3,m0:3},integrale:{n:"Grano integrale",k:1.2,m0:2},t2:{n:"Tipo 2",k:1.1,m0:1.5},t1:{n:"Tipo 1",k:1,m0:1},t0:{n:"Tipo 0",k:.85,m0:.5},t00:{n:"Tipo 00",k:.75,m0:.35}};
+const simTf=(T,o,w,lo)=>T<=lo?0:Math.exp(-(((T-o)/w)**2))*Math.min(1,(T-lo)/6);
+const simLin=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
+function simNuovo(o){
+  const fl=SIM_FAR[o.far]||SIM_FAR.t1,k=fl.m0;
+  const s={h:0,Y:2e-5*k,L:1e-5*k,C:3e-4*k,B:0,A:0,S:1,V:1,m:0,hr:0,cyc:[],pk:1,t2:null,fame:0,mat:false,muffa:false,o};
+  if(o.inn==="succo"){s.A=1.1;s.C*=.05}
+  if(o.inn==="yogurt"){s.L=3e-3;s.A=.35}
+  if(o.inn==="malto")s.S=1.25;
+  if(o.inn==="birra")s.B=.25;
+  return s;
+}
+function simPH(s){return 6.15-2.75*s.A/(s.A+.5)}
+/* un passo di dt ore */
+function simPasso(s,dt){
+  const o=s.o,T=o.T,fl=SIM_FAR[o.far]||SIM_FAR.t1,pH=simPH(s);
+  const fy=simTf(T,27,10,4),fl2=simTf(T,30,14,6),fc=simTf(T,29,10,7),fb=simTf(T,32,10,5);
+  const mon=s.S/(s.S+.12);
+  const pY=.35+.65*simLin(pH,3.3,4.1),pL=.25+.75*simLin(pH,3.4,4.2),pC=simLin(pH,4.9,5.7),pB=simLin(pH,4.1,4.9);
+  const aY=fy*pY*mon,aL=fl2*pL*mon,aC=fc*pC*mon,aB=fb*pB*mon;
+  const rY=(.09+.30*s.m)*fl.k*aY,rL=(.24+.28*s.m)*fl.k*aL,rC=.7*fl.k*aC,rB=.32*aB;
+  const fame=mon<.15?1:0;
+  s.Y+=(rY*s.Y*(1-s.Y)-(fame?.01:0)*s.Y)*dt;
+  s.L+=(rL*s.L*(1-s.L)-(fame?.002:0)*s.L)*dt;
+  s.C+=(rC*s.C*(1-s.C)-1.5*Math.max(0,5.3-pH)*s.C)*dt;
+  s.B+=(rB*s.B*(1-s.B)-.06*Math.max(0,4.4-pH)*s.B-(fame?.01:0)*s.B)*dt;
+  for(const k of["Y","L","C","B"])s[k]=s[k]>0?Math.max(1e-9,Math.min(1,s[k])):0;
+  const use=(.14*s.Y*aY+.05*s.L*aL+.06*s.C*aC+.12*s.B*aB)*fl.k;
+  s.S=Math.max(0,s.S-use*dt*(1+s.S*.2));
+  s.A+=(.5*s.L*aL+.8*s.C*aC)*dt*(T<21?1.1:1);
+  const g=1.0*s.Y*aY+.9*s.B*aB+2.2*s.C*aC+.1*s.L*aL;
+  const vmax=3.4-.6*simLin(s.A,2,4);
+  s.V+=(.7*g*Math.max(0,vmax-s.V)/(vmax-1)-(g<.12?.09:.015)*(s.V-1))*dt;
+  if(s.V<1)s.V=1;
+  s.g=g;
+  /* adattamento: si selezionano lieviti e batteri del licoli */
+  s.m+=.026*simTf(T,27,12,4)*(pH<4.6?1:.2)*(s.S>.05?1:.3)*(1-s.m)*dt;
+  s.fame=fame?s.fame+dt:0;
+  s.h+=dt;s.hr+=dt;
+  if(s.V>s.pk)s.pk=s.V;
+  if(s.t2===null&&s.V>=2)s.t2=s.hr;
+}
+function simRinfresca(s){
+  const R=s.o.R,d=1+2*R;
+  s.cyc.push({h:s.h,pk:s.pk,t2:s.t2,T:s.o.T,R});
+  s.Y/=d;s.L/=d;s.C/=d;s.B/=d;s.A/=d;s.S=(s.S+2*R*(s.o.inn==="malto"&&s.h<96?1.25:1))/d;
+  s.V=1;s.hr=0;s.pk=1;s.t2=null;s.fame=0;
+}
+const KEY="lab-licoli-sim-v1",INNN={farina:"solo farina e acqua",succo:"succo acido",malto:"malto diastasico",yogurt:"yogurt",birra:"lievito di birra"};
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+const n1=(v,d=1)=>Number(v).toLocaleString("it-IT",{maximumFractionDigits:d,minimumFractionDigits:d});
+const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹";
+const cell=v=>{if(v<1)return "meno di 1";let e=Math.floor(Math.log10(v)),m=Math.round(v/10**e*10)/10;if(m>=10){m/=10;e++}return e<3?String(Math.round(v)):`${n1(m)} × 10${String(e).split("").map(c=>SUP[c]).join("")}`};
+let S=null,run=false,hist=[],log=[],ora0=8*60,last=0,acc=0,saveT=0,fl={};
+const opt=()=>({T:+$("lbST").value,far:$("lbSfar").value,inn:$("lbSinn").value,R:+$("lbSR").value,int:+$("lbSint").value,auto:$("lbSauto").checked});
+
+/* valori dal diario e dal calcolatore qui sopra, finché la simulazione non parte */
+function daSopra(){
+  if(S)return;
+  const nm=$("lbNome");if(nm)$("lbSnome").value=nm.value.trim();
+  const r=document.querySelector('input[name="lbInn"]:checked');if(r&&INNN[r.value])$("lbSinn").value=r.value;
+  const t=parseFloat($("lbFt")?.value);if(isFinite(t))$("lbST").value=Math.round(Math.max(4,Math.min(35,t)));
+  const k=($("lbFk")?.value||"").toLowerCase();
+  const f=/segale/.test(k)?"segale":/integral/.test(k)?"integrale":/tipo\s*2|\b2\b/.test(k)?"t2":/tipo\s*1|\b1\b/.test(k)?"t1":/00/.test(k)?"t00":/tipo\s*0|\b0\b|manitoba/.test(k)?"t0":null;
+  if(f)$("lbSfar").value=f;
+  const R=$("lbR")?.value;if(R&&[...$("lbSR").options].some(o=>o.value===R))$("lbSR").value=R;
+  tempOut();
+}
+["lbNome","lbFt","lbFk","lbR"].forEach(id=>{const e=$(id);if(e){e.addEventListener("input",daSopra);e.addEventListener("change",daSopra)}});
+document.querySelectorAll('input[name="lbInn"]').forEach(r=>r.addEventListener("change",daSopra));
+function tempOut(){$("lbSTo").textContent=$("lbST").value+" °C"}
+
+const orologio=h=>{const m=Math.floor(ora0+h*60),g=Math.floor(m/1440)+1,mm=m%1440;return {g,txt:`Giorno ${g} · ${String(Math.floor(mm/60)).padStart(2,"0")}:${String(mm%60).padStart(2,"0")}`}};
+const giorno=h=>orologio(h).g;
+/* voci del registro: testo semplice, la parte in grassetto a parte (niente HTML salvato) */
+function nota(t,cls="",b=""){log.unshift({h:S.h,t,c:cls,b});if(log.length>200)log.pop();disegnaLog()}
+function disegnaLog(){$("lbSlog").replaceChildren(...log.map(x=>{const li=document.createElement("li");if(x.c==="ok"||x.c==="warn")li.className=x.c;const sm=document.createElement("small");sm.textContent=orologio(+x.h||0).txt;li.append(sm);if(x.b){const b=document.createElement("b");b.textContent=String(x.b);li.append(b," ")}li.append(String(x.t));return li}))}
+const nome=()=>$("lbSnome").value.trim()||"Il licoli";
+
+/* soglia del raddoppio: 8 ore tra 21 e 26 °C, di più col freddo */
+const soglia=T=>T>=21?8:8*Math.pow(2,(21-T)/6);
+function prossimo(){
+  const o=S.o;if(!o.auto)return null;
+  const k=Math.floor((S.h+1e-6)/o.int)+1;return k*o.int;
+}
+function rinfresca(auto){
+  simRinfresca(S);
+  const cyc=S.cyc[S.cyc.length-1];
+  nota(`${auto?"Rinfresco":"Rinfresco a mano"} 1:${S.o.R}:${S.o.R}: tieni una parte, aggiungi farina e acqua${cyc.t2!=null?` (prima era raddoppiato in ${n1(cyc.t2)} h, massimo ×${n1(cyc.pk)})`:cyc.pk>1.15?` (prima era cresciuto fino a ×${n1(cyc.pk)})`:""}.`);
+  if(!S.mat){
+    const ult=S.cyc.slice(-3);
+    if(S.cyc.length>=3&&ult.every(x=>x.t2!=null&&x.t2<=soglia(x.T))){
+      S.mat=true;nota(`Per tre rinfreschi di fila ha raddoppiato in meno di ${n1(soglia(S.o.T),0)} ore. A casa sarebbe il momento di usarlo o di metterlo in frigo.`,"ok",`${nome()} è maturo!`);festa();
+    }
+  }
+}
+function festa(){
+  if(RM.matches)return;
+  const box=document.createElement("div");box.className="lbsconf";const col=["#2f6b2a","#c9a25a","#1d3f6e","#f0a0b4","#7cc46f"];
+  for(let i=0;i<40;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=col[i%5];p.style.animationDelay=Math.random()*.6+"s";box.append(p)}
+  const st=$("lbSim").querySelector(".lbsstage");st.style.position="relative";st.append(box);setTimeout(()=>box.remove(),3200);
+}
+function eventi(){
+  const pH=simPH(S),Ytot=S.Y,o=S.o;
+  if(!fl.falso&&S.C>.12&&S.B<.1&&S.V>1.25&&S.h<96){fl.falso=1;nota("Bolle e barattolo che cresce! Ma non è ancora il lievito: sono i batteri dei primi giorni (falso avvio). Odore di formaggio o di latte acido.")}
+  if(fl.falso===1&&S.C<.01&&pH<4.7){fl.falso=2;nota("L'acidità ha eliminato i batteri del falso avvio: per un po' sembra fermo. Succede quasi sempre: continua a rinfrescare.")}
+  if(!fl.lat&&S.L>.05){fl.lat=1;nota("I batteri lattici si moltiplicano: il pH scende e il profumo diventa acidulo.")}
+  if(!fl.liev&&Ytot>.02){fl.liev=1;nota("I lieviti selvatici si svegliano: d'ora in poi le bolle le fanno soprattutto loro.")}
+  if(!fl.dbl&&S.t2!=null){fl.dbl=1;nota(`Primo raddoppio, ${n1(S.t2)} ore dopo il rinfresco.`)}
+  if(o.inn==="birra"&&!fl.birra&&S.B<.05&&S.h>24){fl.birra=1;nota("Il lievito di birra cala: sopporta poco l'acidità e i lieviti selvatici prendono il suo posto. È normale che per qualche giorno cresca meno.")}
+  if(S.fame>3&&!(S.h-(fl.fameT??-99)<48)){fl.fameT=S.h;nota(`il cibo è finito, compare del liquido grigio in superficie e un odore di acetone. ${o.auto?"Rinfreschi più frequenti o più farina (1:2:2) aiutano.":"Rinfrescalo!"}`,"warn","Ha fame:")}
+  if(!fl.caldo&&o.T>=30&&S.h>2){fl.caldo=1;nota("Fa caldo: tutto corre, il cibo finisce prima e cresce l'acidità. Rinfreschi più frequenti o rapporto 1:2:2.")}
+  if(!fl.freddo&&o.T<=18&&o.T>6&&S.h>2){fl.freddo=1;nota("Fa freddo: tutto rallenta e prevale l'acido acetico. Ci vorrà più tempo: un posto più caldo (forno spento con la luce accesa) aiuta.")}
+  if(o.T>6)fl.frigo=0;else if(!fl.frigo&&S.h>2){fl.frigo=1;nota(S.mat?"In frigorifero: quasi tutto si ferma. Così si conserva un licoli maturo, rinfrescandolo una volta a settimana.":"In frigorifero un licoli non ancora nato si ferma: va fatto crescere a temperatura ambiente.")}
+  if(S.hr>(S.mat?110:96)&&o.T>12&&pH>(S.mat?3.6:4.3)&&!S.muffa){S.muffa=true;nota(`Dopo tanti giorni senza rinfresco sulla superficie è cresciuta la muffa. A casa si butta tutto e si ricomincia con un barattolo pulito. Premi Ricomincia.`,"warn","Muffa!");ferma()}
+}
+function fase(){
+  const pH=simPH(S);
+  if(S.muffa)return ["Muffa: da buttare","Nessun licoli sopravvive a una muffa: si ricomincia da capo."];
+  if(S.mat)return [S.fame>2?"Maturo, ma ha fame":"Maturo: raddoppio regolare",S.fame>2?"Il cibo è finito: è ora di rinfrescarlo, o di usarlo prima che cali troppo.":"Lieviti e batteri lattici sono in equilibrio: dopo ogni rinfresco cresce, arriva al culmine e cala. Si può usare nelle ricette."];
+  if(S.h<10&&S.C<.05)return ["Fase 1 · Attivazione","Farina e acqua: gli enzimi della farina liberano zuccheri e i microbi presenti nella farina si svegliano."];
+  if(S.C>.05&&S.C>S.Y)return ["Fase 1 · Falso avvio","Le bolle le fanno i batteri dei primi giorni (come Leuconostoc), non il lievito. Producono acido e così si eliminano da soli."];
+  if(S.Y<.05&&S.B<.1)return ["Fase 2 · Crisi",pH<4.6?"L'acidità sale e i batteri del falso avvio spariscono: sembra fermo e può profumare di aceto. I lieviti selvatici sono ancora pochi. Non mollare.":"I microbi giusti sono ancora pochissimi: si va avanti a rinfreschi."];
+  return ["Fase 3 · Stabilizzazione","Lieviti selvatici e batteri lattici adatti all'acidità prendono il sopravvento: cresce di più a ogni rinfresco, ma non ancora in modo regolare."];
+}
+function odore(){
+  const pH=simPH(S);
+  if(S.muffa)return "muffa";
+  if(S.fame>3)return "acetone, smalto";
+  if(S.C>.1)return "formaggio, latte acido";
+  if(pH<3.75||(S.o.T<19&&pH<4.3))return "aceto";
+  if(S.Y>.3&&S.S>.2)return "frutta, birra, yogurt";
+  if(S.L>.3)return "acidulo, yogurt";
+  if(S.B>.2)return "lievito di birra";
+  return "farina, quasi niente";
+}
+
+/* barattolo */
+let bubs=[];
+function barattolo(){
+  const v=S?S.V:1,base=60,h=Math.min(196,base*v),y=240-h;
+  $("lbSdough").setAttribute("y",y);$("lbSdough").setAttribute("height",h+12);
+  const hooch=S&&S.fame>2?Math.min(10,(S.fame-2)*2):0;
+  $("lbShooch").setAttribute("y",y);$("lbShooch").setAttribute("height",hooch);
+  $("lbSband").setAttribute("y1",180);$("lbSband").setAttribute("y2",180);
+  $("lbSmold").innerHTML=S&&S.muffa?[[60,0,7],[82,-2,5],[104,1,9],[128,-1,6],[146,1,4]].map(([x,d,r])=>`<circle cx="${x}" cy="${y+d}" r="${r}"/>`).join(""):"";
+  $("lbSx").textContent=S&&v>1.05?"×"+n1(v):"";
+  $("lbSx").setAttribute("y",Math.max(56,y+6));
+  return {y,h};
+}
+function bolle(dt){
+  const {y,h}=barattolo(),g=S?S.g||0:0,mot=RM.matches?0:1;
+  const want=Math.min(34,Math.round(g*30+(S?Math.min(6,(S.V-1)*6):0)));
+  while(bubs.length<want)bubs.push({x:46+Math.random()*108,f:Math.random(),r:1.2+Math.random()*(g>.6?4:2.4),v:.02+Math.random()*.06});
+  if(bubs.length>want)bubs.length=want;
+  let s="";
+  for(const b of bubs){b.f-=b.v*5*dt*mot*(run?1:0);if(b.f<0){b.f=1;b.x=46+Math.random()*108}s+=`<circle cx="${b.x.toFixed(1)}" cy="${(y+5+b.f*(h-8)).toFixed(1)}" r="${b.r.toFixed(1)}"/>`}
+  $("lbSbub").innerHTML=s;
+}
+
+/* microrganismi */
+const cv=$("lbScv"),cx=cv.getContext("2d");let W=0,H=0,DP=1,cells=[];
+function misura(){const w=cv.clientWidth;if(!w)return;W=w;H=Math.round(w*7/21);DP=Math.min(2,devicePixelRatio||1);cv.width=W*DP;cv.height=H*DP;cv.style.height=H+"px";micro(0)}
+new ResizeObserver(misura).observe(cv);
+const quanti=(v,cap,lo,hi,max)=>{const c=v*cap;if(c<10**lo)return 0;return Math.round(Math.min(1,(Math.log10(c)-lo)/(hi-lo))*max)};
+function popolazione(){
+  const want={y:S?quanti(S.Y,5e7,3,7.7,22):0,yb:S?quanti(S.B,5e7,3,7.7,22):0,b:S?quanti(S.L,2e9,3,9.3,55):0,c:S?quanti(S.C,1e9,3,9,40):0};
+  for(const t in want){
+    const have=cells.filter(c=>c.t===t);
+    for(let i=have.length;i<want[t];i++)cells.push({t,x:Math.random()*W,y:Math.random()*H,r:Math.random()*6.3,ph:Math.random()*6.3,s:.7+Math.random()*.6,n:1+Math.floor(Math.random()*(t==="c"?5:3)),bud:Math.random()});
+    let extra=have.length-want[t];if(extra>0)cells=cells.filter(c=>c.t!==t||extra--<=0);
+  }
+}
+function micro(dt){
+  if(!W)return;popolazione();
+  cx.setTransform(DP,0,0,DP,0,0);
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#155664");g.addColorStop(1,"#082a33");cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  const u=W/150,mot=RM.matches?0:(run?1:.25),act=S?Math.min(1,S.g||0):0;
+  for(const c of cells){
+    c.ph+=dt*mot;c.x+=Math.sin(c.ph*1.3)*.3*mot;c.y+=Math.cos(c.ph*1.1)*.25*mot;c.r+=(c.t==="y"||c.t==="yb"?.05:.2)*dt*mot*Math.sin(c.ph);
+    if(c.x<-20)c.x=W+10;if(c.x>W+20)c.x=-10;if(c.y<-20)c.y=H+10;if(c.y>H+20)c.y=-10;
+    if(c.t==="y"||c.t==="yb"){
+      const a=4*u*c.s,b=3.1*u*c.s;cx.beginPath();cx.ellipse(c.x,c.y,a,b,c.r,0,7);cx.fillStyle=c.t==="y"?"rgba(236,220,171,.92)":"rgba(242,184,74,.92)";cx.fill();cx.strokeStyle="rgba(255,250,225,.85)";cx.lineWidth=1.1;cx.stroke();
+      if(c.bud<.2+act*.6){const k=.35+.25*Math.sin(c.ph*.4+1),bx=c.x+Math.cos(c.r)*a*(1+k*.55),by=c.y+Math.sin(c.r)*a*(1+k*.55);cx.beginPath();cx.ellipse(bx,by,a*k,b*k,c.r,0,7);cx.fill();cx.stroke()}
+    }else{
+      cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.fillStyle=c.t==="b"?"rgba(160,230,190,.85)":"rgba(240,160,180,.85)";cx.strokeStyle="rgba(230,255,240,.6)";cx.lineWidth=.7;
+      const l=c.t==="b"?3.2*u*c.s:1.1*u,w=c.t==="b"?.8*u:1.1*u;
+      for(let k=0;k<c.n;k++){const ox=(k-(c.n-1)/2)*(c.t==="b"?l+w:w*2.1);cx.beginPath();if(c.t==="c")cx.arc(ox,0,w,0,7);else if(cx.roundRect)cx.roundRect(ox-l/2,-w,l,w*2,w);else cx.rect(ox-l/2,-w,l,w*2);cx.fill();cx.stroke()}
+      cx.restore();
+    }
+  }
+  if(!S){cx.fillStyle="rgba(230,250,252,.85)";cx.font="600 15px Barlow,sans-serif";cx.textAlign="center";cx.fillText("Premi Avvia: per ora ci sono solo farina e acqua",W/2,H/2)}
+}
+
+/* grafico */
+const ch=$("lbSch"),gx=ch.getContext("2d");
+/* le variabili con light-dark() vanno lette già risolte, da un elemento */
+const probe=document.createElement("i");probe.hidden=true;$("lbSim").append(probe);
+const colore=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+function grafico(){
+  const w=ch.clientWidth,h=ch.clientHeight;if(!w)return;const dp=Math.min(2,devicePixelRatio||1);
+  if(ch.width!==w*dp||ch.height!==h*dp){ch.width=w*dp;ch.height=h*dp}
+  gx.setTransform(dp,0,0,dp,0,0);gx.clearRect(0,0,w,h);
+  const ink=colore("--mute"),gr=colore("--green"),rd=colore("--red"),ln=colore("--line");
+  const L=34,R=34,T=8,B=20,pw=w-L-R,ph=h-T-B,end=Math.max(72,S?S.h:0),x=t=>L+t/end*pw,yv=v=>T+ph-(v-1)/2.4*ph,yp=p=>T+(6.4-p)/3*ph;
+  gx.font="12px Barlow,sans-serif";gx.fillStyle=ink;gx.strokeStyle=ln;gx.lineWidth=1;
+  for(const v of[1,2,3]){gx.beginPath();gx.moveTo(L,yv(v));gx.lineTo(L+pw,yv(v));gx.stroke();gx.textAlign="right";gx.fillText("×"+v,L-5,yv(v)+4)}
+  gx.textAlign="left";for(const p of[4,5,6])gx.fillText(String(p),L+pw+5,yp(p)+4);
+  const step=end>24*10?48:24;gx.textAlign="center";
+  for(let t=0;t<=end;t+=step){const d=giorno(t);gx.fillText("g"+d,x(t),h-5)}
+  if(!hist.length)return;
+  gx.strokeStyle=ink;gx.globalAlpha=.5;for(const c of S.cyc){gx.beginPath();gx.moveTo(x(c.h),T);gx.lineTo(x(c.h),T+ph);gx.stroke()}gx.globalAlpha=1;
+  const linea=(f,col)=>{gx.strokeStyle=col;gx.lineWidth=2;gx.beginPath();hist.forEach((p,i)=>{const X=x(p[0]),Y=f(p);i?gx.lineTo(X,Y):gx.moveTo(X,Y)});gx.stroke()};
+  linea(p=>yp(p[2]),rd);linea(p=>yv(Math.min(3.4,p[1])),gr);
+}
+
+/* stato a schermo */
+function mostra(){
+  if(!S){$("lbSclock").textContent="Pronto a partire";barattolo();return}
+  $("lbSclock").textContent=orologio(S.h).txt;
+  const [f,d]=fase();$("lbSfase").textContent=f;$("lbSfase").classList.toggle("ok",!!S.mat&&!S.muffa);$("lbSdesc").textContent=d;
+  $("lbSv").textContent="×"+n1(S.V);$("lbSph").textContent=n1(simPH(S));
+  $("lbSy").textContent=cell(S.Y*5e7+S.B*5e7);$("lbSl").textContent=cell(S.L*2e9);
+  $("lbSfood").style.width=Math.min(100,S.S*100)+"%";$("lbSodor").textContent=odore();
+  const p=prossimo();$("lbSnext").textContent=p==null?"quando premi «Rinfresca adesso»":`tra ${n1(p-S.h,1)} h`;
+  grafico();
+}
+function avanza(ore){
+  const passo=.1;acc+=ore;
+  while(acc>=passo&&S&&!S.muffa){
+    acc-=passo;const p=prossimo();
+    if(p!=null&&S.h+passo>=p-1e-9){simPasso(S,Math.max(0,p-S.h));rinfresca(true)}else simPasso(S,passo);
+    if(S.h-(hist.length?hist[hist.length-1][0]:-1)>=.5)hist.push([+S.h.toFixed(1),+S.V.toFixed(3),+simPH(S).toFixed(2)]);
+    eventi();
+    if(S.h>=30*24){nota("Trenta giorni simulati: la simulazione si ferma qui. Premi Ricomincia per provare altre impostazioni.");ferma();break}
+  }
+}
+function ciclo(t){
+  const dt=Math.min(.1,(t-last)/1000||0);last=t;
+  if(run&&S){avanza(dt*+$("lbSvel").value);mostra();if(t-saveT>4000){saveT=t;salva()}}
+  bolle(dt);micro(dt);
+  if(run||vis)requestAnimationFrame(ciclo);else anim=false;
+}
+let vis=false,anim=false;
+function anima(){if(!anim&&(run||vis)){anim=true;last=performance.now();requestAnimationFrame(ciclo)}}
+new IntersectionObserver(es=>{vis=es[0].isIntersecting;anima()}).observe($("lbSim"));
+
+function blocca(on){["lbSinn","lbSfar","lbSora"].forEach(id=>$(id).disabled=on);$("lbSrin").disabled=!on;$("lbSskip").disabled=!on;$("lbSreset").disabled=!on}
+function ferma(){run=false;$("lbSgo").textContent=S&&!S.muffa&&S.h<30*24?"▶ Riprendi":"▶ Avvia";$("lbSgo").disabled=!!(S&&(S.muffa||S.h>=30*24));salva()}
+function avvia(){
+  if(!S){
+    const o=opt(),[hh,mm]=($("lbSora").value||"08:00").split(":").map(Number);ora0=(hh||0)*60+(mm||0);
+    S=simNuovo(o);hist=[[0,1,+simPH(S).toFixed(2)]];log=[];fl={};acc=0;blocca(true);
+    nota(`${nome()} nasce: farina ${$("lbSfar").selectedOptions[0].text.toLowerCase()} e acqua in parti uguali, innesco: ${INNN[o.inn]}, ${o.T} °C.`);
+  }
+  run=true;$("lbSgo").textContent="⏸ Pausa";anima();
+}
+$("lbSgo").addEventListener("click",()=>{if(run)ferma();else avvia()});
+$("lbSrin").addEventListener("click",()=>{if(!S||S.muffa)return;rinfresca(false);mostra();salva()});
+$("lbSskip").addEventListener("click",()=>{if(!S||S.muffa)return;avanza(12);mostra();salva()});
+let resetArm=0;
+$("lbSreset").addEventListener("click",()=>{
+  if(Date.now()-resetArm>5000){resetArm=Date.now();$("lbSreset").textContent="Sicuro? Premi di nuovo";setTimeout(()=>{$("lbSreset").textContent="Ricomincia"},5000);return}
+  resetArm=0;$("lbSreset").textContent="Ricomincia";run=false;S=null;hist=[];log=[];bubs=[];cells=[];disegnaLog();blocca(false);$("lbSgo").disabled=false;$("lbSgo").textContent="▶ Avvia";
+  $("lbSfase").textContent="Premi Avvia";$("lbSfase").classList.remove("ok");$("lbSdesc").textContent="Il barattolo contiene farina e acqua. Nella farina ci sono già, in piccolo numero, i lieviti e i batteri che diventeranno il licoli.";
+  ["lbSv","lbSph","lbSy","lbSl"].forEach(id=>$(id).textContent="–");$("lbSodor").textContent="farina";$("lbSnext").textContent="–";$("lbSfood").style.width="100%";
+  try{localStorage.removeItem(KEY)}catch{}daSopra();mostra();grafico();micro(0);
+});
+/* impostazioni che si possono cambiare mentre va */
+$("lbST").addEventListener("input",()=>{tempOut();if(S){S.o.T=+$("lbST").value;mostra()}});
+["lbSR","lbSint","lbSauto"].forEach(id=>$(id).addEventListener("change",()=>{if(S){const o=opt();S.o.R=o.R;S.o.int=o.int;S.o.auto=o.auto;mostra();salva()}}));
+$("lbSnome").addEventListener("input",salva);
+
+/* salvataggio della simulazione (chiave separata dal diario) */
+function salva(){
+  try{if(!S){localStorage.removeItem(KEY);return}
+    const {ev,...s}=S;localStorage.setItem(KEY,JSON.stringify({v:1,s,hist:hist.slice(-3000),log:log.slice(0,120),fl,ora0,nome:$("lbSnome").value.trim().slice(0,40),far:$("lbSfar").value,ora:$("lbSora").value,vel:$("lbSvel").value}))}catch{}
+}
+function riprendi(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d||d.v!==1||!d.s||typeof d.s.h!=="number")return false;
+    S=d.s;S.ev=[];hist=Array.isArray(d.hist)?d.hist:[];log=Array.isArray(d.log)?d.log.filter(x=>x&&typeof x.t==="string"):[];fl=d.fl||{};ora0=+d.ora0||480;
+    $("lbSnome").value=String(d.nome||"");$("lbSinn").value=S.o.inn;$("lbSfar").value=S.o.far;$("lbSR").value=String(S.o.R);$("lbSint").value=String(S.o.int);$("lbSauto").checked=!!S.o.auto;$("lbST").value=S.o.T;$("lbSora").value=d.ora||"08:00";if(d.vel)$("lbSvel").value=d.vel;tempOut();
+    blocca(true);disegnaLog();ferma();return true}catch{S=null;return false}
+}
+if(!riprendi())daSopra();
+mostra();misura();anima();
+}
+</script>
 </section>
 
 <section id="lbCome" class="lbcome" aria-labelledby="lbComeH">
@@ -1017,6 +1400,7 @@ calc();
         <li><b>Calcola il rinfresco.</b> Il calcolatore moltiplica: con rapporto 1:R:R e idratazione H, la farina è R volte il licoli e l'acqua è la farina per H/100. In modalità “Mi serve una quantità” fa il contrario: divide il totale per 1 + R + R×H/100 per trovare quanto licoli tenere.</li>
         <li><b>Annota.</b> Nel diario ci sono due tipi di voce: <b>rinfresco</b> (grammi di licoli, farina e acqua, temperatura, farina usata) e <b>osservazione</b> (quanto è cresciuto, odore, liquido, note). Con “Prendi i numeri dal calcolatore” i grammi si copiano da soli.</li>
         <li><b>Guardalo al microscopio.</b> L'animazione usa gli stessi dati: con i giorni crescono i lieviti; dopo ogni rinfresco l'attività (e quindi le bolle di CO₂) sale fino a un culmine e poi cala. Il culmine arriva prima quando il licoli è maturo; nei giorni 2–3 della partenza con farina mostra il falso avvio, e con il lievito di birra i lieviti ci sono da subito. È un'illustrazione, non una misura.</li>
+        <li><b>Provalo prima in virtuale.</b> Nel riquadro “Il licoli virtuale” premi Avvia: parte un licoli simulato con il nome, l'innesco, la farina, la temperatura e il rapporto che hai messo sopra, a tempo accelerato. Puoi scegliere ogni quante ore e a che ora rinfrescare, lasciar fare i rinfreschi da soli o farli tu, cambiare la temperatura mentre va e vedere che cosa succede se lo dimentichi.</li>
         <li><b>Leggi i progressi.</b> Il giorno si conta dal calendario a partire dalla prima voce (il giorno della prima voce è il giorno 1). Per ogni osservazione la pagina calcola quante ore sono passate dall'ultimo rinfresco: così vedi se raddoppia in 6–8 ore. Il barattolo disegna l'ultima crescita annotata rispetto all'elastico, e il conto “ultimo rinfresco … fa” si aggiorna ogni 30 secondi.</li>
       </ol>
     </div>
@@ -1024,6 +1408,7 @@ calc();
       <h3>Il salvataggio</h3>
       <ul>
         <li><b>Dove:</b> nome, innesco scelto e diario si salvano da soli a ogni modifica nella memoria del browser (localStorage), sotto la voce “lab-licoli-v1”. Non serve premere “salva”.</li>
+        <li><b>Il licoli virtuale</b> ha una memoria sua (voce “lab-licoli-sim-v1”): se chiudi la pagina lo ritrovi in pausa dove l'avevi lasciato. Non scrive niente nel diario e “Ricomincia” cancella solo lui.</li>
         <li><b>Chi li vede:</b> solo tu, su quel browser e quel dispositivo. Non vengono inviati a nessun server, nemmeno a me: il sito non ha un database.</li>
         <li><b>Quando si perdono:</b> se cancelli i dati di navigazione del sito, se usi la finestra in incognito, o se cambi browser o dispositivo. Il Laboratorio dentro Claude e quello su aloneorso.github.io hanno memorie separate.</li>
         <li><b>I tuoi fermenti:</b> “Salva il fermento” lo mette nella lista dei fermenti di questo browser (voce “lab-licoli-archivio”); da lì lo riapri con “Apri”, e “Nuovo fermento” ne comincia un altro tenendo il primo in lista.</li>
