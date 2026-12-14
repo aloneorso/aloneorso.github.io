@@ -37,6 +37,10 @@ cubo = uno(r'<script data-own>\s*\{\s*const g=id=>document\.getElementById\(id\)
 pagine = pagine.replace('href="#ricettario"', 'href="ricettario/"').replace('href="#tabelle"', 'href="tabelle/"').replace('href="#laboratorio"', 'href="laboratorio/"').replace('href="#glossario"', 'href="glossario/"')
 home_hl = home_hl.replace(' data-view="home"', "")
 pagine = pagine.replace(' data-view="home"', "")
+# "Il mio ricettario" è solo sul sito (non nell'artifact): la sua scheda si aggiunge qui, prima delle Tabelle.
+MIO = '<a class="pg" href="mioricettario/"><h3>Il mio ricettario</h3><p>Il tuo ricettario personale, salvato solo sul tuo dispositivo: incolla una ricetta e diventa una scheda con ingredienti a blocchi e cottura in evidenza. Import ed export Excel, stampa.</p></a>'
+if 'href="mioricettario/"' not in pagine:
+    pagine = pagine.replace('<a class="pg" href="tabelle/">', MIO + '\n    <a class="pg" href="tabelle/">', 1)
 gusto = gusto.replace(' data-view="home"', "")
 cubo = cubo.replace("<script data-own>", "<script>")
 
@@ -67,7 +71,7 @@ html = f"""<!DOCTYPE html>
   {home_hl}
   {logo}
 </div></header>
-<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="tabelle/">Tabelle merceologiche</a><a href="laboratorio/">Laboratorio</a><a href="glossario/">Glossario</a></div></nav>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="./" aria-current="page">Home</a><a href="ricettario/">Ricettario</a><a href="mioricettario/">Il mio ricettario</a><a href="tabelle/">Tabelle merceologiche</a><a href="laboratorio/">Laboratorio</a><a href="glossario/">Glossario</a></div></nav>
 {dlt}
 {pagine}
 {gusto}
