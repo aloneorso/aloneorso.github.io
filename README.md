@@ -14,3 +14,6 @@ Sito personale di alone.orso: https://aloneorso.github.io
 Per una nuova pagina: una cartella `nome/index.html`, un link nella barra `.nav` e una scheda `.pg` in "Le pagine" (in Claude e qui).
 
 App installabile (PWA): `manifest.webmanifest`, `sw.js` e le icone in `icone/` fanno installare il sito sul telefono e lo fanno funzionare offline. Le righe per l'`<head>` stanno in `pwa.py` e i build le aggiungono da soli; una pagina nuova le deve avere e va aggiunta all'elenco `PAGINE` in `sw.js`. Se si cambia il modo di salvare (non le pagine), si alza `VERSIONE` in `sw.js`.
+
+Gradi e date: `unita.js` (caricato dalle righe di `pwa.py`, e nel Ricettario dopo la password da `build.py`) mette nella barra il pulsante ⚙ per scegliere °C o °F e il formato delle date (gg/mm/aaaa predefinito, mm/gg/aaaa, aaaa-mm-gg). La scelta resta sul dispositivo (localStorage "aloneorso-unita-v1"). Le pagine continuano a scrivere in °C e in date italiane: lo script converte ciò che si vede, i campi numerici con etichetta in °C e i campi data/ora. Le differenze di temperatura ("ogni 8 °C") si convertono solo ×1,8: se una frase nuova ne ha una diversa, va aggiunta a `PRIMA_DELTA`/`DOPO_DELTA`.
+
