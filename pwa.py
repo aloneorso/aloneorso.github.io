@@ -11,4 +11,5 @@ HEAD_PWA = """<link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="alone.orso">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>"""
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
+<script src="/unita.js" defer></script>"""

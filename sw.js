@@ -7,7 +7,7 @@
 const VERSIONE = "aloneorso-v1";
 const PAGINE = [
   "/", "/ricettario/", "/mioricettario/", "/tabelle/", "/laboratorio/", "/glossario/",
-  "/tabelle/alimenti.json", "/manifest.webmanifest",
+  "/tabelle/alimenti.json", "/manifest.webmanifest", "/unita.js",
   "/icone/icona.svg", "/icone/icona-192.png", "/icone/icona-512.png", "/icone/favicon-32.png", "/icone/apple-touch-icon.png"
 ];
 const ESTERNI = [
