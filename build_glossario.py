@@ -34,7 +34,7 @@ html = f"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 {HEAD_PWA}
 <title>Glossario di cucina · alone.orso</title>
-<meta name="description" content="Glossario di cucina di alone.orso: cotture, tagli, impasti e lievitazione, pasticceria, salse e fondi, scienza del gusto. Oltre 120 termini tecnici spiegati in poche righe, con ricerca.">
+<meta name="description" content="Glossario di cucina di alone.orso: cotture, tagli, impasti e lievitazione, pasticceria, salse e fondi, scienza del gusto, cucina moderna (sferificazione, spume, azoto liquido) e ingredienti tecnici (xantana, agar, alginato, Mycryo, pectina), con confetture e prova del piattino. 167 termini tecnici spiegati in poche righe, con ricerca.">
 <style>:root{{box-sizing:border-box}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 {fonts}
 {stile}
