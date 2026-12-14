@@ -9,3 +9,5 @@ Sito personale di alone.orso: https://aloneorso.github.io
 - `laboratorio/` — il Laboratorio, pubblico: enzimi della panificazione, lieviti e batteri lattici, lievito di birra con convertitore, biga, poolish, lievito madre e licoli, e la guida per far nascere il proprio licoli con calcolatore dei rinfreschi e diario (salvato solo nel browser di chi lo usa). Si genera con `python3 build_laboratorio.py PAGINA.html`.
 
 Per una nuova pagina: una cartella `nome/index.html`, un link nella barra `.nav` e una scheda `.pg` in "Le pagine" (in Claude e qui).
+
+App installabile (PWA): `manifest.webmanifest`, `sw.js` e le icone in `icone/` fanno installare il sito sul telefono e lo fanno funzionare offline. Le righe per l'`<head>` stanno in `pwa.py` e i build le aggiungono da soli; una pagina nuova le deve avere e va aggiunta all'elenco `PAGINE` in `sw.js`. Se si cambia il modo di salvare (non le pagine), si alza `VERSIONE` in `sw.js`.
