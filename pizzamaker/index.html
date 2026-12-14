@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1d3f6e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14294a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icone/icona.svg" type="image/svg+xml">
+<link rel="icon" href="/icone/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="alone.orso">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
+<script src="/unita.js" defer></script>
+<title>Mettiti alla prova come pizza maker · alone.orso</title>
+<meta name="description" content="Il minigioco del pizza maker: ti arriva una comanda con un impasto sbagliato (farina, acqua, lievito, frigo, sale, cottura) e devi rimetterlo a posto. Tre livelli, punteggio e la spiegazione di ogni errore.">
+<style>:root{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@800&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE giocoso, da sagra della pizza
+   IDEA la comanda appesa al passe, ma sbagliata: tu sei il pizzaiolo che la rimette a posto prima di infornare
+   PICTURE la pala con la pizza che gira, coriandoli quando la pizza riesce
+   COLOUR pomodoro, basilico, mozzarella e giallo fiamma: stacca apposta dal blu serio del Laboratorio
+   TYPE Lilita One per i titoli di gioco, Barlow per il resto
+   LAYOUT laptop: comanda a sinistra, forno (esito) a destra; telefono: una colonna */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf2,#171311);--ink:light-dark(#1d1410,#f6efe6);--mute:light-dark(#6a5a50,#b5a79b);--line:light-dark(#ecdccb,#3a302a);--panel:light-dark(#ffffff,#221c18);--tom:light-dark(#d7372a,#ff6b57);--bas:light-dark(#1f8a43,#5fd38a);--che:#ffd34d;--fire:#ff8a1f;--red:var(--tom)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One","Barlow Condensed",sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{color:#fff;padding-block:22px 18px;background:
+ radial-gradient(circle at 12% 30%,rgba(255,211,77,.35) 0 6px,transparent 7px) 0 0/90px 70px,
+ radial-gradient(circle at 60% 70%,rgba(255,255,255,.22) 0 4px,transparent 5px) 0 0/70px 60px,
+ linear-gradient(115deg,#c62f22 0%,#e2492d 45%,#f08a24 100%)}
+header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.hl{flex:1 1 320px;display:flex;gap:16px;align-items:center}
+.hl h1{font-size:clamp(32px,5vw,52px);text-shadow:0 3px 0 rgba(0,0,0,.22)}
+.hl p{margin:6px 0 0;max-width:56ch;opacity:.95;font-size:17px}
+.badge{display:inline-block;background:var(--che);color:#3b2600;font:400 15px "Lilita One",sans-serif;letter-spacing:.08em;padding:3px 12px;border-radius:99px;transform:rotate(-4deg);margin-bottom:6px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.spin{width:92px;height:92px;flex:none;animation:gira 14s linear infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:520px){.spin{width:64px;height:64px}}
+.logo{display:flex;align-items:center;gap:12px;background:#0b0f14;border-radius:14px;padding:10px 18px 10px 12px;flex:none}
+.logo svg{width:76px;height:69px;display:block}
+.wm{font:800 24px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.5px;display:flex;align-items:center;white-space:nowrap}
+.wm i{display:block;width:10px;height:22px;background:#39ff88;margin-left:4px}
+@media(max-width:480px){.logo svg{width:56px;height:51px}.wm{font-size:19px}.wm i{height:18px;width:8px}}
+.nav.band{background:#0b0f14;padding-block:0}
+.nav .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:4px}
+.nav a{color:#f1f4f7;text-decoration:none;font:600 16px Barlow,sans-serif;min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-bottom:3px solid transparent}
+.nav a:hover{color:#39ff88}.nav a[aria-current=page]{border-bottom-color:#39ff88}
+.nav a:focus-visible{outline:3px solid #39ff88;outline-offset:-3px}
+main{max-width:1240px;margin:auto}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px}
+button{font:600 16px Barlow,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--tom);border-color:var(--tom);color:#fff;font:400 22px "Lilita One",sans-serif;letter-spacing:.03em;min-height:56px;padding:0 26px;box-shadow:0 4px 0 #7d1b12;transition:transform .08s}
+button.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7d1b12}
+.f{display:block;font-weight:600;font-size:15px;margin-bottom:12px;position:relative}
+.f small{font-weight:400;color:var(--mute);display:block}
+.f input,.f select{display:block;width:100%;margin-top:4px;font:17px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 10px;min-height:46px}
+.f input[readonly]{background:transparent;border-style:dashed;color:var(--mute)}
+.two{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(10em,1fr))}
+.lead{max-width:70ch;font-size:18px;margin:0 0 18px}
+
+/* schermata iniziale */
+.lv{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:18px 0}
+.lv button{display:block;text-align:left;min-height:0;padding:18px;border-radius:18px;border:3px solid var(--line);background:var(--panel);position:relative}
+.lv button h3{font-size:28px;margin:6px 0}
+.lv button p{margin:0;font-weight:400;font-size:15px;color:var(--mute)}
+.lv button .em{font-size:40px;line-height:1}
+.lv button .best{display:block;margin-top:10px;font:400 15px "Lilita One",sans-serif;color:var(--bas)}
+.lv button[aria-pressed=true]{border-color:var(--tom);box-shadow:0 0 0 4px color-mix(in srgb,var(--tom) 25%,transparent);transform:rotate(-.6deg)}
+.rules{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));list-style:none;padding:0;margin:0 0 20px}
+.rules li{background:var(--panel);border:2px dashed var(--line);border-radius:14px;padding:12px 14px}
+.rules b{font:400 19px "Lilita One",sans-serif;color:var(--tom);display:block}
+
+/* tabellone */
+.board{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:18px}
+.board .t{background:#1d1410;color:#fff;border-radius:14px;padding:8px 16px;display:flex;flex-direction:column;justify-content:center;min-width:110px}
+.board .t span{font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.08em}
+.board .t b{font:400 30px/1 "Lilita One",sans-serif;color:var(--che);font-variant-numeric:tabular-nums}
+.board .t.pt b{color:#5fd38a}
+.board .sp{flex:1}
+.pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:400 clamp(40px,9vw,90px) "Lilita One",sans-serif;color:var(--che);text-shadow:0 4px 0 #7d1b12,0 0 30px rgba(0,0,0,.35);pointer-events:none;z-index:30;animation:pop 1.6s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.game{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.game{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+
+/* la comanda */
+.ticket{background:light-dark(#fffef8,#26201b);border-radius:6px 6px 0 0;padding:22px 20px 34px;position:relative;box-shadow:0 10px 24px rgba(60,30,10,.16);border-top:8px solid var(--fire);
+ -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/22px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/22px 100%}
+.ticket h2{font-size:30px;color:var(--tom)}
+.ticket .sub{margin:2px 0 14px;color:var(--mute);font-weight:600}
+.ticket fieldset{border:0;border-top:2px dotted var(--line);margin:8px 0 0;padding:12px 0 0}
+.ticket legend{font:400 20px "Lilita One",sans-serif;color:var(--bas);padding-right:8px}
+.f.sus>input,.f.sus>select{border-color:var(--fire);box-shadow:0 0 0 3px rgba(255,138,31,.35)}
+.f.sus::after{content:"🔍 qui c'è qualcosa che non va";position:absolute;right:0;top:0;font-size:12px;font-weight:700;background:var(--che);color:#3b2600;border-radius:99px;padding:1px 8px;animation:bal 1s ease-in-out infinite alternate}
+@keyframes bal{to{transform:translateY(-2px)}}
+.f.chg>input,.f.chg>select{border-color:var(--bas)}
+.pct{font-weight:400;color:var(--mute);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+
+/* il forno: esito */
+.oven{position:relative;overflow:hidden}
+.oven h2{font-size:30px}
+.wait{display:grid;place-items:center;text-align:center;min-height:240px;color:var(--mute)}
+.wait .big{font-size:70px;line-height:1}
+.verdict{border-radius:14px;padding:14px 16px;color:#fff;margin:10px 0 14px}
+.verdict h3{font-size:30px}
+.verdict p{margin:4px 0 0}
+.verdict.ok{background:linear-gradient(120deg,#1f8a43,#4cb86a)}
+.verdict.mid{background:linear-gradient(120deg,#b06a00,#e6a400)}
+.verdict.ko{background:linear-gradient(120deg,#a8261b,#d7372a)}
+.errs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.errs li{border-radius:12px;padding:12px 14px;border:2px solid var(--line);background:var(--bg)}
+.errs li.ok{border-color:var(--bas)}
+.errs li.ko{border-color:var(--tom)}
+.errs h4{margin:0 0 4px;font:400 19px "Lilita One",sans-serif}
+.errs li.ok h4{color:var(--bas)}.errs li.ko h4{color:var(--tom)}
+.errs p{margin:4px 0 0;font-size:15px}
+.dove{display:block;margin-top:6px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--che) 35%,transparent);font-size:15px}
+.calc{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.calc li{position:relative;padding:6px 10px 6px 30px;border-radius:8px;font-size:15px}
+.calc li::before{content:"";position:absolute;left:10px;top:.8em;width:12px;height:12px;border-radius:50%}
+.calc li.r{background:rgba(214,48,49,.14)}.calc li.r::before{background:#d63031}
+.calc li.y{background:rgba(230,170,0,.17)}.calc li.y::before{background:#e6aa00}
+.calc li.g{background:rgba(39,174,96,.13)}.calc li.g::before{background:#27ae60}
+.calc .dove{background:transparent;padding:2px 0 0;margin:0;font-weight:600}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+details.cg{margin-top:14px}details.cg summary{cursor:pointer;font-weight:700}
+.cg table{border-collapse:collapse;width:100%;margin-top:6px;font-size:15px}
+.cg th,.cg td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.cg td.x{color:var(--tom);font-weight:700}
+
+/* fine partita */
+.end{text-align:center;padding:30px 18px}
+.end .big{font:400 clamp(60px,12vw,120px)/1 "Lilita One",sans-serif;color:var(--tom);text-shadow:0 5px 0 color-mix(in srgb,var(--tom) 30%,transparent)}
+.end h2{font-size:38px;margin:10px 0}
+.stars{font-size:46px;letter-spacing:6px}
+.note{color:var(--mute);font-size:14px;max-width:75ch}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+iframe#motore{position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0;visibility:hidden}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <div class="hl">
+    <svg class="spin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#f2b45a"/><circle cx="50" cy="50" r="41" fill="#d7372a"/><g fill="#fff4dc"><circle cx="35" cy="34" r="8"/><circle cx="64" cy="40" r="9"/><circle cx="44" cy="64" r="9"/><circle cx="68" cy="66" r="6"/><circle cx="28" cy="56" r="5"/></g><g fill="#1f8a43"><ellipse cx="52" cy="28" rx="6" ry="3" transform="rotate(-30 52 28)"/><ellipse cx="57" cy="57" rx="6" ry="3" transform="rotate(40 57 57)"/><ellipse cx="33" cy="72" rx="5" ry="2.6" transform="rotate(10 33 72)"/></g></svg>
+    <div><span class="badge">MINIGIOCO</span><h1>Mettiti alla prova come pizza maker</h1><p>È un gioco! Ti arriva una comanda con l'impasto sbagliato: trova gli errori, rimettilo a posto e inforna. Più errori sistemi, più punti fai.</p></div>
+  </div>
+  <div class="logo" role="img" aria-label="Logo alone.orso: orso con cappello da cuoco">
+   <svg viewBox="40 50 320 290" aria-hidden="true"><circle cx="105" cy="162" r="38" fill="#151c24" stroke="#39ff88" stroke-width="5"/><circle cx="295" cy="162" r="38" fill="#151c24" stroke="#39ff88" stroke-width="5"/><circle cx="105" cy="162" r="17" fill="#39ff88" fill-opacity=".25"/><circle cx="295" cy="162" r="17" fill="#39ff88" fill-opacity=".25"/><ellipse cx="200" cy="232" rx="118" ry="104" fill="#151c24" stroke="#39ff88" stroke-width="5"/><ellipse cx="200" cy="274" rx="54" ry="40" fill="#1d2630" stroke="#39ff88" stroke-width="3"/><path d="M146 204 L170 218 L146 232" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M232 233 L260 233" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="round"/><ellipse cx="200" cy="254" rx="17" ry="12" fill="#39ff88"/><path d="M200 266 L200 278 M200 278 Q186 292 172 281 M200 278 Q214 292 228 281" fill="none" stroke="#39ff88" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="152" cy="108" r="28" fill="#f1f4f7"/><circle cx="248" cy="108" r="28" fill="#f1f4f7"/><circle cx="200" cy="92" r="36" fill="#f1f4f7"/><rect x="150" y="108" width="100" height="42" rx="6" fill="#f1f4f7"/><rect x="148" y="140" width="104" height="16" rx="5" fill="#cfd6dd"/><path d="M176 118 L176 140 M200 118 L200 140 M224 118 L224 140" stroke="#cfd6dd" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+   <span class="wm"><span style="color:#f1f4f7">alone</span><span style="color:#39ff88">.orso</span><i></i></span>
+  </div>
+</div></header>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="../mioricettario/">Il mio ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="../laboratorio/">Laboratorio</a><a href="../glossario/">Glossario</a><a href="./" aria-current="page">Pizza maker</a></div></nav>
+
+<main class="band">
+  <!-- schermata iniziale -->
+  <section id="start" aria-labelledby="stH">
+    <h2 id="stH" style="font-size:34px;color:var(--tom)">Pronto a sporcarti le mani di farina?</h2>
+    <p class="lead">Ogni partita sono <b>5 comande</b>. In ognuna c'è un impasto che non va: la farina sbagliata, troppa acqua, l'acqua bollente, il lievito a caso, il frigo che non torna, il sale, il forno… Correggi i campi della comanda e premi <b>Inforna!</b> Il giudice è lo stesso calcolatore di impasti del <a href="../laboratorio/#lbImp">Laboratorio</a>.</p>
+    <ul class="rules">
+      <li><b>+100 punti</b> per ogni errore sistemato</li>
+      <li><b>+50 di bonus</b> se la pizza esce perfetta, tutta in verde</li>
+      <li><b>−25</b> per ogni nuovo rosso che combini toccando quello che andava bene</li>
+      <li><b>−40</b> per ogni aiutino 🔍</li>
+    </ul>
+    <h3 style="font-size:26px">Scegli il livello</h3>
+    <div class="lv" role="group" aria-label="Livello">
+      <button type="button" data-lv="0" aria-pressed="true"><span class="em">🍅</span><h3>Apprendista</h3><p>Un errore per comanda, e ti diciamo dove guardare. Punti ×1.</p><span class="best" data-best="0"></span></button>
+      <button type="button" data-lv="1" aria-pressed="false"><span class="em">🧀</span><h3>Pizzaiolo</h3><p>Due errori per comanda, nessun indizio. Punti ×1,5.</p><span class="best" data-best="1"></span></button>
+      <button type="button" data-lv="2" aria-pressed="false"><span class="em">🔥</span><h3>Maestro</h3><p>Tre errori, anche quelli sottili, appena al limite. Punti ×2.</p><span class="best" data-best="2"></span></button>
+    </div>
+    <div class="acts"><button type="button" class="go" id="play">Si gioca! 🍕</button><span class="note" id="ldSt" role="status">Accendo il forno (carico il calcolatore)…</span></div>
+  </section>
+
+  <!-- partita -->
+  <section id="game" hidden aria-label="Partita">
+    <div class="board" aria-live="polite">
+      <div class="t"><span>Comanda</span><b id="bR">1/5</b></div>
+      <div class="t pt"><span>Punti</span><b id="bP">0</b></div>
+      <div class="t"><span>Livello</span><b id="bL">🍅</b></div>
+      <div class="sp"></div>
+      <button type="button" id="hint">🔍 Aiutino (−40)</button>
+      <button type="button" id="quit">Esci dalla partita</button>
+    </div>
+    <div class="game">
+      <form class="ticket" id="tk" onsubmit="return false" aria-labelledby="tkH">
+        <h2 id="tkH"></h2>
+        <p class="sub" id="tkS"></p>
+        <fieldset><legend>Ingredienti</legend>
+          <div class="two">
+            <label class="f" data-k="far">Farina<select id="gFar"></select></label>
+            <label class="f">Farina (g)<input id="gFg" readonly></label>
+          </div>
+          <div class="two">
+            <label class="f" data-k="idr">Acqua (g) <span class="pct" id="gAp"></span><input type="number" id="gAcq" min="0" max="20000" step="5" inputmode="numeric"></label>
+            <label class="f" data-k="sal">Sale (g) <span class="pct" id="gSp"></span><input type="number" id="gSal" min="0" max="2000" step="any" inputmode="decimal"></label>
+          </div>
+          <div class="two">
+            <label class="f" data-k="lie">Lievito<select id="gLt"><option value="fresco">di birra fresco</option><option value="attivo">di birra secco attivo</option><option value="istantaneo">di birra secco istantaneo</option></select></label>
+            <label class="f" data-k="lie">Lievito (g)<input type="number" id="gLg" min="0" max="500" step="any" inputmode="decimal"></label>
+          </div>
+          <label class="f" id="gOl" hidden>Olio (g)<input id="gOg" readonly></label>
+          <label class="f" data-k="acq">Acqua che usi<select id="gWt">
+            <option value="">alla temperatura consigliata dal calcolatore</option>
+            <option value="6">dal frigo (circa 6 °C)</option>
+            <option value="10">del rubinetto, d'inverno (circa 10 °C)</option>
+            <option value="20">del rubinetto, d'estate (circa 20 °C)</option>
+            <option value="amb">a temperatura ambiente</option>
+            <option value="30">tiepida (circa 30 °C)</option>
+            <option value="45">calda (circa 45 °C)</option>
+            <option value="80">quasi bollente (circa 80 °C)</option>
+          </select></label>
+        </fieldset>
+        <fieldset><legend>Lievitazione</legend>
+          <p class="sub" id="gMode" style="margin:0 0 8px"></p>
+          <div class="two">
+            <label class="f" data-k="caldo">Temperatura della stanza (°C)<input type="number" id="gT" min="5" max="45" step="1" inputmode="numeric"></label>
+            <label class="f" data-k="ore" id="gOreL">Ore a temperatura ambiente<input type="number" id="gOre" min="1" max="96" step="0.5" inputmode="decimal"></label>
+          </div>
+          <div class="two" id="gFrL">
+            <label class="f">Puntata fuori (ore)<input type="number" id="gF1" min="0" max="12" step="0.5" inputmode="decimal"></label>
+            <label class="f" data-k="frigo">In frigo (ore)<input type="number" id="gF2" min="0" max="120" step="1" inputmode="numeric"></label>
+            <label class="f" data-k="fuori">Fuori prima di cuocere (ore)<input type="number" id="gF3" min="0" max="12" step="0.5" inputmode="decimal"></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Cottura</legend>
+          <label class="f" data-k="cott">Come la cuoci<select id="gCk">
+            <option value="pzc">Forno di casa al massimo (250–280 °C), statico, su pietra o acciaio: 6–8 minuti a pizza</option>
+            <option value="pze">Fornetto elettrico per pizza a 400 °C: 60–90 secondi, girandola a metà</option>
+            <option value="teg">250 °C con la teglia sul fondo del forno 12 minuti, poi 6 minuti sul ripiano medio</option>
+            <option value="foc">230 °C, statico, sul ripiano basso: circa 22 minuti</option>
+            <option value="x180">180 °C ventilato, ripiano medio: 25 minuti</option>
+            <option value="x150">150 °C per 40 minuti, “così non si brucia”</option>
+            <option value="xmw">Microonde alla massima potenza: 4 minuti</option>
+          </select></label>
+        </fieldset>
+        <div class="acts"><button type="button" class="go" id="bake">Inforna! 🔥</button><button type="button" id="undo">Rimetti la comanda com'era</button></div>
+      </form>
+
+      <section class="panel oven" aria-labelledby="ovH" aria-live="polite">
+        <h2 id="ovH">Il forno</h2>
+        <div class="wait" id="ovW"><div><div class="big">🍕</div><p>Leggi la comanda, cambia i campi che non tornano e premi <b>Inforna!</b><br>Hai un solo tentativo per comanda.</p></div></div>
+        <div id="ovR" hidden></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- fine partita -->
+  <section id="end" hidden class="panel end" aria-labelledby="enH">
+    <div class="stars" id="enS"></div>
+    <div class="big" id="enP"></div>
+    <h2 id="enH"></h2>
+    <p id="enT"></p>
+    <div class="acts" style="justify-content:center"><button type="button" class="go" id="again">Un'altra partita! 🍕</button><button type="button" id="menu">Cambia livello</button></div>
+  </section>
+
+  <p class="note" style="margin-top:28px">Il gioco usa il calcolatore di impasti del Laboratorio, caricato di nascosto in questa pagina: gli passa la tua comanda e legge i suoi semafori rosso, giallo e verde. Le ricette del gioco sono a dosi medie per un forno di casa; il punteggio migliore di ogni livello resta solo in questo browser.</p>
+</main>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<iframe id="motore" src="../laboratorio/" title="Calcolatore di impasti (motore del gioco)" tabindex="-1" aria-hidden="true"></iframe>
+<script src="gioco.js"></script>
+</body></html>

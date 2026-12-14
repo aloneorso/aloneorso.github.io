@@ -112,6 +112,9 @@ def pagina_lettura(src, ricette, data_testo):
     # "Il mio ricettario" è solo sul sito (non nell'artifact): il link si aggiunge dopo Ricettario.
     if 'href="../mioricettario/"' not in corpo:
         corpo = corpo.replace('<a href="./" aria-current="page">Ricettario</a>', '<a href="./" aria-current="page">Ricettario</a><a href="../mioricettario/">Il mio ricettario</a>', 1)
+    # Anche il minigioco del pizza maker è solo sul sito: il link va dopo Glossario.
+    if 'href="../pizzamaker/"' not in corpo:
+        corpo = re.sub(r'<nav class="nav band".*?</nav>', lambda n: n.group(0).replace('Glossario</a>', 'Glossario</a><a href="../pizzamaker/">Pizza maker</a>', 1), corpo, count=1, flags=re.S)
     corpo = re.sub(r'\[[^\]]*\]\.includes\(h\)\?h:"home"', '"ricettario"', corpo, count=1)
     corpo = corpo.replace('a.getAttribute("href")==="#"+v', 'a.getAttribute("href")==="./"')
     js = json.dumps({"creata": data_testo, "ricette": ricette, "pubblica": True},
