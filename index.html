@@ -399,9 +399,13 @@ button:disabled{opacity:.45;cursor:default}
     </div>
   </div>
   <div class="cube">
+    <style>.tgviews{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:2px dashed var(--line)}.tgviews button{font-size:14px;min-height:38px;padding:0 12px;border-color:var(--line)}.tgviews button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}#tgCv.gal{background:#05050c}.tgvd{margin:0;font-size:14px;color:var(--mute)}.tggl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;color:var(--ink)}.tggl i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #0006,0 0 6px var(--c);margin-right:-6px;align-self:center}.tgdia{margin:4px 0 0;padding-left:18px;font-size:15px}.tgsug{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.tgsug button{width:100%;height:auto;min-height:44px;padding:6px 12px;justify-content:space-between;flex-wrap:wrap;text-align:left;font-weight:500;border-color:var(--line)}.tgsug button small{color:var(--mute);font-weight:400}.tgsug button[aria-pressed=true]{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}.tgbalz{padding:10px 12px;border:1.5px solid var(--green);border-radius:8px;background:color-mix(in srgb,var(--green) 6%,var(--bg))}</style>
+    <div class="tgviews" role="group" aria-label="Come vedere lo spazio del gusto"><button type="button" data-v="cubo" aria-pressed="true">Cubo</button><button type="button" data-v="tetra" aria-pressed="false">Tetraedro di Henning</button><button type="button" data-v="iper" aria-pressed="false">Ipercubo</button><button type="button" data-v="galassia" aria-pressed="false">Galassia</button></div>
     <canvas id="tgCv" tabindex="0" aria-label="Spazio del gusto in tre dimensioni: trascina o usa le frecce per ruotarlo, tocca un ingrediente per leggerne la posizione"></canvas>
     <div class="tgctl">
-      <div class="row" style="margin:0"><button type="button" id="tgSpin">Ferma la rotazione</button><button type="button" class="main" id="tgPlay">Assaggia e aspetta</button></div>
+      <div class="row" style="margin:0"><button type="button" id="tgSpin">Ferma il movimento</button><button type="button" class="main" id="tgPlay">Assaggia e aspetta</button></div>
+      <p class="tgvd" id="tgVd"></p>
+      <div class="tgfood tgbalz"><label for="tgB">Scrivi un piatto: che cosa lo bilancia?</label><div class="row" style="margin:4px 0 0"><input type="search" id="tgB" list="tgFl" placeholder="Es. pasta al pomodoro, risotto ai funghi" autocomplete="off"><button type="button" class="main" id="tgBgo">Bilancia</button></div><div id="tgBout" aria-live="polite"></div></div>
       <div class="tgfood"><label for="tgF">Scrivi un alimento e inseriscilo</label><div class="row" style="margin:4px 0 0"><input type="search" id="tgF" list="tgFl" placeholder="Es. riso in bianco, acciughe sotto sale" autocomplete="off"><button type="button" id="tgFgo">Inserisci</button><button type="button" id="tgFclr" hidden>Togli gli alimenti scritti</button></div><datalist id="tgFl"></datalist><p class="status" id="tgFst" style="margin:4px 0 0">Posizione con valori approssimati, secondo le Tabelle merceologiche (CREA).</p></div>
       <label for="tgT">Secondi dopo l'assaggio: <span id="tgTv">0</span></label>
       <div class="tgbar"><input type="range" id="tgT" min="0" max="30" step="0.5" value="0" style="width:100%"><div class="tgdots" id="tgDots" aria-hidden="true"></div></div>
@@ -436,7 +440,7 @@ const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 const KW=(t,list)=>{for(const [re,v] of list)if(re.test(t))return v;return null};
 const BITTER=[[/caffe|espresso/,.9],[/radicchio|cicori|catalogna|puntarell|tarassaco|indivia|scarola/,.75],[/cacao/,.8],[/fondente/,.55],[/carciof|rucola|cime di rapa|broccolett|friariell/,.55],[/pompelm|chinotto/,.5],[/^te\b|te, foglie|^tè/,.55],[/birra/,.45],[/olive|oliva/,.35],[/spinac|biet|cavol|broccol|cavolfior|verza|melanzan/,.3],[/vermouth|amaro|grappa|whisky|brandy/,.4],[/noci|mandorl|nocciol|pistacch|anacard|pinol/,.15]];
 const ACID=[[/limon|lime|aceto/,1],[/pompelm|ribes|lampon|ananas|kiwi|sottacet|crauti/,.65],[/arance|arancia|mandarin|clementin|fragol|mirtill|more\b|amarene|yogurt|kefir|vino|spumante/,.5],[/pomodor/,.4],[/mele|mela\b|ciliegie|albicocc|prugne|susine|uva\b|pesche/,.3]];
-const SALT=[[/sotto sale|sotto-sale|salat|salamoia|in salamoia|dadi da brodo|salsa di soia|soia, salsa|bottarga|capperi/,.95],[/prosciutto crudo|salame|speck|bresaola|coppa|pancetta|soppressat|olive/,.7],[/pecorino|parmigian|grana|feta/,.65]];
+const SALT=[[/sotto sale|sotto-sale|(?<!in)salat|salamoia|in salamoia|dadi da brodo|salsa di soia|soia, salsa|bottarga|capperi/,.95],[/prosciutto crudo|salame|speck|bresaola|coppa|pancetta|soppressat|olive/,.7],[/pecorino|parmigian|grana|feta/,.65]];
 const UMAMI_N=[[/soia, salsa|salsa di soia|dadi da brodo|brodo/,1],[/parmigian|grana|pecorino|bottarga|acciug|alici/,.92],[/porcin.*secc|pomodori.*secc/,.9],[/funghi|porcin|ovul/,.75],[/ragu|amatriciana|carbonara|parmigiana|cacio e pepe|burro e parmigiano/,.75],[/prosciutto crudo|salame|speck|culatello|coppa|bresaola/,.75],[/tonno|sgombr|sardin|aringa|salmone affumicato/,.65],[/pomodor|passata|conserva|sugo/,.6],[/vongol|cozz|calamar|polp|seppi|gamber/,.6],[/brasat|spezzatino|arrost|cotto, al forno|cotto, in padella|alla griglia/,.6],[/stagionat|gorgonzola|taleggio|provolone|fontina|groviera|emmenthal|cheddar|caciocavallo/,.7]];
 const UMAMI_C={"Formaggi e latticini":.5,"Carni trasformate e conservate":.65,"Carni fresche":.5,"Frattaglie":.55,"Prodotti della pesca":.5,"Ricette Italiane":.45,"Alimenti Etnici":.45,"Fast-food a base di carne":.55,"Uova":.35,"Latte e yogurt":.2,"Legumi":.2,"Verdure e ortaggi":.1,"Frutta":.04,"Cereali e derivati":.1,"Dolci":.05,"Oli e grassi":.05,"Bevande alcoliche":.08,"Frutta secca a guscio e semi oleaginosi":.12,"Prodotti vari":.2};
 function tasteOf(a){
@@ -461,40 +465,85 @@ function tasteOf(a){
   return {x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),u:+u.toFixed(2),why};
 }
 
-let extra=[],cmpL=[],FOOD=[];
-let yaw=-.62,pitch=.38,t=0,sel=0,mine=null,raf=0,play=0,scr=[];
+let extra=[],cmpL=[],FOOD=[],arrows=[];
+let yaw=-.62,pitch=.38,t=0,sel=0,mine=null,raf=0,play=0,scr=[],view="cubo",clk=0,last=0;
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let spin=!still;
 const items=()=>mine?[...P,...extra,mine]:[...P,...extra];
 const tau=u=>1.5+28*u*u;
 const nf=v=>Math.abs(v).toFixed(2).replace(".",",");
 const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+/* VISTE: cubo, tetraedro di Henning (1916), ipercubo con l'umami come quarta dimensione, galassia */
+const rng=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let q=Math.imul(a^a>>>15,1|a);q=q+Math.imul(q^q>>>7,61|q)^q;return((q^q>>>14)>>>0)/4294967296})(1916);
+const gauss=()=>(rng()+rng()+rng()-1.5)/1.5;
+const STARS=Array.from({length:260},()=>[rng(),rng(),rng()*1.3+.2,rng()*6.3,rng()<.12]);
+const DUST=Array.from({length:1500},(_,i)=>{const arm=i%3,r=.06+Math.pow(rng(),.75)*1.05,a=arm*2.094+Math.log(r/.06)*1.55+gauss()*(.22+.25*r);return[r,a,gauss()*.05*(1.1-r),rng()<.5?38+rng()*20:205+rng()*80,rng()*1.4+.4,rng()*6.3]});
+const TV=(()=>{const r=1.084,y=-.383,c=a=>[r*Math.cos(a),y,r*Math.sin(a)];return[[0,1.15,0],c(-Math.PI/6),c(Math.PI/2),c(7*Math.PI/6)]})();
+const TVN=["Dolce","Salato","Acido","Amaro"];
+const tetra=(x,y,z)=>{const w=[Math.max(y,0),Math.max(x,0),Math.max(z,0),Math.max(-y,0)],S=Math.max(1,w[0]+w[1]+w[2]+w[3]);return[0,1,2].map(k=>(w[0]*TV[0][k]+w[1]*TV[1][k]+w[2]*TV[2][k]+w[3]*TV[3][k])/S)};
+const GC={sal:"#7fd3ff",ins:"#b8c0cc",dol:"#ff8fc7",ama:"#d09a62",aci:"#c8ff5c",rot:"#ffe2a6"};
+const dom=it=>{const v=[it[1],it[2],it[3]],i=[0,1,2].reduce((a,b)=>Math.abs(v[b])>Math.abs(v[a])?b:a,0);return[["sal","ins"],["dol","ama"],["aci","rot"]][i][v[i]>=0?0:1]};
+const VD={
+  cubo:["Il cubo di alone.orso: tre assi di bilanciamento, la comfort zone al centro e l'umami come alone dorato.","Spazio del gusto in tre dimensioni"],
+  tetra:["Il tetraedro di Hans Henning (1916): dolce, salato, acido e amaro ai vertici, i gusti misti su spigoli e facce, i sapori neutri verso il centro. L'umami non c'era ancora: qui resta l'alone dorato. Insipido e rotondo non hanno un vertice, quindi tirano verso il centro.","Tetraedro del gusto di Henning"],
+  iper:["L'ipercubo: la quarta dimensione è l'umami. Il cubo interno è il gusto senza umami, quello esterno l'umami pieno. Ruotando nella quarta dimensione i sapori con più umami si staccano dagli altri e tengono il resto dell'assaggio con sé.","Ipercubo del gusto con l'umami come quarta dimensione"],
+  galassia:["La galassia: al centro brilla la comfort zone, il sapore di casa. Ogni assaggio orbita a una distanza che è quanto si allontana da casa, e più è lontano più gira lento. La scia dorata è l'umami: più è lunga, più il sapore resta. Il colore dice il gusto che domina.","Galassia del gusto con la comfort zone al centro"]
+};
 function draw(){
   const w=tc.clientWidth,h=tc.clientHeight,d=devicePixelRatio||1;
   if(!w||!h)return;
   if(tc.width!==Math.round(w*d)||tc.height!==Math.round(h*d)){tc.width=Math.round(w*d);tc.height=Math.round(h*d)}
-  tx.setTransform(d,0,0,d,0,0);tx.clearRect(0,0,w,h);
-  const ink=col("--ink"),acc=col("--red"),grn=col("--green"),gold=col("--heatink"),mute=col("--mute");
-  const s=Math.min(w,h)*.31,cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch);
+  tx.setTransform(d,0,0,d,0,0);tx.clearRect(0,0,w,h);tx.globalCompositeOperation="source-over";
+  const C={ink:col("--ink"),acc:col("--red"),grn:col("--green"),gold:col("--heatink"),mute:col("--mute")};
+  if(view==="galassia")gal(w,h);else space(w,h,C);
+  for(const [a,b] of arrows){const A=scr.find(o=>o.it===a),B=scr.find(o=>o.it===b);if(A&&B)arrow(A.p,B.p,view==="galassia"?"#9dffa0":C.grn)}
+  tx.globalAlpha=1;tx.globalCompositeOperation="source-over";
+}
+function arrow(a,b,c){
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<14)return;
+  const ux=dx/L,uy=dy/L,e=[b[0]-ux*9,b[1]-uy*9],off=view==="galassia"?0:(-clk*18)%14;
+  tx.globalAlpha=.95;tx.strokeStyle=c;tx.fillStyle=c;tx.lineWidth=2.2;tx.setLineDash([7,7]);tx.lineDashOffset=off;
+  tx.beginPath();tx.moveTo(a[0]+ux*7,a[1]+uy*7);tx.lineTo(e[0],e[1]);tx.stroke();tx.setLineDash([]);tx.lineDashOffset=0;
+  tx.beginPath();tx.moveTo(b[0]-ux*6,b[1]-uy*6);tx.lineTo(e[0]-uy*6-ux*4,e[1]+ux*6-uy*4);tx.lineTo(e[0]+uy*6-ux*4,e[1]-ux*6-uy*4);tx.closePath();tx.fill();
+}
+function space(w,h,C){
+  const {ink,acc,grn,gold,mute}=C;
+  const s=Math.min(w,h)*(view==="iper"?.25:.31),cY=Math.cos(yaw),sY=Math.sin(yaw),cP=Math.cos(pitch),sP=Math.sin(pitch);
   const pr=(x,y,z)=>{const X=x*cY+z*sY;let Z=-x*sY+z*cY;const Y=y*cP-Z*sP;Z=y*sP+Z*cP;const f=3.4/(3.4+Z);return[w/2+X*s*f,h/2-Y*s*f,Z,f]};
   const line=(a,b,c,wd,al)=>{tx.globalAlpha=al;tx.strokeStyle=c;tx.lineWidth=wd;tx.beginPath();tx.moveTo(a[0],a[1]);tx.lineTo(b[0],b[1]);tx.stroke()};
-  const V=[-1,1];
-  for(const a of V)for(const b of V){line(pr(-1,a,b),pr(1,a,b),mute,1,.25);line(pr(a,-1,b),pr(a,1,b),mute,1,.25);line(pr(a,b,-1),pr(a,b,1),mute,1,.25)}
-  const ax=[[1,0,0],[0,1,0],[0,0,1]];
+  const lab=(p,txt,c)=>{tx.globalAlpha=.55+.45*Math.min(1,p[3]);tx.fillStyle=c;tx.fillText(txt,p[0],p[1])};
   tx.font='600 15px "Barlow Condensed",Barlow,sans-serif';tx.textAlign="center";tx.textBaseline="middle";
-  ax.forEach((v,i)=>{
-    line(pr(-v[0],-v[1],-v[2]),pr(v[0],v[1],v[2]),ink,1.6,.75);
-    [1,-1].forEach((k,j)=>{const p=pr(v[0]*k*1.2,v[1]*k*1.2,v[2]*k*1.2);tx.globalAlpha=.55+.45*Math.min(1,p[3]);tx.fillStyle=j?mute:acc;tx.fillText(AX[i][j],p[0],p[1])});
-  });
+  let place;
+  if(view==="tetra"){
+    const Q=TV.map(v=>pr(...v)),F=[[0,1,2],[0,2,3],[0,3,1],[1,2,3]];
+    F.map(f=>({f,z:(Q[f[0]][2]+Q[f[1]][2]+Q[f[2]][2])/3})).sort((a,b)=>b.z-a.z).forEach(({f},k)=>{tx.globalAlpha=.05+.025*k;tx.fillStyle=k===3?acc:ink;tx.beginPath();tx.moveTo(Q[f[0]][0],Q[f[0]][1]);tx.lineTo(Q[f[1]][0],Q[f[1]][1]);tx.lineTo(Q[f[2]][0],Q[f[2]][1]);tx.closePath();tx.fill()});
+    for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)line(Q[i],Q[j],ink,1.5,.55+.3*Math.min(1,(Q[i][3]+Q[j][3])/2-.6));
+    TV.forEach((v,i)=>{const p=pr(v[0]*1.17,v[1]*1.13+(i?-.05:.05),v[2]*1.17);tx.globalAlpha=1;tx.fillStyle=acc;tx.beginPath();tx.arc(Q[i][0],Q[i][1],4.5*Q[i][3],0,7);tx.fill();lab(p,TVN[i],acc)});
+    place=it=>pr(...tetra(it[1],it[2],it[3]));
+  }else if(view==="iper"){
+    const a=clk*.42,b=clk*.17,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+    const p4=(x,y,z,u)=>{let X=x*ca-u*sa,W=x*sa+u*ca;const Z=z*cb-W*sb;W=z*sb+W*cb;const k=3/(3-W);return Object.assign(pr(X*k*.6,y*k*.6,Z*k*.6),{w:W})};
+    const V=[];for(let i=0;i<16;i++)V.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
+    const Q=V.map(v=>p4(...v));
+    for(let i=0;i<16;i++)for(let k=0;k<4;k++){const j=i^(1<<k);if(j<i)continue;const wv=(Q[i].w+Q[j].w)/2;line(Q[i],Q[j],k===3?gold:ink,k===3?1.6:1.3,k===3?.55:.18+.32*(wv+1.4)/2.8)}
+    [[1,0,0,0,0],[0,1,0,0,1],[0,0,1,0,2]].forEach(v=>{line(p4(-v[0],-v[1],-v[2],0),p4(v[0],v[1],v[2],0),ink,1.3,.5);[1,-1].forEach((q,j)=>lab(p4(v[0]*q*1.22,v[1]*q*1.22,v[2]*q*1.22,0),AX[v[4]][j],j?mute:acc))});
+    lab(p4(0,0,0,1.25),"umami pieno",gold);lab(p4(0,0,0,-1.25),"senza umami",mute);
+    place=it=>p4(it[1],it[2],it[3],it[4]*2-1);
+  }else{
+    const V=[-1,1];
+    for(const a of V)for(const b of V){line(pr(-1,a,b),pr(1,a,b),mute,1,.25);line(pr(a,-1,b),pr(a,1,b),mute,1,.25);line(pr(a,b,-1),pr(a,b,1),mute,1,.25)}
+    [[1,0,0],[0,1,0],[0,0,1]].forEach((v,i)=>{line(pr(-v[0],-v[1],-v[2]),pr(v[0],v[1],v[2]),ink,1.6,.75);[1,-1].forEach((k,j)=>lab(pr(v[0]*k*1.2,v[1]*k*1.2,v[2]*k*1.2),AX[i][j],j?mute:acc))});
+    place=it=>pr(it[1],it[2],it[3]);
+  }
   const c0=pr(0,0,0),rc=s*.3*c0[3];
   const gr=tx.createRadialGradient(c0[0],c0[1],0,c0[0],c0[1],rc);gr.addColorStop(0,grn);gr.addColorStop(1,"transparent");
   tx.globalAlpha=.35;tx.fillStyle=gr;tx.beginPath();tx.arc(c0[0],c0[1],rc,0,7);tx.fill();
   tx.globalAlpha=.9;tx.strokeStyle=grn;tx.lineWidth=1.2;tx.setLineDash([4,4]);tx.beginPath();tx.arc(c0[0],c0[1],rc,0,7);tx.stroke();tx.setLineDash([]);
   tx.fillStyle=grn;tx.font='600 13px Barlow,sans-serif';tx.fillText("comfort zone",c0[0],c0[1]+rc+11);
-  const L=items().map((it,i)=>{const p=pr(it[1],it[2],it[3]);return{it,i,p}}).sort((a,b)=>b.p[2]-a.p[2]);
+  const L=items().map((it,i)=>({it,i,p:place(it)})).sort((a,b)=>b.p[2]-a.p[2]);
   scr=L;
   const cur=items()[sel];
-  if(cur){const p=pr(cur[1],cur[2],cur[3]);tx.setLineDash([3,4]);line(c0,p,acc,1.4,.8);tx.setLineDash([])}
+  if(cur){const o=L.find(o=>o.it===cur);tx.setLineDash([3,4]);line(c0,o.p,acc,1.4,.8);tx.setLineDash([])}
   tx.textAlign="left";
   for(const {it,i,p} of L){
     const u=it[4],f=p[3],live=Math.exp(-t/tau(u)),hold=Math.exp(-t/(tau(u)*1.6));
@@ -504,11 +553,57 @@ function draw(){
     const a=Math.max(.1,live),me=it===mine;
     tx.globalAlpha=a;tx.fillStyle=me?acc:ink;tx.beginPath();tx.arc(p[0],p[1],(me?6:4.5)*f,0,7);tx.fill();
     if(i===sel){tx.globalAlpha=1;tx.strokeStyle=acc;tx.lineWidth=2;tx.beginPath();tx.arc(p[0],p[1],9*f,0,7);tx.stroke()}
-    tx.globalAlpha=i===sel?1:Math.max(.12,live*.85);tx.fillStyle=i===sel?acc:ink;tx.font=`${i===sel||me?700:500} ${Math.round(13*Math.min(1.15,f))}px Barlow,sans-serif`;
-    tx.fillText(it[0],p[0]+9*f,p[1]-8*f);
   }
-  tx.globalAlpha=1;
+  labels(L,(it,i,live,f)=>[i===sel?1:Math.max(.12,live*.85),i===sel?acc:ink,`${i===sel||it===mine?700:500} ${Math.round(13*Math.min(1.15,f))}px Barlow,sans-serif`]);
 }
+function labels(L,st){
+  const box=[],ord=L.slice().sort((a,b)=>(b.i===sel)-(a.i===sel)||(b.it===mine)-(a.it===mine)||b.it[4]-a.it[4]);
+  tx.textAlign="left";tx.textBaseline="middle";
+  for(const {it,i,p} of ord){
+    const f=p[3],live=Math.exp(-t/tau(it[4])),[al,c,font]=st(it,i,live,f);tx.font=font;
+    const x=p[0]+8*f,y=p[1]-8*f,w=tx.measureText(it[0]).width,r=[x-2,y-8,x+w+2,y+8];
+    if(i!==sel&&box.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))continue;
+    box.push(r);tx.globalAlpha=al;tx.fillStyle=c;tx.fillText(it[0],x,y);
+  }
+}
+function gal(w,h){
+  const cx=w/2,cy=h/2,R=Math.min(w,h)*.43,T=clk;
+  const bg=tx.createRadialGradient(cx,cy,0,cx,cy,Math.hypot(w,h)*.6);bg.addColorStop(0,"#1c1633");bg.addColorStop(.55,"#0b0a17");bg.addColorStop(1,"#030308");
+  tx.globalAlpha=1;tx.fillStyle=bg;tx.fillRect(0,0,w,h);
+  const neb=(x,y,r,c,a)=>{const g2=tx.createRadialGradient(x,y,0,x,y,r);g2.addColorStop(0,c);g2.addColorStop(1,"transparent");tx.globalAlpha=a;tx.fillStyle=g2;tx.fillRect(x-r,y-r,2*r,2*r)};
+  tx.globalCompositeOperation="lighter";
+  neb(w*.18,h*.22,w*.35,"#3a1f6b",.35);neb(w*.85,h*.8,w*.4,"#0f3b5c",.35);neb(w*.8,h*.15,w*.22,"#5c1f45",.22);
+  for(const [x,y,r,ph,big] of STARS){const tw=.45+.4*Math.sin(T*1.7+ph*3);tx.globalAlpha=tw*(big?1:.7);tx.fillStyle=big?"#fff6dc":"#cfd8ff";tx.fillRect(x*w,y*h,r*(big?1.4:1),r*(big?1.4:1));if(big){tx.globalAlpha=tw*.25;tx.fillRect(x*w-3,y*h+r*.5,6+r,.6);tx.fillRect(x*w+r*.5,y*h-3,.6,6+r)}}
+  const tilt=Math.max(.18,Math.min(1.35,.62+pitch*.6)),sT=Math.sin(tilt),cT=Math.cos(tilt),rot=yaw;
+  const gp=(r,a,hg=0)=>{const X=r*Math.cos(a+rot),Z=r*Math.sin(a+rot),y=cy+(Z*sT-hg*cT)*R;return[cx+X*R,y,-Z*cT,1+Z*.18*cT]};
+  for(const [r,a,hg,hue,sz,ph] of DUST){const p=gp(r,a+T*.16/(r+.25),hg),l=Math.max(0,1-r*.75);tx.globalAlpha=(.22+.4*l)*(.75+.25*Math.sin(T*2+ph));tx.fillStyle=`hsl(${hue},${hue<90?95:80}%,${62+l*25}%)`;tx.fillRect(p[0],p[1],sz,sz)}
+  const core=R*.42;neb(cx,cy,core*1.5,"#ffcf7a",.45);neb(cx,cy,core*.7,"#fff1c9",.7);neb(cx,cy,core*.28,"#ffffff",.9);
+  const cz=.3*.8+.14,pulse=1+.04*Math.sin(T*2.2);
+  tx.globalCompositeOperation="source-over";
+  const ring=(r,c,a,wd,dash)=>{tx.globalAlpha=a;tx.strokeStyle=c;tx.lineWidth=wd;tx.setLineDash(dash||[]);tx.beginPath();tx.ellipse(cx,cy,r*R,r*R*sT,0,0,7);tx.stroke();tx.setLineDash([])};
+  ring(cz*pulse,"#7dffa0",.85,1.4,[5,5]);ring(cz*pulse,"#7dffa0",.18,7);
+  tx.globalAlpha=.95;tx.fillStyle="#9dffb5";tx.font='600 13px Barlow,sans-serif';tx.textAlign="center";tx.textBaseline="middle";tx.fillText("comfort zone",cx,cy+cz*R*sT+13);
+  const orb=it=>{const dd=Math.min(1.35,Math.hypot(it[1],it[2],it[3])),r=.13+.87*Math.min(1,dd/1.15);return{r,a0:Math.atan2(it[2],it[1])+it[3]*.9,hg:it[3]*.16}};
+  const ang=(o)=>o.a0+T*.11/Math.pow(o.r,1.5);
+  const L=items().map((it,i)=>{const o=orb(it),a=ang(o);return{it,i,o,a,p:gp(o.r,a,o.hg)}}).sort((a,b)=>b.p[2]-a.p[2]);
+  scr=L;
+  const cur=items()[sel];
+  for(const {it,o} of L){ring(o.r,it===cur?"#ffffff":"#8ea2ff",it===cur?.35:.08,1)}
+  for(const {it,i,o,a,p} of L){
+    const u=it[4],live=Math.exp(-t/tau(u)),hold=Math.exp(-t/(tau(u)*1.6)),c=it===mine?"#ffffff":GC[dom(it)],f=p[3];
+    tx.globalCompositeOperation="lighter";
+    const tl=(.25+1.9*u)*hold,N=26;
+    for(let k=N;k>0;k--){const q=gp(o.r,a-tl*k/N,o.hg),q2=gp(o.r,a-tl*(k-1)/N,o.hg);tx.globalAlpha=(1-k/N)*(.25+.6*u)*hold;tx.strokeStyle=u>.45?"#ffc94d":c;tx.lineWidth=(1+4*u)*(1-k/N*.7)*f;tx.beginPath();tx.moveTo(q[0],q[1]);tx.lineTo(q2[0],q2[1]);tx.stroke()}
+    const rg=(5+16*u)*f,g2=tx.createRadialGradient(p[0],p[1],0,p[0],p[1],rg);g2.addColorStop(0,c);g2.addColorStop(.35,u>.45?"rgba(255,200,80,.55)":"rgba(255,255,255,.15)");g2.addColorStop(1,"transparent");
+    tx.globalAlpha=Math.max(.15,live);tx.fillStyle=g2;tx.beginPath();tx.arc(p[0],p[1],rg,0,7);tx.fill();
+    tx.globalCompositeOperation="source-over";
+    tx.globalAlpha=Math.max(.2,live);tx.fillStyle=c;tx.beginPath();tx.arc(p[0],p[1],(2.4+2.6*u)*f,0,7);tx.fill();
+    if(i===sel){tx.globalAlpha=1;tx.strokeStyle="#fff";tx.lineWidth=1.6;tx.beginPath();tx.arc(p[0],p[1],10*f,0,7);tx.stroke()}
+  }
+  labels(L,(it,i,live,f)=>[i===sel?1:Math.max(.18,live*.8),i===sel?"#fff":"#dfe4ff",`${i===sel?700:500} ${Math.round(12.5*f)}px Barlow,sans-serif`]);
+}
+function setView(v){view=v;document.querySelectorAll(".tgviews button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));g("tgVd").innerHTML=hx(VD[v][0])+(v==="galassia"?`<span class="tggl">${[["sal","salato"],["ins","insipido"],["dol","dolce"],["ama","amaro"],["aci","acido"],["rot","rotondo"]].map(([k,n])=>`<i style="--c:${GC[k]}"></i>${n}`).join(" ")}</span>`:"");tc.setAttribute("aria-label",VD[v][1]+": trascina o usa le frecce per ruotarlo, tocca un ingrediente per leggerne la posizione");tc.classList.toggle("gal",v==="galassia");draw()}
+document.querySelector(".tgviews").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)setView(b.dataset.v)};
 function info(){
   const it=items()[sel],b=g("tgInfo");
   if(!it){b.textContent="Tocca un ingrediente nel cubo o nell'elenco.";return}
@@ -529,8 +624,8 @@ function chips(){
 function pick(x,y){let best=-1,bd=24;for(const o of scr){const dd=Math.hypot(o.p[0]-x,o.p[1]-y);if(dd<bd){bd=dd;best=o.i}}if(best>=0){sel=best;showSl(items()[best]);info();chips();draw()}}
 document.querySelector(".tgnin").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;sel=P.findIndex(x=>x[0]===b.dataset.n);showSl(P[sel]);info();chips();draw();tc.scrollIntoView({behavior:still?"auto":"smooth",block:"center"})};
 g("tgList").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;sel=+b.dataset.i;showSl(items()[sel]);info();chips();draw()};
-function loop(){if(spin){yaw+=.0035;draw();raf=requestAnimationFrame(loop)}else raf=0}
-function setSpin(v){spin=v;g("tgSpin").textContent=spin?"Ferma la rotazione":"Fai ruotare";if(spin&&!raf)raf=requestAnimationFrame(loop)}
+function loop(n){if(!spin){raf=0;last=0;return}const dt=last?Math.min(.05,(n-last)/1000):0;last=n;clk+=dt;yaw+=view==="galassia"?.0009:view==="iper"?.002:.0035;draw();raf=requestAnimationFrame(loop)}
+function setSpin(v){spin=v;g("tgSpin").textContent=spin?"Ferma il movimento":"Rimetti in moto";if(spin&&!raf)raf=requestAnimationFrame(loop)}
 g("tgSpin").onclick=()=>setSpin(!spin);
 let drag=null;
 tc.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,m:0};try{tc.setPointerCapture(e.pointerId)}catch{}if(spin)setSpin(false)};
@@ -550,7 +645,7 @@ const roT=new ResizeObserver(draw);roT.observe(tc);
 const moT=new MutationObserver(draw);moT.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",draw);
 document.fonts?.ready.then(draw);
-info();chips();draw();setSpin(spin);
+info();chips();setView("cubo");setSpin(spin);
 const fq=s=>tn(s).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean);
 function findFood(q){
   const w=fq(q);if(!w.length)return null;const k=w.join(" ");
@@ -572,7 +667,77 @@ function addFood(){
   cancelAnimationFrame(play);setT(0);sel=items().indexOf(it);showSl(it);g("tgF").value="";g("tgFclr").hidden=!cmpL.length;info();chips();draw();
 }
 g("tgFgo").onclick=addFood;g("tgF").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addFood()}};
-g("tgFclr").onclick=()=>{extra=[];cmpL=[];sel=0;g("tgFclr").hidden=true;g("tgFst").textContent="";info();chips();draw()};
+g("tgFclr").onclick=()=>{extra=[];cmpL=[];arrows=[];dish=null;g("tgBout").innerHTML="";sel=0;g("tgFclr").hidden=true;g("tgFst").textContent="";info();chips();draw()};
+/* BILANCIARE UN PIATTO: diagnosi con la tabella "Come si bilanciano in cucina" e correttori dalla dispensa */
+const BAL=[["Succo di limone",-.2,-.1,.95,.05,"qualche goccia alla fine"],["Aceto di vino",0,-.05,.9,.1,"un filo, sfumato a fuoco vivo"],["Vino bianco",-.3,.05,.6,.1,"sfumato in cottura",1],["Yogurt bianco",-.2,.1,.6,.2,"un cucchiaio a crudo"],["Scorza di agrumi",-.2,-.3,.6,0,"grattugiata all'ultimo"],["Zucchero",-.4,1,-.2,0,"un pizzico"],["Miele",-.3,.95,.1,.1,"un cucchiaino"],["Panna",-.4,.3,-.8,.2,"un cucchiaio per arrotondare"],["Burro",-.2,.2,-.85,.25,"una noce, mantecando"],["Olio extravergine",-.3,-.15,-.7,.1,"un giro a crudo"],["Ricotta",-.5,.25,-.6,.25,"qualche cucchiaio"],["Patate lesse",-.7,.15,-.6,.1,"per allungare e assorbire",1],["Brodo vegetale non salato",-.9,0,-.1,.15,"per allungare",1],["Sale",1,0,0,0,"un pizzico"],["Parmigiano",.75,.15,.1,.95,"grattugiato alla fine",1],["Acciughe sotto sale",.95,-.1,.1,.9,"un filetto sciolto nell'olio",1],["Capperi",.85,-.2,.4,.4,"dissalati e tritati",1],["Salsa di soia",.9,.1,.1,1,"poche gocce",1],["Concentrato di pomodoro",.3,.3,.5,.75,"un cucchiaino tostato",1],["Funghi secchi",.4,-.1,-.3,.9,"ammollati, con la loro acqua",1],["Rucola",-.1,-.55,.1,.1,"a crudo, sopra",1],["Radicchio",-.1,-.75,0,.1,"a striscioline",1],["Cacao amaro",-.2,-.8,.1,.2,"una punta"],["Erbe fresche",-.5,-.25,.15,.05,"prezzemolo o basilico, all'ultimo",1]];
+const DOSE={.15:"un tocco",.3:"la dose giusta",.5:"una dose generosa"};
+function diagnose(v,sw){
+  const [x,y,z,u]=v,out=[];
+  if(x>.3)out.push("È salato: lo bilanciano il dolce e l'acido, oppure un ingrediente sciapo che lo allunga.");
+  if(sw)out.push("È un dolce: qui la comfort zone è più dolce e meno sapida, e lo misuro da lì.");
+  if(x<-.3&&!sw)out.push("È insipido: chiede sapidità, sale o un ingrediente sapido.");
+  if(y>.65)out.push("È molto dolce: l'amaro e l'acido tagliano la dolcezza.");
+  if(y<-.3)out.push("È amaro: il dolce e il salato mascherano l'amarezza.");
+  if(z>.3)out.push("È acido: il dolce e i grassi lo arrotondano.");
+  if(z<-.3)out.push("È molto rotondo, grasso o amidaceo: un'acidità lo rinfresca.");
+  if(u>.75)out.push("Ha tanto umami: un po' di acido rinfresca e alleggerisce la ricchezza.");
+  if(u<.2&&!sw)out.push("Ha poco umami: passa in fretta, un ingrediente saporito gli darebbe corpo.");
+  if(!out.length||out.length<2&&(sw||Math.hypot(x,y,z)<.3))out.unshift("È già vicino alla comfort zone: è in equilibrio, qualunque aggiunta è una scelta di gusto.");
+  return out;
+}
+function suggest(v,sw){
+  const tg=sw?[-.4,.35,0]:[0,0,v[3]>.75?.2:0],dist=m=>Math.hypot(m[0]-tg[0],m[1]-tg[1],m[2]-tg[2]);
+  const um=x=>sw?0:.12*Math.max(0,.35-x),base=dist(v)+um(v[3]);
+  return BAL.filter(c=>!(sw&&c[6])).map(c=>{let best=null;for(const k of[.15,.3,.5]){const m=[0,1,2].map(i=>(v[i]+k*c[i+1])/(1+k)),mu=(v[3]+k*c[4])/(1+k),sc=dist(m)+um(mu)+.08*k;if(!best||sc<best.sc)best={c,k,m,mu,sc}}return best})
+    .filter(o=>o.sc<base-.04).sort((a,b)=>a.sc-b.sc).slice(0,4);
+}
+const less=(v,m,tg)=>[0,1,2].filter(i=>Math.abs(m[i]-tg[i])<Math.abs(v[i]-tg[i])-.05).map(i=>"meno "+AX[i][v[i]>=tg[i]?0:1].toLowerCase()).concat(m[3]>v[3]+.05?["più umami"]:[]);
+let dish=null,sugs=[];
+const STOPW=new Set(["al","alla","allo","alle","ai","agli","all","con","e","ed","di","del","della","dei","degli","in","a","da","il","la","lo","le","i","gli","un","una","insalata","piatto"]);
+const ALIAS={pasta:"Pasta di semola, cotta, bollita",riso:"Riso in bianco",pane:"Pane comune",tiramisu:"mascarpone, caffè espresso, savoiardi, cacao amaro, zucchero",limonata:"limoni succo, zucchero",caprese:"pomodori da insalata, mozzarella, basilico, olio extravergine","panna cotta":"panna, zucchero",minestrone:"patate, carote, zucchine, fagioli, sedano",bruschetta:"pane, pomodori da insalata, olio extravergine, aglio","insalata russa":"patate, carote, piselli, maionese"};
+const nk=q=>fq(q).join(" ");
+function bestFood(q){
+  const ex=findFood(q),k=nk(q);if(ex&&nk(ex.p?ex.p[0]:ex.a.n)===k)return ex;
+  const w=fq(q).filter(x=>!STOPW.has(x));if(!w.length)return null;
+  const st=w.map(x=>x.length>4?x.slice(0,-1):x),cand=[...P.map(p=>({p,n:p[0]})),...FOOD.map(a=>({a,n:a.n}))];
+  let best=null,bs=-1;
+  for(const c of cand){const tk=fq(c.n),hit=st.filter(s=>tk.some(t=>t.startsWith(s)&&t.length<=s.length+3)).length;if(hit<st.length)continue;const sc=(tk[0].startsWith(st[0])?2:0)+(c.p?1:0)-c.n.length/100;if(sc>bs){bs=sc;best=c}}
+  return best?(best.p?{p:best.p}:{a:best.a}):null;
+}
+const vecOf=r=>r.p?{n:r.p[0],v:{x:r.p[1],y:r.p[2],z:r.p[3],u:r.p[4]}}:{n:r.a.n,v:tasteOf(r.a)};
+function readDish(q){
+  const al=ALIAS[nk(q)];
+  if(al&&al.includes(","))q=al;else if(al)return readDish(al);
+  if(!q.includes(",")){const one=bestFood(q);if(one)return one.p?{it:one.p}:{v:tasteOf(one.a),parts:[one.a.n],sweet:one.a.cat==="Dolci"}}
+  const bits=q.split(/,|\+|\s(?:con|e|ed|al|alla|allo|alle|ai|agli|del|della|dei|di|in)\s|\sall'/i).map(s=>s.trim()).filter(s=>s.length>2&&!STOPW.has(nk(s)));
+  const hit=bits.map(b=>{const al=ALIAS[nk(b)],r=bestFood(al&&!al.includes(",")?al:b);return r?vecOf(r):null}).filter(Boolean);
+  if(!hit.length)return null;
+  if(hit.length===1)return{v:hit[0].v,parts:[hit[0].n]};const sweet=hit.some(h=>h.v.y>.6);
+  const mean=k=>hit.reduce((s,h)=>s+h.v[k],0)/hit.length,mu=Math.max(...hit.map(h=>h.v.u));
+  return{v:{x:+mean("x").toFixed(2),y:+mean("y").toFixed(2),z:+mean("z").toFixed(2),u:+(mu*.7+mean("u")*.3).toFixed(2)},parts:hit.map(h=>h.n),sweet};
+}
+function balance(){
+  const q=g("tgB").value.trim(),o=g("tgBout");if(!q)return;
+  const r=readDish(q);
+  if(!r){o.innerHTML=`<p class="status">${FOOD.length?`Non riconosco «${hx(q)}»: prova a scrivere gli ingredienti principali, per esempio «pasta, pomodoro, acciughe».`:"Le tabelle non sono ancora caricate, riprova tra un attimo."}</p>`;return}
+  extra=extra.filter(e=>!e.mix);arrows=[];
+  if(r.it)dish=r.it;else{const nm=q.charAt(0).toUpperCase()+q.slice(1);dish=[nm,r.v.x,r.v.y,r.v.z,r.v.u,[`letto come ${r.parts.join(" + ")}`]];extra=extra.filter(e=>e[0]!==nm);extra.push(dish);if(extra.length>8)extra.shift()}
+  if(!cmpL.includes(dish)){cmpL.push(dish);if(cmpL.length>8)cmpL.shift()}
+  const v=[dish[1],dish[2],dish[3],dish[4]],sw=!!r.sweet||v[1]>.3,tg=sw?[-.4,.35,0]:[0,0,v[3]>.75?.2:0];sugs=suggest(v,sw);
+  o.innerHTML=`<p style="margin:6px 0 0"><b>${hx(dish[0])}</b>${r.parts?` <small>(letto come ${hx(r.parts.join(" + "))}, valori approssimati)</small>`:""}</p><ul class="tgdia">${diagnose(v,sw).map(s=>`<li>${hx(s)}</li>`).join("")}</ul>`+
+    (sugs.length?`<p class="by" style="margin:6px 0 0">Lo bilancia, dalla dispensa. Tocca per vedere dove porta il piatto:</p><ul class="tgsug">${sugs.map((s,i)=>`<li><button type="button" data-s="${i}" aria-pressed="false"><span><b>${hx(s.c[0])}</b>, ${hx(s.c[5])} <small>(${DOSE[s.k]})</small></span><small>${hx(less(v,[...s.m,s.mu],tg).join(", ")||"più equilibrato")}</small></button></li>`).join("")}</ul>`:`<p class="by" style="margin:6px 0 0">Nessun correttore della dispensa lo avvicina di più alla comfort zone.</p>`);
+  g("tgFclr").hidden=false;g("tgB").value="";cancelAnimationFrame(play);setT(0);sel=items().indexOf(dish);showSl(dish);info();chips();draw();
+}
+g("tgBgo").onclick=balance;g("tgB").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();balance()}};
+g("tgBout").onclick=e=>{
+  const b=e.target.closest("button[data-s]");if(!b||!dish)return;const s=sugs[+b.dataset.s];
+  g("tgBout").querySelectorAll("button[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  extra=extra.filter(x=>!x.mix);
+  const mx=[`${dish[0]} + ${s.c[0].toLowerCase()}`,+s.m[0].toFixed(2),+s.m[1].toFixed(2),+s.m[2].toFixed(2),+s.mu.toFixed(2)];mx.mix=1;
+  if(!items().includes(dish)){extra.push(dish)}
+  extra.push(mx);while(extra.length>9)extra.splice(extra.findIndex(x=>x!==dish&&!x.mix),1);
+  arrows=[[dish,mx]];sel=items().indexOf(mx);showSl(mx);info();chips();draw();
+};
 (async()=>{for(const u of["alimenti.json","tabelle/alimenti.json"]){try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();FOOD=j.alimenti||[];g("tgFl").innerHTML=[...P.map(p=>p[0]),...FOOD.map(a=>a.n)].map(n=>`<option value="${hx(n)}">`).join("");return}catch{}}})();
 }
 </script>
