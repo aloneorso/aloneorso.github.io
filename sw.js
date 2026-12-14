@@ -6,7 +6,7 @@
    I dati in localStorage (diario del licoli, "Ricorda su questo dispositivo") non vengono toccati. */
 const VERSIONE = "aloneorso-v1";
 const PAGINE = [
-  "/", "/ricettario/", "/mioricettario/", "/tabelle/", "/laboratorio/", "/glossario/",
+  "/", "/ricettario/", "/mioricettario/", "/tabelle/", "/laboratorio/", "/glossario/", "/pizzamaker/", "/pizzamaker/gioco.js",
   "/tabelle/alimenti.json", "/manifest.webmanifest", "/unita.js",
   "/icone/icona.svg", "/icone/icona-192.png", "/icone/icona-512.png", "/icone/favicon-32.png", "/icone/apple-touch-icon.png"
 ];
