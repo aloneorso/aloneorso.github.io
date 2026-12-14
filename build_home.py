@@ -42,7 +42,7 @@ MIO = '<a class="pg" href="mioricettario/"><h3>Il mio ricettario</h3><p>Il tuo r
 if 'href="mioricettario/"' not in pagine:
     pagine = pagine.replace('<a class="pg" href="tabelle/">', MIO + '\n    <a class="pg" href="tabelle/">', 1)
 # Il minigioco del pizza maker è solo sul sito: la sua scheda va dopo il Glossario (o in fondo).
-GIOCO = '<a class="pg" href="pizzamaker/"><h3>Mettiti alla prova come pizza maker</h3><p>Il minigioco: ti arriva una comanda con l\'impasto sbagliato (farina, acqua, lievito, frigo, sale, forno) e devi rimetterlo a posto. Tre livelli, punteggio e la spiegazione di ogni errore.</p></a>'
+GIOCO = '<a class="pg" href="pizzamaker/"><h3>Mettiti alla prova come pizza maker</h3><p>Il minigioco: ti arriva uno scenario con l\'impasto sbagliato (farina, acqua, lievito, frigo, sale, forno) e devi rimetterlo a posto. Tre livelli, punteggio e la spiegazione di ogni errore.</p></a>'
 if 'href="pizzamaker/"' not in pagine:
     pagine = re.sub(r'(<a class="pg" href="glossario/">.*?</a>)', lambda m: m.group(1) + '\n    ' + GIOCO, pagine, count=1, flags=re.S) if 'href="glossario/"' in pagine else pagine.replace('</div></section>', GIOCO + '</div></section>', 1)
 gusto = gusto.replace(' data-view="home"', "")
