@@ -109,6 +109,9 @@ def pagina_lettura(src, ricette, data_testo):
     # Barra delle pagine: i link #pagina diventano cartelle.
     link = lambda m: '<a href="../">' if m.group(1) == "home" else '<a href="./" aria-current="page">' if m.group(1) == "ricettario" else f'<a href="../{m.group(1)}/">'
     corpo = re.sub(r'<nav class="nav band".*?</nav>', lambda n: re.sub(r'<a href="#(\w+)">', link, n.group(0)), corpo, count=1, flags=re.S)
+    # "Il mio ricettario" è solo sul sito (non nell'artifact): il link si aggiunge dopo Ricettario.
+    if 'href="../mioricettario/"' not in corpo:
+        corpo = corpo.replace('<a href="./" aria-current="page">Ricettario</a>', '<a href="./" aria-current="page">Ricettario</a><a href="../mioricettario/">Il mio ricettario</a>', 1)
     corpo = re.sub(r'\[[^\]]*\]\.includes\(h\)\?h:"home"', '"ricettario"', corpo, count=1)
     corpo = corpo.replace('a.getAttribute("href")==="#"+v', 'a.getAttribute("href")==="./"')
     js = json.dumps({"creata": data_testo, "ricette": ricette, "pubblica": True},

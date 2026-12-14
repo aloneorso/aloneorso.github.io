@@ -46,7 +46,7 @@ html = f"""<!DOCTYPE html>
   {hl}
   {logo}
 </div></header>
-<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="./" aria-current="page">Laboratorio</a><a href="../glossario/">Glossario</a></div></nav>
+<nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="../mioricettario/">Il mio ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="./" aria-current="page">Laboratorio</a><a href="../glossario/">Glossario</a></div></nav>
 {dlt}
 {sec}
 {js}
