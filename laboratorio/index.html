@@ -762,18 +762,19 @@ const GR0=[["Tipi di farina (valori tipici)",["int","t2","t1","0f","00","man","0
 const KEYF="lab-farine-v1";
 const MOTORE=(()=>{try{return !!window.frameElement&&window.frameElement.hasAttribute("data-no-lingua")}catch(e){return false}})();
 let FMY={mie:[],via:[]};
-if(!MOTORE)try{const x=JSON.parse(localStorage.getItem(KEYF)||"null");if(x){FMY.mie=Array.isArray(x.mie)?x.mie.filter(m=>m&&m.id&&m.n&&m.w>0):[];FMY.via=Array.isArray(x.via)?x.via.filter(k=>typeof k=="string"):[]}}catch(e){}
+if(!MOTORE)try{const x=JSON.parse(localStorage.getItem(KEYF)||"null");if(x){FMY.mie=Array.isArray(x.mie)?x.mie.filter(m=>m&&/^u\d+$/.test(m.id)&&m.n&&m.w>0).map(m=>({id:m.id,n:String(m.n).replace(/[<>&"]/g,"").slice(0,60),w:Math.round(+m.w)||0,t:Math.min(3,Math.max(0,+m.t|0)),pl:+m.pl||0,amb:+m.amb|0,frigo:+m.frigo|0,idr:+m.idr|0})):[];FMY.via=Array.isArray(x.via)?x.via.filter(k=>typeof k=="string"):[]}}catch(e){}
 const fmSalva=()=>{try{localStorage.setItem(KEYF,JSON.stringify(FMY))}catch(e){}};
 const fmReg=()=>{for(const k in FT)if(k[0]=="u"&&/^u\d+$/.test(k))delete FT[k];for(const m of FMY.mie){const L={};if(m.amb)L.amb=m.amb;if(m.frigo)L.frigo=m.frigo;if(m.idr)L.idr=m.idr;FT[m.id]=[`${m.n} (W ${m.w})`,m.w,m.t|0,m.pl||0,Object.keys(L).length?L:0]}};
 fmReg();
 /* gruppi della tendina: senza le farine tolte (tranne quella già scelta in quella riga), con «Le mie farine» dopo i tipi */
+const escF=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 function gruppi(sel){const via=new Set(FMY.via);let g=GR0.map(([n,ks])=>[n,ks.filter(k=>!via.has(k)||k==sel)]);if(FMY.mie.length)g.splice(1,0,["Le mie farine",FMY.mie.map(m=>m.id)]);g=g.filter(x=>x[1].length);return g.length?g:[GR0[0]]}
 const BRAN=[0,3,5,10],FAST=[1,1.05,1.1,1.2];
 const lerp=(x,xs,ys)=>{if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++)if(x<=xs[i])return ys[i-1]+(ys[i]-ys[i-1])*(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[ys.length-1]};
 const maxOre=W=>lerp(W,[150,200,250,300,350,400],[4,8,14,24,48,72]);
 const maxIdr=W=>lerp(W,[150,250,300,350,400],[55,65,70,75,80]);
 let FAR=[["0f",300,100]];
-function farRows(){$("lbIfar").innerHTML=FAR.map((r,i)=>`<div class="lbimpfr"><label>Farina ${i+1}<select data-fi="${i}" data-k="t">${gruppi(r[0]).map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}"${k==r[0]?" selected":""}>${FT[k][0]}</option>`).join("")}</optgroup>`).join("")}</select></label><label>W<input type="number" data-fi="${i}" data-k="w" min="50" max="500" step="10" value="${r[1]}" inputmode="numeric"></label><label>% sul totale<input type="number" data-fi="${i}" data-k="p" min="0" max="100" step="5" value="${r[2]}" inputmode="numeric"></label></div>`).join("")+`<button type="button" id="lbIfa"${FAR.length>=3?" hidden":""}>+ Aggiungi una farina</button>${FAR.length>1?` <button type="button" id="lbIfd">Togli l'ultima</button>`:""}`;
+function farRows(){$("lbIfar").innerHTML=FAR.map((r,i)=>`<div class="lbimpfr"><label>Farina ${i+1}<select data-fi="${i}" data-k="t">${gruppi(r[0]).map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${escF(k)}"${k==r[0]?" selected":""}>${escF(FT[k][0])}</option>`).join("")}</optgroup>`).join("")}</select></label><label>W<input type="number" data-fi="${i}" data-k="w" min="50" max="500" step="10" value="${r[1]}" inputmode="numeric"></label><label>% sul totale<input type="number" data-fi="${i}" data-k="p" min="0" max="100" step="5" value="${r[2]}" inputmode="numeric"></label></div>`).join("")+`<button type="button" id="lbIfa"${FAR.length>=3?" hidden":""}>+ Aggiungi una farina</button>${FAR.length>1?` <button type="button" id="lbIfd">Togli l'ultima</button>`:""}`;
   $("lbIfa").onclick=()=>{FAR.push(["int",200,0]);farRows();calc()};if($("lbIfd"))$("lbIfd").onclick=()=>{FAR.pop();farRows();calc()};}
 function farin(e){const i=e.target.dataset.fi;if(i==null)return;const r=FAR[+i],k=e.target.dataset.k;if(k=="t"){r[0]=e.target.value;r[1]=FT[r[0]][1];if(FAR.length==1)$("lbIpl2").value=FT[r[0]][3]||"";e.target.closest(".lbimpfr").querySelector("[data-k=w]").value=r[1]}else if(k=="w")r[1]=parseFloat(e.target.value)||0;else r[2]=parseFloat(e.target.value)||0}
 const v=id=>parseFloat($(id).value)||0;
@@ -1054,8 +1055,15 @@ const $=id=>document.getElementById(id);
 const MOTORE=(()=>{try{return !!window.frameElement&&window.frameElement.hasAttribute("data-no-lingua")}catch(e){return false}})();
 if(!MOTORE&&$("lbTim")){
 const KEYT="lab-timer-v1";
+const PGN={sf:"Stretch &amp; fold, in ciotola",coil:"Coil fold, a bobina",tre:"Pieghe a tre, a lettera",slap:"Slap &amp; fold, sul piano"};
+const PGB={sf:"stretch &amp; fold",coil:"coil fold",tre:"pieghe a tre",slap:"slap &amp; fold"};
 let S={p:null,f:null,l:[]};
-try{const x=JSON.parse(localStorage.getItem(KEYT)||"null");if(x)S=Object.assign(S,x);if(!Array.isArray(S.l))S.l=[]}catch(e){}
+const pulisci=x=>{const o={p:null,f:null,l:[],wake:!!(x&&x.wake)};if(!x)return o;
+  if(x.p&&Array.isArray(x.p.steps))o.p={steps:x.p.steps.filter(y=>y&&isFinite(y.t)).map(y=>({t:+y.t,h:String(y.h||""),c:String(y.c||"")})),n:+x.p.n|0};
+  if(x.f&&isFinite(x.f.t0))o.f={t0:+x.f.t0,n:Math.min(12,Math.max(1,+x.f.n|0)),i:Math.min(180,Math.max(1,+x.f.i||30)),k:PGB[x.f.k]?x.f.k:"sf",d:+x.f.d|0};
+  if(Array.isArray(x.l))o.l=x.l.filter(y=>y&&isFinite(y.fine)).map(y=>({id:+y.id||0,n:String(y.n||"").slice(0,40),fine:+y.fine,ok:y.ok?1:0}));
+  return o};
+try{S=pulisci(JSON.parse(localStorage.getItem(KEYT)||"null"))}catch(e){}
 const salva=()=>{try{localStorage.setItem(KEYT,JSON.stringify(S))}catch(e){}};
 const T=s=>window.aoUnita?aoUnita.t(s):s;
 const en=()=>window.aoUnita&&aoUnita.lingua=="en";
@@ -1065,8 +1073,6 @@ const fmtD=d=>new Date(d).toLocaleDateString("it-IT",{weekday:"short",day:"numer
 const oggi=d=>new Date(d).toDateString()==new Date().toDateString();
 function durata(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000),g=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;return (g?g+(en()?" d ":" g "):"")+(h||g?h+":"+p2(m):m)+":"+p2(x)}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-const PGN={sf:"Stretch &amp; fold, in ciotola",coil:"Coil fold, a bobina",tre:"Pieghe a tre, a lettera",slap:"Slap &amp; fold, sul piano"};
-const PGB={sf:"stretch &amp; fold",coil:"coil fold",tre:"pieghe a tre",slap:"slap &amp; fold"};
 
 /* ---- suono, vibrazione, notifica ---- */
 let AC=null;
@@ -1126,9 +1132,9 @@ document.addEventListener("lb-piano",mostraConsiglio);
 $("lbTfgo").onclick=()=>{audio();
   const c=modoF()=="c"?consiglio():{n:Math.round(+$("lbTfn").value),i:+$("lbTfi").value,k:$("lbTfk").value};
   if(!(c.n>=1&&c.n<=12)||!(c.i>=1&&c.i<=180))return;
-  S.f={t0:Date.now(),n:c.n,i:c.i,k:c.k,d:0};salva();disegna()};
+  S.f={t0:Date.now(),n:Math.round(c.n),i:+c.i,k:PGB[c.k]?c.k:"sf",d:0};salva();disegna()};
 $("lbTfstop").onclick=()=>{S.f=null;salva();disegna()};
-const pieghe=()=>{const f=S.f;return Array.from({length:f.n},(x,j)=>({t:f.t0+(j+1)*f.i*60e3,h:`Piega ${j+1} di ${f.n}: ${PGB[f.k]||PGB.sf}.`}))};
+const pieghe=()=>{const f=S.f,n=Math.min(12,Math.max(1,+f.n|0)),iv=+f.i||30;return Array.from({length:n},(x,j)=>({t:f.t0+(j+1)*iv*60e3,h:`Piega ${j+1} di ${n}: ${PGB[f.k]||PGB.sf}.`}))};
 
 /* ---- timer a scelta ---- */
 $("lbTlgo").onclick=()=>{audio();
@@ -1143,7 +1149,7 @@ function disegna(){
   if(S.p)$("lbTpl").innerHTML=S.p.steps.map((x,i)=>riga(x.t,x.h,i<S.p.n?"ok":i==S.p.n?"nx":"")).join("");
   $("lbTfv").hidden=!S.f;$("lbTfstop").hidden=!S.f;$("lbTfgo").hidden=!!S.f;
   if(S.f)$("lbTfl").innerHTML=pieghe().map((x,i)=>riga(x.t,x.h,i<S.f.d?"ok":i==S.f.d?"nx":"")).join("");
-  $("lbTll").innerHTML=S.l.map(x=>`<li class="${x.ok?"ok":"nx"}"><time>${fmtT(x.fine)}</time><span>${x.n?`<span data-no-lingua>${esc(x.n)}</span>`:"<span>Conto alla rovescia</span>"} · <b class="lbtc" data-k="${x.id}" data-no-lingua data-no-unita></b></span><button type="button" data-tdel="${x.id}">${x.ok?"Togli":"Ferma"}</button></li>`).join("");
+  $("lbTll").innerHTML=S.l.map(x=>`<li class="${x.ok?"ok":"nx"}"><time>${fmtT(x.fine)}</time><span>${x.n?`<span data-no-lingua>${esc(x.n)}</span>`:"<span>Conto alla rovescia</span>"} · <b class="lbtc" data-k="${+x.id||0}" data-no-lingua data-no-unita></b></span><button type="button" data-tdel="${+x.id||0}">${x.ok?"Togli":"Ferma"}</button></li>`).join("");
   mostraConsiglio();setTimeout(batti,0);
 }
 function testoRiga(ol,i){const li=$(ol).children[i];return li?li.querySelector("span").textContent.replace(/\s+/g," ").trim():""}
