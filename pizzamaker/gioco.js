@@ -59,9 +59,11 @@ const verde = (res, pre) => riga(res, pre).every(r => r[0] == "g");
 
 /* ---------- gli errori ---------- */
 const amb = R => R.mode == "amb", fr = R => R.mode == "frigo";
-const farNome = k => FN[k] || k;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
+/* nomi di farine e cotture vengono dal DOM: si mettono nell'HTML solo dopo l'escape */
+const farNome = k => esc(FN[k] || k);
 const farW = k => ({"00d": 150, "00": 240, "0f": 300, "man": 380, "t1": 260, "t2": 240, "int": 200}[k] || 0);
-const ckTxt = v => { const o = [...$("gCk").options].find(o => o.value == v); return o ? o.text : v; };
+const ckTxt = v => { const o = [...$("gCk").options].find(o => o.value == v); return esc(o ? o.text : v); };
 const ERR = {
   far: {campo: "Farina", v: [
     {s: 0, when: () => 1, set: st => st.far = "00d", w: "farina 00 debole, da dolci (W 150)",
@@ -285,7 +287,7 @@ function inforna() {
     res.righe.map(r => { const [c, t] = r, p = preDi(r); return `<li class="${c}"><span class="vh">${c == "r" ? "Sbagliato: " : c == "y" ? "Al limite: " : "Va bene: "}</span>${t}${c != "g" && p && p[1] ? `<span class="dove">👉 Dove intervenire: ${p[1]}.</span>` : ""}</li>`; }).join("") + "</ul>";
   const giusta = [["Farina", farNome(R.far), farNome(st.far)], ["Acqua", `${nf(R.Wg)} g (${nf(R.H)}%)`, `${nf(st.uw)} g (${nf(st.H)}%)`],
     ["Sale", `${nf(R.Sg, 1)} g`, `${nf(st.S / 100 * R.F, 1)} g`], ["Lievito", `${nf(R.Yg, 1)} g di ${YN[R.y].replace("lievito di birra ", "")}`, `${nf(st.uy, 1)} g di ${YN[st.y].replace("lievito di birra ", "")}`],
-    ["Acqua che usi", "consigliata", $("gWt").selectedOptions[0].text.replace(/ dal calcolatore/, "")],
+    ["Acqua che usi", "consigliata", esc($("gWt").selectedOptions[0].text.replace(/ dal calcolatore/, ""))],
     ...(R.mode == "amb" ? [["Temperatura", `${R.T} °C`, `${nf(st.T)} °C`], ["Ore fuori", `${nf(R.a, 1)}`, `${nf(st.a, 1)}`]]
       : [["In frigo", `${R.f2} ore`, `${nf(st.f2)} ore`], ["Fuori prima di cuocere", `${nf(R.f3, 1)} ore`, `${nf(st.f3, 1)} ore`]]),
     ["Cottura", ckTxt(R.ck), ckTxt(st.ck)]];
