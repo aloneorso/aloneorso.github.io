@@ -237,6 +237,12 @@ button:disabled{opacity:.45;cursor:default}
 .lbgo{display:flex;gap:6px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line);background:var(--bg)}
 @media(min-width:900px){.lbgo{position:sticky;top:0;z-index:3}}
 .lbgo button{flex:none;font-weight:500;font-size:15px;border-color:var(--line)}
+.lbgo button.att{border:2px solid var(--green);background:color-mix(in srgb,var(--green) 14%,var(--bg));font-weight:700;color:var(--ink)}
+.lbgo button.att::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+.lbtipi{display:flex;flex-wrap:wrap;gap:4px 18px;margin:calc(8px - clamp(28px,4vw,48px)) 0 0;font-size:13px;color:var(--mute)}
+.lbtipi span{display:inline-flex;align-items:center;gap:7px}
+.lbtipi .k{display:inline-block;width:26px;height:14px;border-radius:5px;border:1px solid var(--mute);flex:none}
+.lbtipi .k.att{border:2px solid var(--green);background:color-mix(in srgb,var(--green) 14%,var(--bg))}
 .lbmec{background:var(--band);color:#fff;border-radius:10px;padding:clamp(20px,3vw,36px)}
 .lbmec h2{max-width:24ch}.lbmec .lbsub{opacity:.92}
 .lbchain{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));counter-reset:c}
@@ -342,10 +348,11 @@ button:disabled{opacity:.45;cursor:default}
   </div>
 </div></header>
 <nav class="nav band" aria-label="Pagine del sito"><div class="in"><a href="../">Home</a><a href="../ricettario/">Ricettario</a><a href="../mioricettario/">Il mio ricettario</a><a href="../tabelle/">Tabelle merceologiche</a><a href="./" aria-current="page">Laboratorio</a><a href="../glossario/">Glossario</a><a href="../pizzamaker/">Pizza maker</a></div></nav>
-<div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
+<div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica?</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
 <script>{const F="https://docs.google.com/forms/d/e/1FAIpQLScts2NJiZ-BcWz77TYoUwKRyyugApnciWFdttUelrUgiQTC9Q/viewform";if(/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(F)){document.getElementById("dltA").href=F;document.querySelector(".dlt").classList.remove("off")}}</script>
 <div class="band lab"><div class="lbin">
-<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Prefermenti</button><button type="button" data-go="lbImp">Calcolatore di impasti</button><button type="button" data-go="lbCen">Ceneri e abburattamento</button><button type="button" data-go="lbAlv">Alveografo</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbSim">Licoli virtuale</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
+<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" class="teo" data-go="lbMec">Come lievita</button><button type="button" class="teo" data-go="lbEnz">Enzimi</button><button type="button" class="teo" data-go="lbLiev">Lieviti</button><button type="button" class="teo" data-go="lbBirra">Lievito di birra</button><button type="button" class="teo" data-go="lbPre">Prefermenti</button><button type="button" class="att" data-go="lbImp">Calcolatore di impasti</button><button type="button" class="att" data-go="lbCen">Ceneri e abburattamento</button><button type="button" class="att" data-go="lbAlv">Alveografo</button><button type="button" class="att" data-go="lbMio">Il tuo licoli</button><button type="button" class="att" data-go="lbSim">Licoli virtuale</button><button type="button" class="teo" data-go="lbCome">Come funziona la guida</button><button type="button" class="teo" data-go="lbFonti">Fonti</button></nav>
+<p class="lbtipi"><span><i class="k teo" aria-hidden="true"></i>Teoria: da leggere</span><span><i class="k att" aria-hidden="true"></i>Strumenti: da usare, con calcoli e prove</span></p>
 
 <section class="lbmec" id="lbMec" aria-labelledby="lbMecH">
   <h2 id="lbMecH">Una lievitazione è una catena: gli enzimi tagliano, i lieviti respirano, i batteri acidificano</h2>
@@ -425,7 +432,7 @@ button:disabled{opacity:.45;cursor:default}
   </div>
 </section>
 
-<section class="lbimp" id="lbImp" aria-labelledby="lbImpH">
+<section class="lbimp" id="lbImp" data-ao-att aria-labelledby="lbImpH">
 <style>
 .lbimp .lbimpg{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
 .lbimp select,.lbimp input[type=datetime-local]{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
@@ -1265,7 +1272,7 @@ setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
 </script>
 </section>
 
-<section class="lbcen" id="lbCen" aria-labelledby="lbCenH">
+<section class="lbcen" id="lbCen" data-ao-att aria-labelledby="lbCenH">
 <style>
 .lbcen{--cnCru:light-dark(#8a5a2b,#b8834e);--cnEnd:light-dark(#ecdcae,#e9dcb8);--cnGer:light-dark(#c9951a,#e6b84a);--cnMin:light-dark(#1d3f6e,#9cc0f0);--cnFuoco:light-dark(#e2560b,#ff8a3d);--cnCen:light-dark(#8d8d8d,#c4c4c4)}
 .lbcen .lbcbox{border:2px solid var(--red)}
@@ -1779,7 +1786,7 @@ chip();swatch();nuovo();mostraFonte();confronto();
 }
 </script>
 </section>
-<section class="lbalv" id="lbAlv" aria-labelledby="lbAlvH">
+<section class="lbalv" id="lbAlv" data-ao-att aria-labelledby="lbAlvH">
 <style>
 .lbalv .lbabox{border:2px solid var(--red)}
 .lbalv .lbaset{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
@@ -2128,7 +2135,7 @@ tendine();nuovo();
 </script>
 </section>
 
-<section class="lbmio" id="lbMio" aria-labelledby="lbMioH">
+<section class="lbmio" id="lbMio" data-ao-att aria-labelledby="lbMioH">
   <h2 id="lbMioH">Il tuo licoli: crealo e fallo crescere</h2>
   <p class="lbsub">Il licoli (lievito in coltura liquida) è farina e acqua in parti uguali, lasciate fermentare e rinfrescate finché lieviti e batteri lattici non prendono il sopravvento. Servono un barattolo di vetro, una bilancia, un elastico per segnare il livello e, di solito, da una a due settimane.</p>
 
