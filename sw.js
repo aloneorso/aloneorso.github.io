@@ -4,13 +4,13 @@
    Tutto il resto (contatore accessi, Google Moduli, link esterni) passa diretto e non viene salvato.
    Il Ricettario si salva così com'è, cifrato: offline serve comunque la password.
    I dati in localStorage (diario del licoli, "Ricorda su questo dispositivo") non vengono toccati. */
-const VERSIONE = "aloneorso-v2";
+const VERSIONE = "aloneorso-v3";
 const PAGINE = [
   "/", "/ricettario/", "/mioricettario/", "/tabelle/", "/laboratorio/", "/glossario/", "/pizzamaker/", "/pizzamaker/gioco.js",
   "/tabelle/alimenti.json", "/manifest.webmanifest", "/unita.js",
   "/lingua/en/comune.js", "/lingua/en/home.js", "/lingua/en/mioricettario.js", "/lingua/en/pizzamaker.js",
   "/lingua/en/laboratorio.js", "/lingua/en/glossario.js", "/lingua/en/tabelle.js", "/lingua/en/alimenti.js",
-  "/icone/icona.svg", "/icone/icona-192.png", "/icone/icona-512.png", "/icone/favicon-32.png", "/icone/apple-touch-icon.png"
+  "/icone/icona.svg", "/icone/icona-192.png", "/icone/icona-512.png", "/icone/icona-maskable-192.png", "/icone/icona-maskable-512.png", "/icone/favicon-32.png", "/icone/apple-touch-icon.png"
 ];
 const ESTERNI = [
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
