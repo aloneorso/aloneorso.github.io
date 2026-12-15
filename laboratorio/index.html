@@ -345,7 +345,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
 <script>{const F="https://docs.google.com/forms/d/e/1FAIpQLScts2NJiZ-BcWz77TYoUwKRyyugApnciWFdttUelrUgiQTC9Q/viewform";if(/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(F)){document.getElementById("dltA").href=F;document.querySelector(".dlt").classList.remove("off")}}</script>
 <div class="band lab"><div class="lbin">
-<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Biga, poolish, madre, licoli</button><button type="button" data-go="lbImp">Calcolatore di impasti</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbSim">Licoli virtuale</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
+<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Biga, poolish, madre, licoli</button><button type="button" data-go="lbImp">Calcolatore di impasti</button><button type="button" data-go="lbAlv">Alveografo</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbSim">Licoli virtuale</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
 
 <section class="lbmec" id="lbMec" aria-labelledby="lbMecH">
   <h2 id="lbMecH">Una lievitazione è una catena: gli enzimi tagliano, i lieviti respirano, i batteri acidificano</h2>
@@ -477,6 +477,7 @@ button:disabled{opacity:.45;cursor:default}
 .lbfm li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line);font-size:15px}
 .lbfm details{margin:2px 0}.lbfm details summary{cursor:pointer;min-height:32px;font-weight:500}
 .lbfm .lbck{min-height:30px;font-size:15px}
+.lbfmx{margin-top:10px;flex-wrap:wrap}
 .lbfm input[type=number],.lbfm input[type=text]{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
 .lbtim{margin-top:16px}
 .lbtimg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;margin-top:10px}
@@ -548,6 +549,8 @@ button:disabled{opacity:.45;cursor:default}
           <p class="status" id="lbFmSt" role="status"></p>
           <h4>Le tue farine</h4>
           <ul id="lbFmMie"></ul>
+          <div class="row lbfmx"><button type="button" id="lbFmX">⬇ Scarica le mie farine in Excel</button><label class="filebtn">⬆ Carica le farine da Excel<input type="file" id="lbFmXi" accept=".xlsx,.xls,.ods,.csv"></label></div>
+          <small class="lbnote">Salva il file dove vuoi (computer, telefono, cloud) e ricaricalo qui, anche su un altro dispositivo. Il file ha un solo foglio: la colonna ID, grigia, è bloccata e serve a riconoscere le farine. Puoi correggere i valori e aggiungere righe nuove lasciando l'ID vuoto. Quando lo ricarichi le farine che hai già si aggiornano e non si creano doppioni.</small>
           <h4>Farine nella tendina</h4>
           <p class="lbnote">Togli la spunta a quelle che non usi: spariscono dalla tendina (restano qui, puoi rimetterle).</p>
           <div id="lbFmL"></div>
@@ -763,7 +766,7 @@ const KEYF="lab-farine-v1";
 const MOTORE=(()=>{try{return !!window.frameElement&&window.frameElement.hasAttribute("data-no-lingua")}catch(e){return false}})();
 let FMY={mie:[],via:[]};
 if(!MOTORE)try{const x=JSON.parse(localStorage.getItem(KEYF)||"null");if(x){FMY.mie=Array.isArray(x.mie)?x.mie.filter(m=>m&&/^u\d+$/.test(m.id)&&m.n&&m.w>0).map(m=>({id:m.id,n:String(m.n).replace(/[<>&"]/g,"").slice(0,60),w:Math.round(+m.w)||0,t:Math.min(3,Math.max(0,+m.t|0)),pl:+m.pl||0,amb:+m.amb|0,frigo:+m.frigo|0,idr:+m.idr|0})):[];FMY.via=Array.isArray(x.via)?x.via.filter(k=>typeof k=="string"):[]}}catch(e){}
-const fmSalva=()=>{try{localStorage.setItem(KEYF,JSON.stringify(FMY))}catch(e){}};
+const fmSalva=()=>{try{localStorage.setItem(KEYF,JSON.stringify(FMY))}catch(e){}document.dispatchEvent(new Event("lb-farine"))};
 const fmReg=()=>{for(const k in FT)if(k[0]=="u"&&/^u\d+$/.test(k))delete FT[k];for(const m of FMY.mie){const L={};if(m.amb)L.amb=m.amb;if(m.frigo)L.frigo=m.frigo;if(m.idr)L.idr=m.idr;FT[m.id]=[`${m.n} (W ${m.w})`,m.w,m.t|0,m.pl||0,Object.keys(L).length?L:0]}};
 fmReg();
 /* gruppi della tendina: senza le farine tolte (tranne quella già scelta in quella riga), con «Le mie farine» dopo i tipi */
@@ -1042,6 +1045,78 @@ $("lbFmL").addEventListener("change",e=>{const k=e.target.dataset&&e.target.data
   FMY.via=[...via];fmSalva();const o=[...document.querySelectorAll("#lbFmL details")].map(d=>d.open);farRows();fmLista();document.querySelectorAll("#lbFmL details").forEach((d,i)=>d.open=o[i]);calc()});
 $("lbFmL").addEventListener("input",e=>e.stopPropagation());
 $("lbFmR").onclick=()=>{FMY.via=[];fmSalva();farRows();fmLista();calc();$("lbFmSt").textContent="Elenco predefinito ripristinato: tutte le farine sono di nuovo nella tendina. Le tue farine restano."};
+/* --- le tue farine in un file Excel: un foglio "Farine", colonna ID grigia e bloccata; si ricarica senza doppioni --- */
+const XH=["ID (non modificare)","Nome","W","P/L","Tipo (00 o 0, 1, 2, integrale)","Ore massime fuori frigo","Ore massime in frigo","Acqua massima (%)"];
+const TIPI=["00 o 0","1","2","integrale"];
+const tipoDa=t=>{t=String(t||"").toLowerCase().trim();if(/^int|whole/.test(t))return 3;if(/^(tipo\s*)?2$|type\s*2/.test(t))return 2;if(/^(tipo\s*)?1$|type\s*1/.test(t))return 1;return 0};
+let dlf=null;
+const salvaF=async(filename,data)=>{
+  if(window.claude){if(!dlf){try{dlf=await claude.use("downloads")}catch(e){}}if(!dlf)throw{code:"nodl"};return dlf.save({filename,data})}
+  const u=URL.createObjectURL(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));const a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+/* SheetJS libero non scrive stili: intestazione blu, colonna ID grigia bloccata, il resto modificabile */
+function stileF(dati){
+  const C=XLSX.CFB,z=C.read(dati,{type:"array"}),dec=new TextDecoder(),enc=new TextEncoder();
+  const f=p=>z.FileIndex[z.FullPaths.findIndex(x=>x.endsWith("/"+p))];
+  const st=f("xl/styles.xml");let x=dec.decode(st.content);
+  x=x.replace(/<fonts count="1">(.*?)<\/fonts>/s,(m,a)=>`<fonts count="3">${a}<font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="12"/><color rgb="FF555555"/><name val="Calibri"/><family val="2"/></font></fonts>`)
+   .replace(/<fills count="2">(.*?)<\/fills>/s,(m,a)=>`<fills count="4">${a}<fill><patternFill patternType="solid"><fgColor rgb="FF1D3F6E"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3E3E3"/><bgColor indexed="64"/></patternFill></fill></fills>`)
+   .replace(/<cellXfs count="1">(.*?)<\/cellXfs>/s,(m,a)=>`<cellXfs count="4">${a}<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyProtection="1"><protection locked="0"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyProtection="1"><protection locked="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1" applyProtection="1"><alignment vertical="center" wrapText="1"/><protection locked="1"/></xf></cellXfs>`);
+  st.content=enc.encode(x);
+  const sh=f("xl/worksheets/sheet1.xml");let y=dec.decode(sh.content);
+  y=y.replace(/<c r="([A-Z]+)(\d+)"/g,(m,c,r)=>`<c r="${c}${r}" s="${r==="1"?3:c==="A"?2:1}"`)
+   .replace(/<col min="(\d+)" max="(\d+)"/g,(m,a)=>`${m} style="${a==="1"?2:1}"`)
+   .replace(/<row r="1"/,'<row r="1" ht="34" customHeight="1"')
+   .replace(/<sheetView workbookViewId="0"\/>/,'<sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView>')
+   .replace(/<\/sheetData>/,'</sheetData><sheetProtection sheet="1" objects="1" scenarios="1" formatCells="0" formatColumns="0" formatRows="0" insertRows="0" deleteRows="0" sort="0" autoFilter="0"/>');
+  sh.content=enc.encode(y);
+  return new Uint8Array(C.write(z,{fileType:"zip",type:"array"}));
+}
+$("lbFmX").onclick=async()=>{
+  const st=$("lbFmSt");
+  if(!window.XLSX){st.textContent="Il modulo Excel non è ancora caricato: riprova tra un attimo (la prima volta serve la rete).";return}
+  const a=[XH,...FMY.mie.map(m=>[m.id,m.n,m.w,m.pl||"",TIPI[m.t|0],m.amb||"",m.frigo||"",m.idr||""])];
+  // righe vuote già sbloccate, per aggiungere farine nuove senza togliere la protezione
+  for(let i=0;i<30;i++)a.push(["","","","","","","",""]);
+  const ws=XLSX.utils.aoa_to_sheet(a);ws["!cols"]=[16,34,8,8,20,14,14,14].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Farine");
+  let d=new Uint8Array(XLSX.write(wb,{type:"array",bookType:"xlsx"}));
+  try{d=stileF(d)}catch(e){}
+  const fn="Le mie farine "+new Date().toISOString().slice(0,10)+".xlsx";
+  try{await salvaF(fn,d);st.textContent=FMY.mie.length?"Scaricato: "+fn:"Non hai ancora farine tue: scaricato il file vuoto da compilare ("+fn+")."}
+  catch(e){st.textContent=e&&e.code==="nodl"?"Da qui il download non è disponibile.":(e&&(e.code==="cancelled"||e.code==="declined"))?"":"Download non riuscito."}
+};
+const nomeK=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+$("lbFmXi").addEventListener("change",async e=>{
+  e.stopPropagation();const fi=e.target.files&&e.target.files[0],st=$("lbFmSt");e.target.value="";if(!fi)return;
+  if(!window.XLSX){st.textContent="Il modulo Excel non è ancora caricato: riprova tra un attimo (la prima volta serve la rete).";return}
+  let righe;
+  try{const wb=XLSX.read(new Uint8Array(await fi.arrayBuffer()),{type:"array"});const n=wb.SheetNames.find(x=>/farin|flour/i.test(x))||wb.SheetNames[0];righe=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:"",raw:false})}
+  catch(err){st.textContent="Non riesco a leggere il file: scegli il file Excel delle farine scaricato da qui.";return}
+  const ih=righe.findIndex(r=>r.some(c=>/^(nome|name)$/i.test(String(c).trim())));
+  if(ih<0){st.textContent="Nel file manca la colonna Nome: usa il file scaricato con «Scarica le mie farine in Excel».";return}
+  const h=righe[ih].map(c=>nomeK(c)),col=(...k)=>h.findIndex(x=>k.some(y=>x.startsWith(y)));
+  const cI=col("id"),cN=col("nome","name"),cW=h.findIndex(x=>x==="w"),cP=col("pl"),cT=col("tipo","type"),cA=col("oremassimefuori","maxhoursout"),cF=col("oremassimeinfrigo","maxhoursinthefridge","maxhoursfridge"),cX=col("acqua","water");
+  const num=x=>{const v=parseFloat(String(x).replace(",","."));return isFinite(v)?v:0};
+  let nuove=0,agg=0,ug=0,scart=0,base=Date.now();
+  for(const r of righe.slice(ih+1)){
+    const n=String(cN>=0?r[cN]:"").replace(/[<>&"]/g,"").trim().slice(0,60),w=Math.round(num(cW>=0?r[cW]:0));
+    if(!n&&!w)continue;
+    if(!n||!(w>=50&&w<=500)){scart++;continue}
+    const pl=num(cP>=0?r[cP]:0),q={n,w,t:tipoDa(cT>=0?r[cT]:""),pl:pl>0&&pl<=3?+pl.toFixed(2):0,amb:Math.round(num(cA>=0?r[cA]:0))||0,frigo:Math.round(num(cF>=0?r[cF]:0))||0,idr:Math.round(num(cX>=0?r[cX]:0))||0};
+    const id=String(cI>=0?r[cI]:"").trim();
+    // stessa farina: stesso ID, oppure (riga senza ID) stesso nome
+    let m=/^u\d+$/.test(id)?FMY.mie.find(x=>x.id===id):null;
+    if(!m)m=FMY.mie.find(x=>nomeK(x.n)===nomeK(n));
+    if(m){const pr=JSON.stringify([m.n,m.w,m.t,m.pl,m.amb,m.frigo,m.idr]);Object.assign(m,q);JSON.stringify([m.n,m.w,m.t,m.pl,m.amb,m.frigo,m.idr])===pr?ug++:agg++;continue}
+    let nid=/^u\d+$/.test(id)&&!FMY.mie.some(x=>x.id===id)?id:"u"+(base++);
+    while(FMY.mie.some(x=>x.id===nid))nid="u"+(base++);
+    FMY.mie.push({id:nid,...q});nuove++;
+  }
+  fmAggiorna();
+  st.textContent=`Farine caricate: ${nuove} nuove, ${agg} aggiornate, ${ug} già uguali.`+(scart?` ${scart} righe saltate (manca il nome o il W non è tra 50 e 500).`:"");
+});
+/* l'alveografo (più sotto) legge le farine da qui */
+window.lbFarine={FT,gruppi:()=>gruppi(null)};
 fmLista();
 calc();
 }
@@ -1170,6 +1245,334 @@ setInterval(batti,1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){batti();if(S.wake)wake(true)}});
 /* all'apertura: le fasi già passate mentre la pagina era chiusa si segnalano dopo che la lingua è pronta */
 setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
+}
+}
+</script>
+</section>
+
+<section class="lbalv" id="lbAlv" aria-labelledby="lbAlvH">
+<style>
+.lbalv .lbabox{border:2px solid var(--red)}
+.lbalv .lbaset{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.lbalv select{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.lbalv .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.lbafasi{list-style:none;counter-reset:f;margin:12px 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.lbafasi li{counter-increment:f;border:1px solid var(--line);border-radius:8px;padding:8px 10px 8px 38px;position:relative;font-size:14px;line-height:1.35;background:var(--bg);transition:border-color .2s,background .2s}
+.lbafasi li::before{content:counter(f);position:absolute;left:10px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font:700 13px/20px Barlow,sans-serif;text-align:center}
+.lbafasi li.on{border-color:var(--red);background:var(--panel)}
+.lbafasi li.on::before,.lbafasi li.ok::before{background:var(--red);color:var(--bg)}
+.lbafasi b{display:block;font-size:15px}
+.lbastage{display:grid;gap:14px;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+@media(max-width:640px){.lbastage{grid-template-columns:minmax(0,1fr)}}
+.lbastage canvas{display:block;width:100%;height:260px}
+.lbastato{font-weight:600;min-height:1.5em;margin:8px 0 0}
+.lbadischi{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.lbadischi button{flex:1 1 110px;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:6px 8px;font-weight:500;font-size:14px}
+.lbadischi button:disabled{opacity:1;cursor:default}
+.lbadischi button i{width:26px;height:26px;border-radius:50%;background:var(--heat);border:2px solid var(--heatink);display:block}
+.lbadischi button.rotto i{background:var(--line);border-style:dashed}
+.lbadischi button.prova i{background:var(--red);border-color:var(--red)}
+.lbadischi button[aria-pressed=true]{border-color:var(--red);outline:2px solid var(--red)}
+.lbatab{overflow-x:auto}
+.lbatab table{border-collapse:collapse;width:100%;font-size:15px;min-width:420px}
+.lbatab th,.lbatab td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+.lbatab th:first-child,.lbatab td:first-child{text-align:left}
+.lbatab tr.media td{font-weight:700;border-top:2px solid var(--ink)}
+.lbatab tr.cmp td{color:var(--green);font-weight:600}
+.lbatab tr.sel td{background:var(--panel)}
+.lbaver{margin:12px 0 0;padding:0 0 0 18px}
+.lbaver li{margin:4px 0}
+.lbastime{margin:10px 0 0;padding:8px 12px 8px 30px;border-left:4px solid var(--heatink);background:var(--heat);color:var(--heatink);border-radius:6px;font-size:14px}
+.lbaexp{margin-top:16px}
+.lbaexp>summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;color:var(--red);min-height:36px}
+.lbaexp h4{margin:14px 0 4px;font:700 18px "Barlow Condensed",sans-serif}
+.lbaexp dl{margin:0}.lbaexp dt{font-weight:700;margin-top:8px}.lbaexp dd{margin:0 0 0 0}
+</style>
+  <h2 id="lbAlvH">L'alveografo di Chopin: quanto è forte la tua farina</h2>
+  <p class="lbsub">È lo strumento da cui vengono il W e il P/L scritti sulle schede delle farine. Qui lo trovi come animazione: scegli una farina, anche una delle tue, guarda gonfiarsi i dischetti di pasta virtuali fino a quando scoppiano e leggi accanto il grafico che ne esce, l'alveogramma.</p>
+  <div class="panel lbabox">
+    <div class="lbaset">
+      <label class="f">Farina da provare<select id="lbAfar"></select></label>
+      <label class="f">Confronta con<select id="lbAcmp"></select></label>
+      <label class="f">Velocità<select id="lbAvel"><option value="1">normale</option><option value="2.5">veloce</option><option value="0">subito il risultato</option></select></label>
+    </div>
+    <div class="row">
+      <button type="button" class="main" id="lbAgo">▶ Avvia la prova</button>
+      <button type="button" id="lbAstop" disabled>Ricomincia</button>
+    </div>
+    <ol class="lbafasi" id="lbAfasi">
+      <li><b>Impasto</b>250 g di farina con soluzione salina al 2,5%, idratazione circa 50%, circa 8 minuti di impastamento.</li>
+      <li><b>5 dischetti</b>Dall'impasto si ricavano 5 dischetti di pasta, tutti uguali.</li>
+      <li><b>Riposo</b>Circa 20 minuti a 25 °C.</li>
+      <li><b>Gonfiaggio</b>L'aria entra sotto ogni dischetto e lo gonfia come una bolla, fino a quando si rompe.</li>
+    </ol>
+    <div class="lbastage">
+      <canvas id="lbAb" role="img" aria-label="Il dischetto di pasta che si gonfia fino a rompersi"></canvas>
+      <canvas id="lbAg" role="img" aria-label="Alveogramma: pressione nella bolla e allungamento fino alla rottura"></canvas>
+    </div>
+    <p class="lbastato" id="lbAst" aria-live="polite">Scegli una farina e premi Avvia.</p>
+    <div class="lbadischi" id="lbAd"></div>
+    <div class="lbatab" id="lbAt"></div>
+    <ul class="lbaver" id="lbAv"></ul>
+    <ul class="lbastime" id="lbAs"></ul>
+    <p class="lbnote">Animazione didattica. Diametro, spessore e peso esatti dei dischetti dipendono dallo strumento e dalla norma (ISO 27971): qui non sono indicati perché non sono dati certi. P e L si misurano sempre in millimetri (mm) e W in decimillesimi di joule (10⁻⁴ J), le unità dello strumento, anche nel sistema imperiale.</p>
+  </div>
+  <details class="lbaexp" id="lbAexp">
+    <summary>Che cos'è l'alveografo e come si legge il grafico</summary>
+    <p>Lo ha inventato Marcel Chopin, in Francia, nel 1921. Simula in piccolo quello che succede nella lievitazione: la mollica è fatta di alveoli, bolle di gas che la maglia del glutine deve trattenere senza strapparsi. La macchina gonfia con l'aria un dischetto sottile di pasta, come una bolla di gomma da masticare, e registra la pressione dentro la bolla fino a quando si rompe. Il tracciato che ne esce è l'alveogramma.</p>
+    <h4>La prova standard</h4>
+    <ul>
+      <li>Si impastano 250 g di farina con una soluzione di acqua e sale al 2,5%: l'idratazione è circa del 50%.</li>
+      <li>L'impastamento dura circa 8 minuti.</li>
+      <li>Dall'impasto si ricavano 5 dischetti, che riposano circa 20 minuti a 25 °C.</li>
+      <li>Ogni dischetto viene gonfiato da sotto con l'aria fino alla rottura della bolla. Dalle 5 curve si ricavano P, L, P/L e W.</li>
+    </ul>
+    <h4>Come si legge</h4>
+    <dl>
+      <dt>Asse orizzontale</dt><dd>Quanto si allunga la bolla prima di rompersi: più la curva è lunga, più la pasta si estende.</dd>
+      <dt>Asse verticale</dt><dd>La pressione dell'aria dentro la bolla: più la curva è alta, più la pasta resiste.</dd>
+      <dt>P, tenacità (mm)</dt><dd>L'altezza massima della curva: quanto la pasta resiste a deformarsi. Una farina con P alto vuole più acqua per arrivare alla giusta consistenza.</dd>
+      <dt>L, estensibilità (mm)</dt><dd>La lunghezza della curva fino alla rottura: quanto la pasta si allunga e trattiene i gas della lievitazione.</dd>
+      <dt>P/L, equilibrio</dt><dd>La forma della curva. Sotto 0,40 la farina è estensibile (curva bassa e lunga) e la pasta può essere collosa; tra 0,40 e 0,70 è equilibrata; sopra 0,70 è tenace (curva alta e corta), difficile da lavorare, con pani poco voluminosi e mollica compatta.</dd>
+      <dt>W, forza (10⁻⁴ J)</dt><dd>L'area sotto la curva: l'energia che serve per gonfiare la bolla fino a romperla. È il numero che trovi sul sacco.</dd>
+      <dt>G, indice di rigonfiamento</dt><dd>La radice quadrata del volume d'aria alla rottura: si ricava da L. Per la panificazione l'intervallo migliore è tra 20 e 25.</dd>
+    </dl>
+    <h4>Che cosa dice il W</h4>
+    <ul>
+      <li>Sotto 150: farina debole, non adatta alla panificazione.</li>
+      <li>Da 150 a 170: forza mediocre, per il metodo diretto, biscotti e grissini.</li>
+      <li>Da 170 a 250: forza media, buona anche per le lavorazioni con biga.</li>
+      <li>Da 250 a 310: farina forte, adatta anche al metodo indiretto.</li>
+      <li>Sopra 310: molto forte, per impasti difficili e lunghe lievitazioni.</li>
+    </ul>
+    <h4>Come sono calcolati i numeri qui</h4>
+    <p>Le schede dei mulini danno il W e, spesso, il P/L, ma quasi mai P e L. L'animazione li ricava con la regola dell'alveografo: il W è proporzionale all'area sotto la curva (W = 6,54 × area in cm², con un'altezza in mm pari a P diviso 1,1) e G = 2,226 × √L. La forma della curva è un modello semplice: i valori di P, L e G sono quindi indicativi, mentre la media dei 5 dischetti torna sempre al W e al P/L della farina scelta. I 5 dischetti differiscono un poco tra loro, come nella prova vera.</p>
+    <p class="lbnote">Un limite della prova vera: l'idratazione è fissa, ma le farine non assorbono tutte la stessa acqua, quindi il risultato di una farina molto assorbente va letto con cautela.</p>
+  </details>
+<script>
+{
+const $=id=>document.getElementById(id);
+const MOT=(()=>{try{return !!window.frameElement&&window.frameElement.hasAttribute("data-no-lingua")}catch(e){return false}})();
+const LF=window.lbFarine;
+if(LF&&!MOT){
+const FT=LF.FT;
+const PLT=[0.55,0.65,0.75,0.9]; // P/L stimato dal tipo quando la scheda non lo dà
+const GEN=new Set(["00d","00","0f","man","t1","t2","int","mia"]);
+const fmt=(x,d)=>(Math.round(x*10**d)/10**d).toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+/* forma della curva: sale fino al massimo P (in u0), poi scende piano fino alla rottura in L */
+const forma=(u,u0)=>u<=u0?1-Math.pow(1-u/u0,2.2):1-0.5*Math.pow((u-u0)/(1-u0),1.3);
+const area=u0=>{let a=0;const n=200;for(let i=0;i<n;i++)a+=forma((i+.5)/n,u0)/n;return a};
+// dal W e dal P/L: W = 6,54 × area (cm²), altezza in mm = P/1,1 → P·L = W·110/(6,54·A)
+function PL(W,r){let u0=.2,P=0,L=0;for(let k=0;k<6;k++){const A=area(u0),pl=W*110/(6.54*A);P=Math.sqrt(pl*r);L=Math.sqrt(pl/r);u0=Math.min(.45,Math.max(.12,28/L))}return {P,L,u0}}
+const Wda=(P,L,u0)=>6.54*(P/1.1)*L*area(u0)/100;
+/* numeri pseudocasuali ripetibili per farina: la stessa farina dà sempre gli stessi 5 dischetti */
+function rnd(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
+const centra=a=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return a.map(x=>x-m)};
+function prova(k){
+  const d=FT[k];if(!d)return null;
+  const W=d[1],tipo=d[2]|0,plD=+d[3]||0,r=plD||PLT[tipo];
+  const m=PL(W,r),R=rnd(k+"|"+W+"|"+r);
+  const dP=centra([0,0,0,0,0].map(()=>R()-.5)),dL=centra([0,0,0,0,0].map(()=>R()-.5));
+  const dischi=dP.map((x,i)=>{const P=m.P*(1+x*.07),L=m.L*(1+dL[i]*.1),u0=Math.min(.45,Math.max(.12,28/L));return {P,L,u0,W:Wda(P,L,u0)}});
+  return {k,nome:d[0],W,r,P:m.P,L:m.L,u0:m.u0,plStima:!plD,gen:GEN.has(k),mia:/^u\d+$/.test(k),wStima:/stima|non dichiarato/.test(d[0]),wRange:/W \d+–\d+/.test(d[0]),dischi};
+}
+/* tendine: stesso elenco del calcolatore, con «Le mie farine» */
+let sel="0f",cmp="";
+function tendine(){
+  const g=LF.gruppi(),opt=ks=>ks.map(k=>`<option value="${k}">${String(FT[k][0]).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])}</option>`).join("");
+  const h=g.map(([n,ks])=>`<optgroup label="${n.replace(/"/g,"&quot;")}">${opt(ks)}</optgroup>`).join("");
+  if(!FT[sel])sel="0f";if(cmp&&!FT[cmp])cmp="";
+  $("lbAfar").innerHTML=h;$("lbAcmp").innerHTML=`<option value="">nessun confronto</option>`+h;
+  $("lbAfar").value=sel;$("lbAcmp").value=cmp;
+  if($("lbAfar").value!==sel){$("lbAfar").selectedIndex=0;sel=$("lbAfar").value}
+}
+/* stato */
+let A=null,B=null,S={f:"idle"},vedi=-1,raf=0,last=0;
+const cb=$("lbAb"),cg=$("lbAg"),bx=cb.getContext("2d"),gx=cg.getContext("2d");
+const probe=document.createElement("i");probe.hidden=true;$("lbAlv").append(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const fit=c=>{const w=c.clientWidth,h=c.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*dp)||c.height!==Math.round(h*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}c.getContext("2d").setTransform(dp,0,0,dp,0,0);return [w,h]};
+const stato=t=>{if($("lbAst").textContent!==t)$("lbAst").textContent=t};
+function nuovo(){
+  cancelAnimationFrame(raf);raf=0;
+  A=prova(sel);B=cmp?prova(cmp):null;S={f:"idle"};vedi=-1;
+  $("lbAgo").disabled=false;$("lbAstop").disabled=true;
+  fasi(-1);dischiUI();tabella();giudizio();stime();disegna();
+  stato("Scegli una farina e premi Avvia.");
+}
+function fasi(n){[...$("lbAfasi").children].forEach((li,i)=>{li.classList.toggle("on",i===n);li.classList.toggle("ok",i<n||n>=4)})}
+function dischiUI(){
+  const fatti=S.f==="done"?5:S.f==="disk"||S.f==="pop"?S.i:0;
+  $("lbAd").innerHTML=A.dischi.map((d,i)=>{const c=i<fatti?"rotto":(S.f==="disk"||S.f==="pop")&&i===S.i?"prova":"";
+    const t=i<fatti?`rotto a L ${fmt(d.L,0)}`:c?"in prova":"da gonfiare";
+    return `<button type="button" class="${c}" data-d="${i}" aria-pressed="${vedi===i}"${i<fatti?"":" disabled"}><i></i>Dischetto ${i+1}<small>${t}</small></button>`}).join("");
+}
+function riga(n,P,L,W,cl){return `<tr class="${cl||""}"><td>${n}</td><td>${fmt(P,0)}</td><td>${fmt(L,0)}</td><td>${fmt(P/L,2)}</td><td>${fmt(W,0)}</td><td>${fmt(2.226*Math.sqrt(L),1)}</td></tr>`}
+function tabella(){
+  if(S.f!=="done"){$("lbAt").innerHTML="";return}
+  let h=`<table><thead><tr><th>Dischetto</th><th>P (mm)</th><th>L (mm)</th><th>P/L</th><th>W</th><th>G</th></tr></thead><tbody>`;
+  h+=A.dischi.map((d,i)=>riga(`Dischetto ${i+1}`,d.P,d.L,d.W,vedi===i?"sel":"")).join("");
+  h+=riga("Risultato (media dei 5)",A.P,A.L,A.W,"media");
+  if(B)h+=riga("Confronto (media dei 5)",B.P,B.L,B.W,"cmp");
+  $("lbAt").innerHTML=h+"</tbody></table>";
+}
+function frasi(x){
+  const W=x.W,r=x.r,G=2.226*Math.sqrt(x.L),o=[];
+  o.push(W<150?`W ${fmt(W,0)}: farina debole, non adatta alla panificazione.`:W<170?`W ${fmt(W,0)}: forza mediocre, per il metodo diretto, biscotti e grissini.`:W<250?`W ${fmt(W,0)}: forza media, buona anche per le lavorazioni con biga.`:W<=310?`W ${fmt(W,0)}: farina forte, adatta anche al metodo indiretto.`:`W ${fmt(W,0)}: molto forte, per impasti difficili e lunghe lievitazioni.`);
+  o.push(r<.4?`P/L ${fmt(r,2)}: farina estensibile, la curva è bassa e lunga; la pasta si allarga e può essere collosa.`:r<=.7?`P/L ${fmt(r,2)}: farina equilibrata tra tenacità ed estensibilità.`:`P/L ${fmt(r,2)}: farina tenace, la curva è alta e corta; pasta più difficile da stendere, mollica più compatta.`);
+  o.push(G>=20&&G<=25?`G ${fmt(G,1)}: nell'intervallo migliore per la panificazione (da 20 a 25).`:G<20?`G ${fmt(G,1)}: sotto l'intervallo migliore per la panificazione (da 20 a 25): la bolla si rompe presto.`:`G ${fmt(G,1)}: sopra l'intervallo migliore per la panificazione (da 20 a 25): pasta molto estensibile.`);
+  return o;
+}
+function giudizio(){
+  if(S.f!=="done"){$("lbAv").innerHTML="";return}
+  let h=frasi(A).map(t=>`<li>${t}</li>`).join("");
+  if(B){const d=A.W-B.W;h+=`<li><span>${Math.abs(d)<10?"Le due farine hanno quasi la stessa forza.":d>0?"La farina provata è più forte di quella di confronto.":"La farina provata è più debole di quella di confronto."}</span> <span>${A.r>B.r+.05?"La farina provata è più tenace (curva più alta e corta).":A.r<B.r-.05?"La farina provata è più estensibile (curva più bassa e lunga).":"Il P/L è simile."}</span></li>`}
+  $("lbAv").innerHTML=h;
+}
+function stime(){
+  const o=[],x=A;
+  if(x.gen)o.push("Farina generica: W e P/L sono valori tipici del tipo di farina, non quelli di una marca.");
+  else if(x.mia)o.push("Farina tua: i valori sono quelli che hai scritto dalla scheda tecnica.");
+  if(x.wStima)o.push("Il mulino non dichiara il W di questa farina: qui si usa una stima.");
+  else if(x.wRange)o.push("Il mulino dichiara un intervallo di W: qui si usa il valore medio.");
+  if(x.plStima)o.push("Il P/L non è sulla scheda: qui è stimato dal tipo di farina (raffinata, tipo 1, tipo 2, integrale).");
+  o.push("P, L e G sono calcolati dal W e dal P/L: sono stime indicative, non misure.");
+  if(B&&(B.wStima||B.plStima||B.gen))o.push("Anche per la farina di confronto alcuni valori sono stimati o tipici.");
+  $("lbAs").innerHTML=o.map(t=>`<li>${t}</li>`).join("");
+}
+/* disegno: il dischetto e la bolla */
+function bolla(){
+  const [w,h]=fit(cb);bx.clearRect(0,0,w,h);if(!w)return;
+  const ink=col("--ink"),mute=col("--mute"),ln=col("--line"),heat=col("--heat"),hk=col("--heatink"),rd=col("--red");
+  const base=h*.74,cx=w/2,a=Math.min(w*.26,(base-18)/2.1,80);
+  // piastra dello strumento
+  bx.fillStyle=ln;bx.fillRect(cx-a*1.9,base,a*3.8,14);bx.fillRect(cx-a*1.4,base+14,a*2.8,h-base-24);
+  bx.fillStyle=mute;bx.fillRect(cx-a*1.9,base-6,a*.9,6);bx.fillRect(cx+a,base-6,a*.9,6);
+  bx.strokeStyle=mute;bx.lineWidth=1;bx.setLineDash([3,3]);bx.beginPath();bx.moveTo(cx,h-10);bx.lineTo(cx,base+14);bx.stroke();bx.setLineDash([]);
+  const pasta=(t)=>{bx.fillStyle=heat;bx.strokeStyle=hk;bx.lineWidth=t;};
+  if(S.f==="idle"||S.f==="prep"){
+    // fase di preparazione: i 5 dischetti
+    const n=S.f==="prep"&&S.n>=1?5:S.f==="idle"?5:0;
+    if(S.f==="prep"&&S.n===0){ // impastatrice: una pala che gira
+      const t=performance.now()/300;bx.strokeStyle=ink;bx.lineWidth=2;bx.beginPath();bx.ellipse(cx,base-40,a*1.1,34,0,0,Math.PI);bx.stroke();
+      pasta(1.5);bx.beginPath();bx.ellipse(cx,base-30,a*.95,16,0,0,Math.PI*2);bx.fill();bx.stroke();
+      bx.strokeStyle=rd;bx.lineWidth=4;bx.beginPath();bx.moveTo(cx,base-90);bx.lineTo(cx+Math.cos(t)*a*.8,base-30+Math.sin(t)*10);bx.stroke();
+      return;
+    }
+    for(let i=0;i<n;i++){const x=cx+(i-2)*a*.72,y=base-14;pasta(1.5);bx.beginPath();bx.ellipse(x,y,a*.3,8,0,0,Math.PI*2);bx.fill();bx.stroke()}
+    if(S.f==="prep"&&S.n===2){bx.fillStyle=ink;bx.font="600 15px Barlow,sans-serif";bx.textAlign="center";bx.fillText(window.aoUnita?aoUnita.gradi(25):"25 °C",cx,base-50)}
+    return;
+  }
+  const d=A.dischi[S.i];
+  if(S.f==="disk"||S.f==="done"&&vedi>=0){
+    const dd=S.f==="disk"?d:A.dischi[vedi],x=S.f==="disk"?S.x:dd.L;
+    // volume proporzionale all'allungamento: calotta sferica sopra il foro
+    const V=Math.PI*a*a*a*1.6*Math.min(1.5,x/150);
+    let lo=0,hi=a*3;for(let k=0;k<40;k++){const m=(lo+hi)/2;(Math.PI*m*(3*a*a+m*m)/6<V?lo=m:hi=m)}
+    const hh=lo;
+    {
+      if(hh<1){pasta(2);bx.fillRect(cx-a*1.1,base-5,a*2.2,5);}
+      else{const R=(a*a+hh*hh)/(2*hh),yc=base-hh+R;
+        const sp=Math.max(.6,3.2-hh/a*1.6);
+        const g=bx.createRadialGradient(cx-R*.3,yc-R*.6,2,cx,yc,R);g.addColorStop(0,"rgba(255,255,255,.55)");g.addColorStop(1,heat);
+        bx.fillStyle=g;bx.strokeStyle=hk;bx.lineWidth=sp;bx.globalAlpha=Math.max(.55,1-hh/a*.22);
+        bx.beginPath();bx.arc(cx,yc,R,Math.atan2(hh-R,-a),Math.atan2(hh-R,a),false);
+        bx.closePath();bx.fill();bx.stroke();bx.globalAlpha=1;}
+    }
+    if(S.f==="disk"){
+      // manometro
+      const p=dd.P*forma(Math.min(1,x/dd.L),dd.u0);
+      bx.fillStyle=ink;bx.font="600 14px Barlow,sans-serif";bx.textAlign="left";bx.fillText(`Dischetto ${S.i+1}`,8,18);
+      bx.fillStyle=mute;bx.font="13px Barlow,sans-serif";bx.fillText(`pressione ${fmt(p,0)} mm`,8,36);
+    }else{
+      bx.fillStyle=ink;bx.font="600 14px Barlow,sans-serif";bx.textAlign="left";bx.fillText(`Dischetto ${vedi+1}`,8,18);
+      bx.fillStyle=mute;bx.font="13px Barlow,sans-serif";bx.fillText(`prima della rottura: L ${fmt(dd.L,0)} mm`,8,36);
+    }
+    return;
+  }
+  if(S.f==="pop"){
+    const t=S.t,hk2=hk;pelle();
+    for(const f of S.fr){const x=f.x+f.vx*t,y=f.y+f.vy*t+300*t*t;bx.save();bx.globalAlpha=Math.max(0,1-t*1.4);bx.translate(x,y);bx.rotate(f.r+t*f.w);bx.fillStyle=heat;bx.strokeStyle=hk2;bx.lineWidth=1.2;bx.beginPath();bx.moveTo(-f.s,0);bx.lineTo(0,-f.s*.6);bx.lineTo(f.s,f.s*.3);bx.closePath();bx.fill();bx.stroke();bx.restore()}
+    if(t<.35){bx.fillStyle=rd;bx.font="700 22px 'Barlow Condensed',sans-serif";bx.textAlign="center";bx.fillText("Rottura!",cx,base-a*1.6)}
+    bx.fillStyle=ink;bx.font="600 14px Barlow,sans-serif";bx.textAlign="left";bx.fillText(`Dischetto ${S.i+1}`,8,18);
+    return;
+  }
+  bx.fillStyle=ink;bx.font="600 14px Barlow,sans-serif";bx.textAlign="left";bx.fillText("Prova finita: tocca un dischetto per vederlo",8,18);
+  pelle();
+  function pelle(){pasta(1.5);bx.beginPath();bx.moveTo(cx-a*1.1,base);for(let i=0;i<=12;i++){const X=cx-a*1.1+i*a*2.2/12;bx.lineTo(X,base-3-(i%2?4:0))}bx.lineTo(cx+a*1.1,base);bx.closePath();bx.fill();bx.stroke()}
+}
+/* disegno: l'alveogramma */
+function grafico(){
+  const [w,h]=fit(cg);gx.clearRect(0,0,w,h);if(!w)return;
+  const ink=col("--ink"),mute=col("--mute"),ln=col("--line"),rd=col("--red"),gr=col("--green");
+  const tutti=[...A.dischi,...(B?B.dischi:[])],Xm=Math.max(100,...tutti.map(d=>d.L))*1.1,Ym=Math.max(60,...tutti.map(d=>d.P))*1.3;
+  const Lm=42,Rm=10,T=12,Bm=34,pw=w-Lm-Rm,ph=h-T-Bm,X=x=>Lm+x/Xm*pw,Y=p=>T+ph-p/Ym*ph;
+  gx.font="12px Barlow,sans-serif";gx.lineWidth=1;
+  const sx=Xm>200?50:25,sy=Ym>150?40:20;
+  for(let x=0;x<=Xm;x+=sx){gx.strokeStyle=ln;gx.beginPath();gx.moveTo(X(x),T);gx.lineTo(X(x),T+ph);gx.stroke();gx.fillStyle=mute;gx.textAlign="center";gx.fillText(String(x),X(x),T+ph+14)}
+  for(let p=0;p<=Ym;p+=sy){gx.strokeStyle=ln;gx.beginPath();gx.moveTo(Lm,Y(p));gx.lineTo(Lm+pw,Y(p));gx.stroke();gx.fillStyle=mute;gx.textAlign="right";gx.fillText(String(p),Lm-5,Y(p)+4)}
+  gx.textAlign="center";gx.fillText("allungamento della bolla, L (mm)",Lm+pw/2,h-4);
+  gx.save();gx.translate(11,T+ph/2);gx.rotate(-Math.PI/2);gx.fillText("pressione, P (mm)",0,0);gx.restore();
+  const curva=(d,fino,c,lw,tr,dash)=>{gx.strokeStyle=c;gx.lineWidth=lw;gx.globalAlpha=tr;gx.setLineDash(dash||[]);gx.beginPath();const n=120,xm=Math.min(fino,d.L);for(let i=0;i<=n;i++){const x=xm*i/n,p=d.P*forma(x/d.L,d.u0);i?gx.lineTo(X(x),Y(p)):gx.moveTo(X(x),Y(p))}if(fino>=d.L)gx.lineTo(X(d.L),Y(0));gx.stroke();gx.globalAlpha=1;gx.setLineDash([])};
+  const media={P:A.P,L:A.L,u0:A.u0};
+  if(B)curva({P:B.P,L:B.L,u0:B.u0},1e9,gr,2.5,1,[7,5]);
+  const fatti=S.f==="done"?5:S.f==="disk"||S.f==="pop"?S.i+(S.f==="pop"?1:0):0;
+  for(let i=0;i<fatti;i++)curva(A.dischi[i],1e9,rd,vedi===i?3:1.2,vedi===i?1:.45);
+  if(S.f==="disk"){const d=A.dischi[S.i];curva(d,S.x,rd,3,1);const p=d.P*forma(Math.min(1,S.x/d.L),d.u0);gx.fillStyle=rd;gx.beginPath();gx.arc(X(S.x),Y(p),4,0,Math.PI*2);gx.fill()}
+  if(S.f==="done"&&vedi<0){
+    // risultato: area W, P e L
+    gx.fillStyle=rd;gx.globalAlpha=.13;gx.beginPath();gx.moveTo(X(0),Y(0));for(let i=0;i<=120;i++){const x=media.L*i/120;gx.lineTo(X(x),Y(media.P*forma(x/media.L,media.u0)))}gx.lineTo(X(media.L),Y(0));gx.closePath();gx.fill();gx.globalAlpha=1;
+    curva(media,1e9,rd,3.2,1);
+    gx.strokeStyle=ink;gx.lineWidth=1;gx.setLineDash([4,4]);gx.beginPath();gx.moveTo(Lm,Y(media.P));gx.lineTo(X(media.u0*media.L),Y(media.P));gx.stroke();gx.setLineDash([]);
+    gx.fillStyle=ink;gx.font="700 14px Barlow,sans-serif";gx.textAlign="left";gx.fillText("P",X(media.u0*media.L)+6,Y(media.P)-4);
+    gx.textAlign="right";gx.fillText("L",X(media.L)-5,Y(0)-6);
+    gx.fillText("W = area",X(media.L*.45),Y(media.P*.35));
+  }
+  if(B){gx.fillStyle=gr;gx.font="600 12px Barlow,sans-serif";gx.textAlign="right";gx.fillText("- - confronto",Lm+pw-2,T+12)}
+  if(S.f==="idle"){gx.fillStyle=mute;gx.font="600 14px Barlow,sans-serif";gx.textAlign="center";gx.fillText("Premi Avvia la prova",Lm+pw/2,T+ph/2)}
+}
+function disegna(){bolla();grafico()}
+/* animazione */
+const DPREP=1400;
+function passo(now){
+  const v=+$("lbAvel").value||1,dt=Math.min(100,now-last);last=now;
+  if(S.f==="prep"){
+    S.t+=dt*v;const n=Math.min(3,Math.floor(S.t/DPREP));
+    if(n!==S.n){S.n=n;fasi(n);}
+    stato(["Impastamento: 250 g di farina e soluzione salina al 2,5%, circa 8 minuti.","Si ricavano i 5 dischetti.","Riposo: circa 20 minuti a 25 °C.","Gonfiaggio dei dischetti."][S.n]);
+    if(S.t>=DPREP*3){S={f:"disk",i:0,x:0};fasi(3);dischiUI()}
+  }else if(S.f==="disk"){
+    const d=A.dischi[S.i];S.x+=dt*v*0.034;
+    stato(`Dischetto ${S.i+1} di 5: la bolla si gonfia.`);
+    if(S.x>=d.L){S.x=d.L;const cw=cb.clientWidth,ch=cb.clientHeight,base=ch*.74,a=Math.min(cw*.26,(base-18)/2.1,80);
+      S={f:"pop",i:S.i,t:0,fr:Array.from({length:12},(_,j)=>{const an=Math.PI*(1.05+j/11*.9);return {x:cw/2+Math.cos(an)*a*.9,y:base-a*1.1+Math.sin(an)*a*.6,vx:Math.cos(an)*(60+j*7),vy:Math.sin(an)*90-20,r:j,w:(j%2?4:-4),s:5+j%4*2}})};
+      stato(`Dischetto ${S.i+1}: rottura a L ${fmt(d.L,0)} mm, P ${fmt(d.P,0)} mm.`);dischiUI()}
+  }else if(S.f==="pop"){
+    S.t+=dt*v/1000;
+    if(S.t>.9){if(S.i<4){S={f:"disk",i:S.i+1,x:0};dischiUI()}else{fine();return}}
+  }
+  disegna();raf=requestAnimationFrame(passo);
+}
+function fine(){
+  S={f:"done"};fasi(4);$("lbAgo").disabled=false;$("lbAgo").textContent="▶ Rifai la prova";
+  stato("Prova finita. Il risultato è la media dei 5 dischetti; tocca un dischetto per analizzarlo.");
+  dischiUI();tabella();giudizio();disegna();
+}
+$("lbAgo").onclick=()=>{
+  nuovo();$("lbAgo").disabled=true;$("lbAstop").disabled=false;
+  if(+$("lbAvel").value===0){fine();return}
+  S={f:"prep",t:0,n:-1};last=performance.now();raf=requestAnimationFrame(passo);
+};
+$("lbAstop").onclick=()=>{nuovo();$("lbAgo").textContent="▶ Avvia la prova"};
+$("lbAd").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b||S.f!=="done")return;const i=+b.dataset.d;vedi=vedi===i?-1:i;dischiUI();tabella();disegna();
+  if(vedi>=0){const d=A.dischi[vedi];stato(`Dischetto ${vedi+1}: P ${fmt(d.P,0)} mm, L ${fmt(d.L,0)} mm, P/L ${fmt(d.P/d.L,2)}, W ${fmt(d.W,0)}. Tocca di nuovo per tornare alla media.`)}else stato("Prova finita. Il risultato è la media dei 5 dischetti; tocca un dischetto per analizzarlo.")});
+$("lbAfar").addEventListener("change",()=>{sel=$("lbAfar").value;$("lbAgo").textContent="▶ Avvia la prova";nuovo()});
+$("lbAcmp").addEventListener("change",()=>{cmp=$("lbAcmp").value;if(S.f==="done"){B=cmp?prova(cmp):null;tabella();giudizio();stime();disegna()}else if(S.f==="idle"){B=cmp?prova(cmp):null;stime();disegna()}else B=cmp?prova(cmp):null});
+document.addEventListener("lb-farine",()=>{const s0=sel,c0=cmp;tendine();if(sel!==s0||cmp!==c0||S.f==="idle")nuovo();else{A=prova(sel);B=cmp?prova(cmp):null;stime()}});
+document.addEventListener("ao-unita",()=>{if(!raf)disegna()});
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!raf)disegna()}).observe(cb);
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(!raf)disegna()});
+tendine();nuovo();
 }
 }
 </script>
@@ -1727,6 +2130,8 @@ mostra();misura();anima();
     <li>Molino Vigevano 1936, pagine <a href="https://molinovigevano.com/prodotto/verace/" target="_blank" rel="noopener">Verace</a>, <a href="https://molinovigevano.com/prodotto/costiera/" target="_blank" rel="noopener">Costiera</a>, <a href="https://molinovigevano.com/prodotto/pizza-in-teglia/" target="_blank" rel="noopener">Pizza in Teglia</a>, <a href="https://molinovigevano.com/prodotto/oro-fibra-due/" target="_blank" rel="noopener">Oro Fibra Due</a>.</li>
     <li>Molino Vigevano 1936, schede prodotto <a href="https://molinovigevano.com/wp-content/uploads/2026/06/SCHEDA-PRODOTTO_Vesuvio-eng.pdf" target="_blank" rel="noopener">Vesuvio</a>, <a href="https://molinovigevano.com/wp-content/uploads/2026/05/molino-vigevano-SCHEDA-PRODOTTO_OroFibraUno-ita-.pdf" target="_blank" rel="noopener">Oro Fibra Uno</a>, <a href="https://molinovigevano.com/wp-content/uploads/2026/05/SCHEDA-PRODOTTO_Tramonti_DIGITAL_ita.pdf" target="_blank" rel="noopener">Tramonti</a> e pagina <a href="https://molinovigevano.com/prodotto/vera-napoli/" target="_blank" rel="noopener">Vera Napoli</a> (W, P/L, ore di lievitazione).</li>
     <li>Molino Quaglia, <a href="https://www.farinapetra.it/pg23/?bn=farinapetra&amp;ct=card&amp;dfbg=catalogopetra&amp;mt=no&amp;nosh=1&amp;nmm=1&amp;urlplk=alta-cucina&amp;permalink=petra-9&amp;codice=10555" target="_blank" rel="noopener">scheda Petra 9</a>: integrale, proteine 14–15%, assorbimento oltre il 90%, idratazione 60–90%, fino a 16 ore a 20 °C o 48 ore a +4 °C; W e P/L non dichiarati perché le fibre non danno letture significative all'alveografo.</li>
+    <li><a href="https://it.wikipedia.org/wiki/Alveografo_di_Chopin" target="_blank" rel="noopener">Alveografo di Chopin</a>, Wikipedia (prova con 250 g di farina e soluzione salina al 2,5%; P, L, W, G, P/L; W per uso).</li>
+    <li>Pizza Italian Academy, <a href="https://www.pizzaitalianacademy.it/detnews.asp?idnews=37" target="_blank" rel="noopener">L'alveografo di Chopin</a> (idratazione circa 50%, 8 minuti di impasto, 5 dischetti, riposo a 25 °C; lettura di P/L e classi di W).</li>
   </ul>
   <p class="lbnote">Tempi e temperature sono indicazioni medie: farina, acqua, stagione e il tuo barattolo cambiano i risultati. Il diario serve proprio a imparare come si comporta il tuo.</p>
 </section>
