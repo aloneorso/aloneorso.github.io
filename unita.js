@@ -71,6 +71,8 @@
       instEdge: "In Microsoft Edge: menu ··· → App → «Installa questo sito come app» (oppure l'icona ⊕ nella barra degli indirizzi). Se c'è già, la trovi nel menu Start.",
       instChrome: "In Google Chrome: l'icona di installazione nella barra degli indirizzi, oppure menu ⋮ → «Trasmetti, salva e condividi» → «Installa pagina come app». Se c'è già, la trovi nel menu Start.",
       instAltro: "Dal menu del browser scegli «Installa app» o «Aggiungi a schermata Home».",
+      sez: "Sezioni", sezAria: "Sezioni della pagina: vai subito a una sezione, apri o chiudi tutto", apriTutto: "Apri tutto", chiudiTutto: "Chiudi tutto",
+      sezApri: "Apri la sezione", sezChiudi: "Chiudi la sezione", sezS: "Tocca un titolo per andarci. Le sezioni chiuse restano chiuse anche la prossima volta.",
       cond: "Passalo a qualcuno", condS: "Chi riceve il link apre il sito e lo installa da qui, con il pulsante «Installa l'app».",
       condBtn: "Condividi", mail: "Invia per email", copia: "Copia link", copiato: "Link copiato",
       mailOgg: "alone.orso · Gusto e tridimensionalità",
@@ -98,6 +100,8 @@
       instEdge: "In Microsoft Edge: ··· menu → Apps → \u201cInstall this site as an app\u201d (or the ⊕ icon in the address bar). If it's already installed, you'll find it in the Start menu.",
       instChrome: "In Google Chrome: the install icon in the address bar, or ⋮ menu → \u201cCast, save and share\u201d → \u201cInstall page as app\u201d. If it's already installed, you'll find it in the Start menu.",
       instAltro: "From the browser menu choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.",
+      sez: "Sections", sezAria: "Page sections: jump straight to a section, open or close them all", apriTutto: "Open all", chiudiTutto: "Close all",
+      sezApri: "Open the section", sezChiudi: "Close the section", sezS: "Tap a title to go there. Closed sections stay closed next time too.",
       cond: "Pass it on", condS: "Whoever gets the link opens the site and installs it from here, with the \u201cInstall the app\u201d button.",
       condBtn: "Share", mail: "Send by email", copia: "Copy link", copiato: "Link copied",
       mailOgg: "alone.orso · Taste in three dimensions",
@@ -447,7 +451,31 @@
 .ao-pan .ao-cond button,.ao-pan .ao-cond a{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #39ff88;color:#f1f4f7;font-size:14px}
 .ao-pan .ao-cond button:hover,.ao-pan .ao-cond a:hover{background:#39ff8822}
 .ao-pan .ao-cond button:focus-visible,.ao-pan .ao-cond a:focus-visible{outline:3px solid #39ff88;outline-offset:2px}
-@media print{.ao-btn,.ao-pan{display:none!important}}`;
+.ao-sz-x{display:none!important}
+.ao-sz-t{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;width:34px;height:34px;margin-left:8px;vertical-align:middle;border-radius:50%;border:2px solid currentColor;font:700 16px/1 system-ui,sans-serif;opacity:.75;transition:transform .2s}
+.ao-sz-t:hover{opacity:1}.ao-sz-t:focus-visible{outline:3px solid #39ff88;outline-offset:2px}
+.ao-sz-t[aria-expanded=false]{transform:rotate(-90deg)}
+.ao-sz-h{scroll-margin-top:70px}
+.ao-sztab{all:unset;box-sizing:border-box;cursor:pointer;position:fixed;right:0;top:40%;z-index:99990;writing-mode:vertical-rl;padding:14px 7px;border-radius:10px 0 0 10px;background:#1d3f6e;color:#fff;font:600 15px Barlow,system-ui,sans-serif;letter-spacing:.04em;box-shadow:-2px 2px 10px #0005;display:flex;align-items:center;gap:6px}
+.ao-sztab:hover{background:#2a5594}.ao-sztab:focus-visible{outline:3px solid #39ff88;outline-offset:-3px}
+.ao-sztab[hidden]{display:none}
+.ao-szp{position:fixed;z-index:99991;right:0;top:0;bottom:0;width:min(330px,88vw);box-sizing:border-box;overflow:auto;padding:16px 14px 24px;background:#0b0f14;color:#f1f4f7;border-left:4px solid #1d3f6e;box-shadow:-8px 0 30px #0008;font:15px/1.35 Barlow,system-ui,sans-serif}
+.ao-szp[hidden]{display:none}
+.ao-szp h2{margin:0 36px 10px 0;font-size:18px}
+.ao-szp .ao-x{all:unset;cursor:pointer;position:absolute;top:10px;right:12px;font-size:24px;line-height:1;padding:4px 8px}
+.ao-szp .ao-x:focus-visible{outline:2px solid #39ff88}
+.ao-szb{display:flex;gap:6px;margin:0 0 10px}
+.ao-szb button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;min-height:40px;padding:0 10px;border-radius:999px;border:1px solid #39ff88;font-weight:600}
+.ao-szb button:hover{background:#39ff8822}.ao-szb button:focus-visible{outline:3px solid #39ff88;outline-offset:2px}
+.ao-szl{list-style:none;margin:0;padding:0}
+.ao-szl button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;align-items:flex-start;width:100%;padding:9px 10px;border-radius:8px;border-left:4px solid #1d3f6e;margin:0 0 4px;background:#151c24}
+.ao-szl button:hover{background:#1d2733}.ao-szl button:focus-visible{outline:3px solid #39ff88;outline-offset:-3px}
+.ao-szl button.ao-qui{border-left-color:#39ff88}
+.ao-szl i{font-style:normal;opacity:.7;flex:none;width:1em}
+.ao-szl .ao-chiusa{opacity:.6}
+.ao-szp small{display:block;opacity:.7;font-size:13px;margin-top:8px}
+@media (max-width:600px){.ao-sztab{top:auto;bottom:70px;padding:12px 6px;font-size:14px}}
+@media print{.ao-btn,.ao-pan,.ao-sztab,.ao-szp,.ao-sz-t{display:none!important}.ao-sz-x{display:revert!important}}`;
 
   let btn, pan, insBtn;
   function etichettaIns() {
@@ -684,7 +712,7 @@ ${INST.si() ? `<fieldset class="ao-inst"><legend>${ui("app")}</legend>${INST.htm
   (function batti() { segna(); setTimeout(batti, 1000 - Date.now() % 1000 + 5); })();
 
   function aggiorna() {
-    etichetta(); segna();
+    etichetta(); segna(); sezEtichette();
     albero(document.body); titolo();
     copie.forEach((k, inp) => applicaCampo(inp));
     campiData.forEach((k, inp) => scriviData(inp, true));
@@ -703,10 +731,122 @@ ${INST.si() ? `<fieldset class="ao-inst"><legend>${ui("app")}</legend>${INST.htm
     if (traduce() || titoloMostrato !== null) titolo(); }
   });
 
+  /* ---------- sezioni richiudibili e linguetta «Sezioni» ----------
+     Nelle pagine lunghe ogni sezione col suo titolo (h2) si chiude e si apre dal pulsante ▾ accanto al titolo.
+     La linguetta blu sul bordo destro apre l'elenco delle sezioni: un tocco porta alla sezione (e la apre),
+     con «Apri tutto» e «Chiudi tutto». Le sezioni chiuse si ricordano su questo dispositivo, pagina per pagina.
+     Per aggiungere una pagina: una voce in SEZ_PAGINE con il selettore delle sue sezioni. */
+  const SEZ_PAGINE = { "": "section[aria-labelledby]", laboratorio: "section[id^=lb][aria-labelledby]", glossario: "section.gll" };
+  const SEZ_CHIAVE = "aloneorso-sezioni-v1";
+  let sezioni = [], sezTab, sezPan, sezNome = "";
+  function sezStato() { try { return JSON.parse(localStorage.getItem(SEZ_CHIAVE) || "{}") || {}; } catch { return {}; } }
+  function sezSalva() {
+    const st = sezStato(); st[sezNome] = sezioni.filter(z => z.chiusa).map(z => z.chiave);
+    try { localStorage.setItem(SEZ_CHIAVE, JSON.stringify(st)); } catch {}
+  }
+  const sezTitolo = z => z.h.textContent.replace(/[▾▸]/g, "").replace(/\s+/g, " ").trim();
+  function sezImposta(z, chiusa, salva = true) {
+    z.chiusa = chiusa;
+    // si nasconde tutto quello che nella sezione non porta al titolo (il titolo può stare dentro altri riquadri)
+    z.nascosti.forEach(e => e.classList.remove("ao-sz-x")); z.nascosti = [];
+    if (chiusa) for (let e = z.h; e && e !== z.s; e = e.parentElement)
+      for (const f of e.parentElement.children) if (f !== e && !/^(SCRIPT|STYLE)$/.test(f.tagName)) { f.classList.add("ao-sz-x"); z.nascosti.push(f); }
+    z.b.setAttribute("aria-expanded", String(!chiusa));
+    z.b.setAttribute("aria-label", ui(chiusa ? "sezApri" : "sezChiudi")); z.b.title = z.b.getAttribute("aria-label");
+    if (salva) sezSalva();
+    // grafici e canvas si ridisegnano quando tornano visibili
+    if (!chiusa) setTimeout(() => dispatchEvent(new Event("resize")), 30);
+    if (sezPan && !sezPan.hidden) sezElenco();
+  }
+  const sezDi = el => sezioni.find(z => z.chiusa && z.s.contains(el));
+  // prima di andare a un punto della pagina (link #…, pulsanti data-go, glossario) si apre la sua sezione
+  function sezApriPer(id) {
+    if (!id) return;
+    let el = null; try { el = document.getElementById(decodeURIComponent(id)); } catch {}
+    const z = el && sezDi(el); if (z) sezImposta(z, false);
+  }
+  function sezVai(z) {
+    if (z.chiusa) sezImposta(z, false);
+    const ridotto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    z.s.scrollIntoView({ behavior: ridotto ? "auto" : "smooth", block: "start" });
+    if (matchMedia("(max-width: 900px)").matches) sezApriPan(false);
+    setTimeout(() => z.b.focus({ preventScroll: true }), ridotto ? 0 : 500);
+  }
+  function sezElenco() {
+    const qui = sezQui();
+    sezPan.innerHTML = `<button type="button" class="ao-x" aria-label="${ui("chiudi")}">×</button><h2>${ui("sez")}</h2>
+<div class="ao-szb"><button type="button" data-sz="apri">▾ ${ui("apriTutto")}</button><button type="button" data-sz="chiudi">▸ ${ui("chiudiTutto")}</button></div>
+<ul class="ao-szl"></ul><small>${ui("sezS")}</small>`;
+    const ul = sezPan.querySelector("ul");
+    sezioni.forEach((z, i) => {
+      const li = document.createElement("li"), b = document.createElement("button"), seg = document.createElement("i"), t = document.createElement("span");
+      b.type = "button"; b.dataset.i = i; if (z === qui) { b.classList.add("ao-qui"); b.setAttribute("aria-current", "true"); }
+      seg.textContent = z.chiusa ? "▸" : "▾"; seg.setAttribute("aria-hidden", "true");
+      t.textContent = sezTitolo(z); if (z.chiusa) t.className = "ao-chiusa";
+      b.append(seg, t); li.append(b); ul.append(li);
+    });
+    sezPan.querySelector(".ao-x").addEventListener("click", () => { sezApriPan(false); sezTab.focus(); });
+  }
+  // la sezione in cui si trova chi legge: l'ultima il cui titolo è passato sopra un terzo dello schermo
+  function sezQui() { let q = sezioni[0]; for (const z of sezioni) if (z.s.getBoundingClientRect().top < innerHeight / 3) q = z; return q; }
+  function sezApriPan(v) {
+    sezPan.hidden = !v; sezTab.setAttribute("aria-expanded", String(v));
+    if (v) { sezElenco(); (sezPan.querySelector(".ao-qui") || sezPan.querySelector("button[data-i]"))?.focus(); }
+  }
+  function sezEtichette() {
+    if (!sezTab) return;
+    sezTab.innerHTML = `<span aria-hidden="true">☰</span> ${ui("sez")}`; sezTab.setAttribute("aria-label", ui("sezAria"));
+    sezPan.setAttribute("aria-label", ui("sez"));
+    sezioni.forEach(z => { z.b.setAttribute("aria-label", ui(z.chiusa ? "sezApri" : "sezChiudi")); z.b.title = z.b.getAttribute("aria-label"); });
+    if (!sezPan.hidden) sezElenco();
+  }
+  function sezAvvia() {
+    if (fuoriLingua || sezTab) return;
+    sezNome = nomePagina();
+    const sel = SEZ_PAGINE[sezNome]; if (!sel) return;
+    const chiuse = new Set(sezStato()[sezNome] || []);
+    document.querySelectorAll(sel).forEach((s, i) => {
+      if (s.parentElement.closest("section")) return; // solo le sezioni principali
+      const h = [...s.querySelectorAll("h2")].find(x => x.closest("section") === s);
+      if (!h) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ao-sz-t"; b.textContent = "▾"; b.setAttribute("data-no-unita", "");
+      h.append(b); h.classList.add("ao-sz-h");
+      const z = { s, h, b, chiave: s.id || h.id || "s" + i, chiusa: false, nascosti: [] };
+      b.addEventListener("click", () => sezImposta(z, !z.chiusa));
+      sezioni.push(z);
+      if (chiuse.has(z.chiave)) sezImposta(z, true, false); else sezImposta(z, false, false);
+    });
+    if (sezioni.length < 2) return;
+    sezTab = document.createElement("button");
+    sezTab.type = "button"; sezTab.className = "ao-sztab"; sezTab.setAttribute("data-no-unita", "");
+    sezTab.setAttribute("aria-haspopup", "dialog"); sezTab.setAttribute("aria-expanded", "false");
+    sezPan = document.createElement("nav");
+    sezPan.className = "ao-szp"; sezPan.hidden = true; sezPan.setAttribute("data-no-unita", "");
+    document.body.append(sezTab, sezPan);
+    sezEtichette();
+    sezTab.addEventListener("click", () => sezApriPan(sezPan.hidden));
+    sezPan.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.sz) { const c = b.dataset.sz === "chiudi"; sezioni.forEach(z => sezImposta(z, c, false)); sezSalva(); sezElenco(); return; }
+      if (b.dataset.i) sezVai(sezioni[+b.dataset.i]);
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !sezPan.hidden) { sezApriPan(false); sezTab.focus(); } });
+    document.addEventListener("click", e => {
+      if (!sezPan.hidden && !sezPan.contains(e.target) && !sezTab.contains(e.target)) sezApriPan(false);
+      const a = e.target.closest && e.target.closest('a[href^="#"], [data-go], [data-gl]');
+      if (a) sezApriPer(a.dataset.go || a.dataset.gl || (a.getAttribute("href") || "").slice(1));
+    }, true);
+    addEventListener("hashchange", () => sezApriPer(location.hash.slice(1)));
+    if (location.hash) { sezApriPer(location.hash.slice(1)); }
+    // nel Glossario la ricerca deve trovare i termini anche nelle lettere chiuse
+    document.addEventListener("input", e => { if (sezNome === "glossario" && e.target.matches && e.target.matches("input") && e.target.value) sezioni.forEach(z => z.chiusa && sezImposta(z, false, false)); });
+  }
+
   function avvia() {
     if (!document.body) return;
     document.documentElement.lang = lingua();
-    interfaccia(); orologio();
+    interfaccia(); orologio(); sezAvvia();
     const via = () => {
       mancanti.clear(); // quelli segnati prima che arrivassero i dizionari non contano
       albero(document.body); titolo();
