@@ -538,13 +538,17 @@ button:disabled{opacity:.45;cursor:default}
             <label class="f">W<input type="number" id="lbFmW" min="50" max="500" step="5" placeholder="es. 280" inputmode="numeric"></label>
             <label class="f">P/L (se c'è)<input type="number" id="lbFmP" min="0" max="3" step="0.01" placeholder="es. 0,55" inputmode="decimal"></label>
           </div>
-          <label class="f">Tipo<select id="lbFmT"><option value="0">00 o 0 (raffinata)</option><option value="1">Tipo 1</option><option value="2">Tipo 2</option><option value="3">Integrale</option></select></label>
+          <label class="f">Tipo<select id="lbFmT"><option value="00">Tipo 00</option><option value="0">Tipo 0</option><option value="00o0">00 o 0 (raffinata, non so quale)</option><option value="1">Tipo 1</option><option value="2">Tipo 2</option><option value="3">Integrale</option></select></label>
+          <div class="three">
+            <label class="f">Ceneri (% sulla sostanza secca, se c'è)<input type="number" id="lbFmC" min="0.2" max="2.5" step="0.01" placeholder="es. 0,55" inputmode="decimal"></label>
+            <label class="f">Abburattamento (%, se c'è)<input type="number" id="lbFmB" min="40" max="100" step="1" placeholder="es. 72" inputmode="numeric"></label>
+          </div>
           <div class="three">
             <label class="f">Ore massime fuori frigo<input type="number" id="lbFmA" min="1" max="200" step="1" placeholder="facoltativo" inputmode="numeric"></label>
             <label class="f">Ore massime in frigo<input type="number" id="lbFmF" min="1" max="300" step="1" placeholder="facoltativo" inputmode="numeric"></label>
             <label class="f">Acqua massima (%)<input type="number" id="lbFmI" min="40" max="120" step="1" placeholder="facoltativo" inputmode="numeric"></label>
           </div>
-          <small class="lbnote">Se lasci vuoti i campi facoltativi, ore e acqua si stimano dal W, come per le altre farine.</small>
+          <small class="lbnote">Se lasci vuoti i campi facoltativi, ore e acqua si stimano dal W, come per le altre farine. Ceneri e abburattamento servono alla sezione «Ceneri e abburattamento»: se la scheda non li dà, lì si stimano dal tipo e la pagina lo dice.</small>
           <div class="row"><button type="button" class="main" id="lbFmAdd">Aggiungi la farina</button></div>
           <p class="status" id="lbFmSt" role="status"></p>
           <h4>Le tue farine</h4>
@@ -765,7 +769,7 @@ const GR0=[["Tipi di farina (valori tipici)",["int","t2","t1","0f","00","man","0
 const KEYF="lab-farine-v1";
 const MOTORE=(()=>{try{return !!window.frameElement&&window.frameElement.hasAttribute("data-no-lingua")}catch(e){return false}})();
 let FMY={mie:[],via:[]};
-if(!MOTORE)try{const x=JSON.parse(localStorage.getItem(KEYF)||"null");if(x){FMY.mie=Array.isArray(x.mie)?x.mie.filter(m=>m&&/^u\d+$/.test(m.id)&&m.n&&m.w>0).map(m=>({id:m.id,n:String(m.n).replace(/[<>&"]/g,"").slice(0,60),w:Math.round(+m.w)||0,t:Math.min(3,Math.max(0,+m.t|0)),pl:+m.pl||0,amb:+m.amb|0,frigo:+m.frigo|0,idr:+m.idr|0})):[];FMY.via=Array.isArray(x.via)?x.via.filter(k=>typeof k=="string"):[]}}catch(e){}
+if(!MOTORE)try{const x=JSON.parse(localStorage.getItem(KEYF)||"null");if(x){FMY.mie=Array.isArray(x.mie)?x.mie.filter(m=>m&&/^u\d+$/.test(m.id)&&m.n&&m.w>0).map(m=>({id:m.id,n:String(m.n).replace(/[<>&"]/g,"").slice(0,60),w:Math.round(+m.w)||0,t:Math.min(3,Math.max(0,+m.t|0)),pl:+m.pl||0,amb:+m.amb|0,frigo:+m.frigo|0,idr:+m.idr|0,r:m.r==="00"||m.r==="0"?m.r:"",ce:+m.ce>=.2&&+m.ce<=2.5?+m.ce:0,ab:+m.ab>=40&&+m.ab<=100?Math.round(+m.ab):0})):[];FMY.via=Array.isArray(x.via)?x.via.filter(k=>typeof k=="string"):[]}}catch(e){}
 const fmSalva=()=>{try{localStorage.setItem(KEYF,JSON.stringify(FMY))}catch(e){}document.dispatchEvent(new Event("lb-farine"))};
 const fmReg=()=>{for(const k in FT)if(k[0]=="u"&&/^u\d+$/.test(k))delete FT[k];for(const m of FMY.mie){const L={};if(m.amb)L.amb=m.amb;if(m.frigo)L.frigo=m.frigo;if(m.idr)L.idr=m.idr;FT[m.id]=[`${m.n} (W ${m.w})`,m.w,m.t|0,m.pl||0,Object.keys(L).length?L:0]}};
 fmReg();
@@ -1031,10 +1035,12 @@ $("lbFmAdd").onclick=()=>{
   const n=$("lbFmN").value.replace(/[<>&"]/g,"").trim(),w=Math.round(v("lbFmW")),st=$("lbFmSt");
   if(!n){st.textContent="Scrivi il nome della farina.";$("lbFmN").focus();return}
   if(!(w>=50&&w<=500)){st.textContent="Scrivi il W della farina (tra 50 e 500): è sulla scheda tecnica.";$("lbFmW").focus();return}
-  const pl=v("lbFmP"),id="u"+Date.now();
-  FMY.mie.push({id,n,w,t:+$("lbFmT").value,pl:pl>0&&pl<=3?pl:0,amb:Math.round(v("lbFmA"))||0,frigo:Math.round(v("lbFmF"))||0,idr:Math.round(v("lbFmI"))||0});
+  const pl=v("lbFmP"),id="u"+Date.now(),tv=$("lbFmT").value,ce=v("lbFmC"),ab=Math.round(v("lbFmB"));
+  if(ce&&!(ce>=.2&&ce<=2.5)){st.textContent="Le ceneri vanno scritte in percentuale, tra 0,2 e 2,5: per esempio 0,55. Se la scheda non le dà, lascia vuoto.";$("lbFmC").focus();return}
+  if(ab&&!(ab>=40&&ab<=100)){st.textContent="L'abburattamento va scritto in percentuale, tra 40 e 100. Se la scheda non lo dà, lascia vuoto.";$("lbFmB").focus();return}
+  FMY.mie.push({id,n,w,t:/^0/.test(tv)?0:+tv,pl:pl>0&&pl<=3?pl:0,amb:Math.round(v("lbFmA"))||0,frigo:Math.round(v("lbFmF"))||0,idr:Math.round(v("lbFmI"))||0,r:tv==="00"||tv==="0"?tv:"",ce:ce||0,ab:ab||0});
   fmReg();FAR[0][0]=id;FAR[0][1]=w;if(FAR.length==1)$("lbIpl2").value=pl>0&&pl<=3?pl:"";
-  ["lbFmN","lbFmW","lbFmP","lbFmA","lbFmF","lbFmI"].forEach(i=>$(i).value="");
+  ["lbFmN","lbFmW","lbFmP","lbFmA","lbFmF","lbFmI","lbFmC","lbFmB"].forEach(i=>$(i).value="");
   fmAggiorna();st.textContent="Farina aggiunta e scelta come Farina 1. La trovi nella tendina sotto «Le mie farine».";
 };
 $("lbFmMie").addEventListener("click",e=>{const id=e.target.dataset&&e.target.dataset.fdel;if(!id)return;FMY.mie=FMY.mie.filter(m=>m.id!=id);fmAggiorna();$("lbFmSt").textContent="Farina tolta."});
@@ -1046,9 +1052,11 @@ $("lbFmL").addEventListener("change",e=>{const k=e.target.dataset&&e.target.data
 $("lbFmL").addEventListener("input",e=>e.stopPropagation());
 $("lbFmR").onclick=()=>{FMY.via=[];fmSalva();farRows();fmLista();calc();$("lbFmSt").textContent="Elenco predefinito ripristinato: tutte le farine sono di nuovo nella tendina. Le tue farine restano."};
 /* --- le tue farine in un file Excel: un foglio "Farine", colonna ID grigia e bloccata; si ricarica senza doppioni --- */
-const XH=["ID (non modificare)","Nome","W","P/L","Tipo (00 o 0, 1, 2, integrale)","Ore massime fuori frigo","Ore massime in frigo","Acqua massima (%)"];
+const XH=["ID (non modificare)","Nome","W","P/L","Tipo (00, 0, 00 o 0, 1, 2, integrale)","Ore massime fuori frigo","Ore massime in frigo","Acqua massima (%)","Ceneri (% sulla sostanza secca)","Abburattamento (%)"];
 const TIPI=["00 o 0","1","2","integrale"];
+const tipoTx=m=>m.t?TIPI[m.t]:m.r||TIPI[0];
 const tipoDa=t=>{t=String(t||"").toLowerCase().trim();if(/^int|whole/.test(t))return 3;if(/^(tipo\s*)?2$|type\s*2/.test(t))return 2;if(/^(tipo\s*)?1$|type\s*1/.test(t))return 1;return 0};
+const raffDa=t=>{t=String(t||"").toLowerCase().replace(/^(tipo|type)\s*/,"").trim();return t==="00"?"00":t==="0"?"0":""};
 let dlf=null;
 const salvaF=async(filename,data)=>{
   if(window.claude){if(!dlf){try{dlf=await claude.use("downloads")}catch(e){}}if(!dlf)throw{code:"nodl"};return dlf.save({filename,data})}
@@ -1074,10 +1082,10 @@ function stileF(dati){
 $("lbFmX").onclick=async()=>{
   const st=$("lbFmSt");
   if(!window.XLSX){st.textContent="Il modulo Excel non è ancora caricato: riprova tra un attimo (la prima volta serve la rete).";return}
-  const a=[XH,...FMY.mie.map(m=>[m.id,m.n,m.w,m.pl||"",TIPI[m.t|0],m.amb||"",m.frigo||"",m.idr||""])];
+  const a=[XH,...FMY.mie.map(m=>[m.id,m.n,m.w,m.pl||"",tipoTx(m),m.amb||"",m.frigo||"",m.idr||"",m.ce||"",m.ab||""])];
   // righe vuote già sbloccate, per aggiungere farine nuove senza togliere la protezione
-  for(let i=0;i<30;i++)a.push(["","","","","","","",""]);
-  const ws=XLSX.utils.aoa_to_sheet(a);ws["!cols"]=[16,34,8,8,20,14,14,14].map(w=>({wch:w}));
+  for(let i=0;i<30;i++)a.push(["","","","","","","","","",""]);
+  const ws=XLSX.utils.aoa_to_sheet(a);ws["!cols"]=[16,34,8,8,20,14,14,14,16,16].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Farine");
   let d=new Uint8Array(XLSX.write(wb,{type:"array",bookType:"xlsx"}));
   try{d=stileF(d)}catch(e){}
@@ -1095,19 +1103,20 @@ $("lbFmXi").addEventListener("change",async e=>{
   const ih=righe.findIndex(r=>r.some(c=>/^(nome|name)$/i.test(String(c).trim())));
   if(ih<0){st.textContent="Nel file manca la colonna Nome: usa il file scaricato con «Scarica le mie farine in Excel».";return}
   const h=righe[ih].map(c=>nomeK(c)),col=(...k)=>h.findIndex(x=>k.some(y=>x.startsWith(y)));
-  const cI=col("id"),cN=col("nome","name"),cW=h.findIndex(x=>x==="w"),cP=col("pl"),cT=col("tipo","type"),cA=col("oremassimefuori","maxhoursout"),cF=col("oremassimeinfrigo","maxhoursinthefridge","maxhoursfridge"),cX=col("acqua","water");
+  const cI=col("id"),cN=col("nome","name"),cW=h.findIndex(x=>x==="w"),cP=col("pl"),cT=col("tipo","type"),cA=col("oremassimefuori","maxhoursout"),cF=col("oremassimeinfrigo","maxhoursinthefridge","maxhoursfridge"),cX=col("acqua","water"),cC=col("ceneri","ash"),cB=col("abburattamento","extraction");
   const num=x=>{const v=parseFloat(String(x).replace(",","."));return isFinite(v)?v:0};
   let nuove=0,agg=0,ug=0,scart=0,base=Date.now();
   for(const r of righe.slice(ih+1)){
     const n=String(cN>=0?r[cN]:"").replace(/[<>&"]/g,"").trim().slice(0,60),w=Math.round(num(cW>=0?r[cW]:0));
     if(!n&&!w)continue;
     if(!n||!(w>=50&&w<=500)){scart++;continue}
-    const pl=num(cP>=0?r[cP]:0),q={n,w,t:tipoDa(cT>=0?r[cT]:""),pl:pl>0&&pl<=3?+pl.toFixed(2):0,amb:Math.round(num(cA>=0?r[cA]:0))||0,frigo:Math.round(num(cF>=0?r[cF]:0))||0,idr:Math.round(num(cX>=0?r[cX]:0))||0};
+    const pl=num(cP>=0?r[cP]:0),ce=num(cC>=0?r[cC]:0),ab=Math.round(num(cB>=0?r[cB]:0)),tt=tipoDa(cT>=0?r[cT]:"");
+    const q={n,w,t:tt,pl:pl>0&&pl<=3?+pl.toFixed(2):0,amb:Math.round(num(cA>=0?r[cA]:0))||0,frigo:Math.round(num(cF>=0?r[cF]:0))||0,idr:Math.round(num(cX>=0?r[cX]:0))||0,r:tt?"":raffDa(cT>=0?r[cT]:""),ce:ce>=.2&&ce<=2.5?+ce.toFixed(2):0,ab:ab>=40&&ab<=100?ab:0};
     const id=String(cI>=0?r[cI]:"").trim();
     // stessa farina: stesso ID, oppure (riga senza ID) stesso nome
     let m=/^u\d+$/.test(id)?FMY.mie.find(x=>x.id===id):null;
     if(!m)m=FMY.mie.find(x=>nomeK(x.n)===nomeK(n));
-    if(m){const pr=JSON.stringify([m.n,m.w,m.t,m.pl,m.amb,m.frigo,m.idr]);Object.assign(m,q);JSON.stringify([m.n,m.w,m.t,m.pl,m.amb,m.frigo,m.idr])===pr?ug++:agg++;continue}
+    if(m){const fx=()=>JSON.stringify([m.n,m.w,m.t,m.pl,m.amb,m.frigo,m.idr,m.r||"",m.ce||0,m.ab||0]),pr=fx();Object.assign(m,q);fx()===pr?ug++:agg++;continue}
     let nid=/^u\d+$/.test(id)&&!FMY.mie.some(x=>x.id===id)?id:"u"+(base++);
     while(FMY.mie.some(x=>x.id===nid))nid="u"+(base++);
     FMY.mie.push({id:nid,...q});nuove++;
@@ -1116,7 +1125,13 @@ $("lbFmXi").addEventListener("change",async e=>{
   st.textContent=`Farine caricate: ${nuove} nuove, ${agg} aggiornate, ${ug} già uguali.`+(scart?` ${scart} righe saltate (manca il nome o il W non è tra 50 e 500).`:"");
 });
 /* l'alveografo (più sotto) legge le farine da qui */
-window.lbFarine={FT,gruppi:()=>gruppi(null)};
+/* per la sezione Ceneri e abburattamento: tipo dichiarato (t 0–3, r "00"/"0"/"" se non si sa), ceneri e abburattamento se sono sulla scheda.
+   Le farine di marca dell'archivio non hanno le ceneri: il tipo 00 o 0 si legge dal nome, quando c'è. */
+function raffNome(k,n){if(k=="00d")return "00";if(k=="0f")return "0";if(k=="00"||k=="mia")return "";return /\(00\b|^00 /.test(n)?"00":/\(0\b|^0 |\btipo 0\b/.test(n)?"0":""}
+function cenInfo(k){const d=FT[k];if(!d)return null;const m=/^u\d+$/.test(k)?FMY.mie.find(x=>x.id===k):null;
+  if(m)return {t:m.t|0,r:m.t?"":m.r||"",ce:m.ce||0,ab:m.ab||0,mia:true,gen:false};
+  const t=d[2]|0;return {t,r:t?"":raffNome(k,d[0]),ce:0,ab:0,mia:false,gen:["00d","00","0f","man","t1","t2","int","mia"].includes(k)}}
+window.lbFarine={FT,gruppi:()=>gruppi(null),cen:cenInfo};
 fmLista();
 calc();
 }
@@ -1273,17 +1288,46 @@ setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
 .lbcen .lbatab table{min-width:520px}
 .lbcen .lbatab tr.sel td{background:var(--heat);color:var(--heatink);font-weight:600}
 .lbcsw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+/* confronto: tre colori categoriali convalidati (anche per i daltonici) per il tema chiaro e scuro, più la lettera */
+.lbcen{--cnS1:light-dark(#257de0,#338ced);--cnS2:light-dark(#f47230,#e76624);--cnS3:light-dark(#00b894,#00a888)}
+.lbcfn{margin:10px 0 0;padding:8px 12px;border-left:4px solid var(--line);background:var(--bg);border-radius:6px;font-size:14px;line-height:1.45}
+.lbcfn.stima{border-left-color:var(--heatink);background:var(--heat);color:var(--heatink)}
+.lbcfn.avv{border-left-color:#c0392b}
+.lbcfn span{display:block}
+.lbcris small.lbcorig{display:block;font-size:12px;margin-top:2px}
+.lbccmp{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+.lbccmp h3{margin:0 0 4px;font:700 22px "Barlow Condensed",sans-serif}
+.lbcadd{display:grid;gap:8px 12px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+@media(max-width:520px){.lbcadd{grid-template-columns:minmax(0,1fr)}}
+.lbcvs{list-style:none;margin:10px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.lbcvs li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;background:var(--bg);font-size:14px;max-width:100%}
+.lbcvs li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbcvs li button{min-height:32px;min-width:32px;padding:0 8px;border-radius:999px}
+.lbcdot{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--k);font:700 12px Barlow,sans-serif;color:var(--ink)}
+.lbcdot.pieno{background:var(--k);color:#fff}
+.lbcsvg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;margin:10px 0}
+.lbcsvg svg{display:block;width:100%;overflow:visible}
+.lbcsvg text{font-family:Barlow,sans-serif}
+.lbcleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 0;font-size:13px;color:var(--mute)}
+.lbcleg span{display:inline-flex;align-items:center;gap:6px}
+.lbcleg i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--mute)}
+.lbcleg i.p{background:var(--mute)}
+.lbccmp .lbatab table{min-width:640px}
+.lbccmp .lbatab td{vertical-align:top}
+.lbccmp .lbatab td small{display:block;color:var(--mute);font-size:12px}
 </style>
   <h2 id="lbCenH">Abburattamento e ceneri: da dove viene il tipo della farina</h2>
   <p class="lbsub">00, 0, 1, 2 e integrale non dicono quanto è forte una farina: dicono quanta parte del chicco è finita nel sacco. Qui vedi il grano macinato e setacciato, poi un campione della farina bruciato in muffola: quello che resta, le ceneri, decide il tipo scritto in etichetta.</p>
   <div class="panel lbcbox">
     <div class="lbcset">
+      <label class="f">Farina<select id="lbCfar"></select></label>
       <div class="f">Tipo di farina<div class="lbctipi" id="lbCtipi" role="group" aria-label="Tipo di farina">
         <button type="button" data-e="50">00</button><button type="button" data-e="72">0</button><button type="button" data-e="80">1</button><button type="button" data-e="85">2</button><button type="button" data-e="100">Integrale</button>
       </div></div>
       <label class="f">Abburattamento: <output id="lbCeo">72</output>% del grano diventa farina<input type="range" id="lbCe" min="40" max="100" step="1" value="72"></label>
       <label class="f">Velocità<select id="lbCvel"><option value="1">normale</option><option value="2.5">veloce</option><option value="0">subito il risultato</option></select></label>
     </div>
+    <div class="lbcfn" id="lbCfn" aria-live="polite" hidden></div>
     <div class="row">
       <button type="button" class="main" id="lbCgo">▶ Avvia</button>
       <button type="button" id="lbCstop" disabled>Ricomincia</button>
@@ -1301,10 +1345,29 @@ setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
     <div class="lbcris" id="lbCris" hidden>
       <div><small>Farina</small><b id="lbCrf"></b></div>
       <div><small>Resta fuori</small><b id="lbCrr"></b></div>
-      <div><small>Ceneri sulla sostanza secca</small><b id="lbCrc"></b></div>
+      <div><small>Ceneri sulla sostanza secca</small><b id="lbCrc"></b><small class="lbcorig" id="lbCro"></small></div>
       <div class="cl"><small>Per la legge</small><b id="lbCrt"></b></div>
     </div>
     <p class="lbccl" id="lbCcl"></p>
+    <div class="lbccmp" id="lbCcmp">
+      <h3>Confronta le farine</h3>
+      <p class="lbnote">Metti accanto alla farina in prova (A) fino a due altre farine, anche le tue: le vedi qui sotto sulla scala dell'abburattamento e su quella dei limiti di legge, e alla fine dell'animazione.</p>
+      <div class="lbcadd">
+        <label class="f">Farina da confrontare<select id="lbCcs"></select></label>
+        <button type="button" id="lbCca">+ Aggiungi al confronto</button>
+      </div>
+      <p class="status" id="lbCcst" role="status"></p>
+      <ul class="lbcvs" id="lbCvs"></ul>
+      <div class="lbcsvg"><svg id="lbCsv" role="img" aria-label="Confronto delle farine: abburattamento e ceneri sulla scala dei limiti di legge"></svg>
+        <p class="lbcleg"><span><i class="p"></i>pieno: dato della scheda</span><span><i></i>vuoto: stima</span><span>00, 0, 1, 2, int. sotto la prima scala: abburattamento indicativo di ogni tipo</span></p>
+      </div>
+      <div class="lbatab">
+        <table>
+          <thead><tr><th>Farina</th><th>Tipo dichiarato</th><th>Abburattamento</th><th>Ceneri</th><th>Per la legge</th></tr></thead>
+          <tbody id="lbCct"></tbody>
+        </table>
+      </div>
+    </div>
     <div class="lbatab">
       <table>
         <thead><tr><th>Tipo</th><th>Abburattamento indicativo</th><th>Ceneri per legge</th><th>Proteine minime per legge</th><th>Ceneri nell'animazione</th></tr></thead>
@@ -1317,7 +1380,7 @@ setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
         </tbody>
       </table>
     </div>
-    <p class="lbnote">Ceneri e proteine sono i valori di legge (DPR 187/2001), calcolati sulla sostanza secca, cioè tolta l'acqua; l'umidità massima ammessa è il 14,5%. La legge non fissa l'abburattamento: fissa le ceneri. Per questo le percentuali di abburattamento sono indicative e cambiano da mulino a mulino. Animazione didattica: le ceneri qui vengono da un modello semplice, tarato perché ogni tipo stia poco sotto il suo limite; nella realtà dipendono anche dalla varietà del grano, dall'annata, dal terreno e dalla macinazione.</p>
+    <p class="lbnote">Ceneri e proteine sono i valori di legge (DPR 187/2001), calcolati sulla sostanza secca, cioè tolta l'acqua; l'umidità massima ammessa è il 14,5%. La legge non fissa l'abburattamento: fissa le ceneri. Per questo le percentuali di abburattamento sono indicative e cambiano da mulino a mulino. Animazione didattica: le ceneri qui vengono da un modello semplice, tarato perché ogni tipo stia poco sotto il suo limite; nella realtà dipendono anche dalla varietà del grano, dall'annata, dal terreno e dalla macinazione. Quando scegli una farina, i numeri scritti sulla sua scheda (le tue farine) restano quelli; quelli che mancano si stimano con lo stesso modello, dal tipo dichiarato o dall'altro dato, e la pagina lo dice. Le farine di marca dell'elenco non hanno qui le ceneri del mulino: per loro è sempre una stima dal tipo.</p>
   </div>
   <details class="lbaexp" id="lbCexp">
     <summary>Che cosa sono abburattamento e ceneri</summary>
@@ -1348,17 +1411,58 @@ const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color
 const fmt=(x,d)=>(Math.round(x*10**d)/10**d).toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
 /* Modello didattico delle ceneri. q = quanto è esterna una parte del chicco (0 il centro, 1 la buccia).
    CUM = ceneri cumulate (in % del chicco) prese dal centro fino a q: tarate perché i tipi stiano poco sotto il limite di legge
-   (50% → 0,45; 72% → 0,60; 80% → 0,75; 85% → 0,90; chicco intero → 1,60). */
-const CUM=[[0,0],[.5,.225],[.72,.432],[.8,.6],[.85,.765],[1,1.6]];
+   (40% → 0,40; 50% → 0,45; 72% → 0,60; 80% → 0,75; 85% → 0,90; chicco intero → 1,60). */
+const CUM=[[0,0],[.4,.16],[.5,.225],[.72,.432],[.8,.6],[.85,.765],[1,1.6]];
 const cumA=e=>{for(let i=1;i<CUM.length;i++){const[a,x]=CUM[i-1],[b,y]=CUM[i];if(e<=b)return x+(y-x)*(e-a)/(b-a)}return 1.6};
 const ceneri=e=>cumA(e)/e;
 const dens=q=>{for(let i=1;i<CUM.length;i++){const[a,x]=CUM[i-1],[b,y]=CUM[i];if(q<=b)return (y-x)/(b-a)}return 5.6};
 const LIM=[[.55,"00"],[.65,"0"],[.8,"1"],[.95,"2"]];
-function classe(e){
-  const c=ceneri(e);
-  if(e>=1)return {t:"int",n:"Integrale",f:"Macinata intera, senza buratto: per la legge è una farina integrale."};
+/* c = ceneri (dalla scheda o dal modello); intg = farina integrale (macinata intera): per legge ceneri tra 1,30 e 1,70 */
+function classe(e,c=ceneri(e),intg=e>=1){
+  if(intg){if(c>=1.3-1e-9&&c<=1.7+1e-9)return {t:"int",n:"Integrale",f:e>=1&&!SRC?"Macinata intera, senza buratto: per la legge è una farina integrale.":"Integrale con ceneri tra 1,30% e 1,70%: per la legge è una farina integrale."};
+    return {t:"",n:"Fuori dai limiti",f:"Ceneri fuori dai limiti di legge dell'integrale (da 1,30% a 1,70%)."}}
   for(const[l,t]of LIM)if(c<=l+1e-9)return {t,n:"Tipo "+t,f:`Per la legge è una farina di tipo ${t}.`};
   return {t:"",n:"Nessun tipo",f:"Più ceneri del limite del tipo 2 (0,95%) e non è macinata intera: non rientra in nessun tipo di legge."};
+}
+/* farine: quelle del calcolatore di impasti (le tue e quelle in archivio). SRC = farina in prova (null = scelta a mano),
+   CE = ceneri da usare al posto del modello, CMP = farine messe a confronto (massimo due oltre a quella in prova) */
+const LF=window.lbFarine&&window.lbFarine.cen?window.lbFarine:null;
+let SRC=null,CE=null,CMP=[];
+const cenNow=()=>CE!=null?CE:ceneri(E);
+const TIPOE={"00":.5,"0":.72,"":.72,"1":.8,"2":.85,"int":1};
+const TIPON={"00":"Tipo 00","0":"Tipo 0","":"00 o 0","1":"Tipo 1","2":"Tipo 2","int":"Integrale"};
+const LIMT={"00":.55,"0":.65,"":.65,"1":.8,"2":.95};
+const ORIG={s:"dalla scheda",t:"stima dal tipo",c:"stima dalle ceneri",a:"stima dall'abburattamento",m:"modello dell'animazione",i:"per legge: macinata intera"};
+function invC(c){if(c<=ceneri(.4))return .4;if(c>=ceneri(1))return 1;let a=.4,b=1;for(let j=0;j<40;j++){const m=(a+b)/2;if(ceneri(m)<c)a=m;else b=m}return (a+b)/2}
+/* i numeri di una farina: o = da dove vengono (s scheda, t stima dal tipo, c dalle ceneri, a dall'abburattamento, i macinata intera) */
+function dati(k){
+  const i=LF&&LF.FT[k]?LF.cen(k):null;if(!i)return null;
+  const dc=i.t===3?"int":i.t?String(i.t):i.r;
+  let e=0,c=0,oE="",oC="";
+  if(i.ab){e=i.ab/100;oE="s"}
+  if(i.ce){c=i.ce;oC="s"}
+  if(!e){if(dc==="int"){e=1;oE=c?"i":"t"}else if(c){e=invC(c);oE="c"}else{e=TIPOE[dc];oE="t"}}
+  if(!c){c=ceneri(e);oC=oE==="s"?"a":"t"}
+  return {k,nome:LF.FT[k][0],dc,e,c,oE,oC,mia:i.mia,gen:i.gen,cl:classe(e,c,dc==="int")};
+}
+const manuale=()=>({k:"",nome:"Scelta a mano",dc:null,e:E,c:ceneri(E),oE:"m",oC:"m",cl:classe(E)});
+const datiA=()=>SRC?Object.assign({},SRC,{cl:classe(SRC.e,SRC.c,SRC.dc==="int")}):manuale();
+/* da dove vengono i numeri, frase per frase (ogni frase si traduce da sola) */
+function fonte(d){
+  const f=[];let st=false;
+  if(d.oE==="s"&&d.oC==="s")f.push("Ceneri e abburattamento dalla scheda che hai inserito.");
+  else if(d.oC==="s"){f.push("Ceneri dalla scheda che hai inserito.");f.push(d.oE==="i"?"Abburattamento 100%: per legge l'integrale si ottiene dalla macinazione del chicco intero.":"Abburattamento stimato dalle ceneri con il modello dell'animazione: non è un dato del mulino.");st=d.oE!=="i"}
+  else if(d.oE==="s"){f.push("Abburattamento dalla scheda che hai inserito.");f.push("Ceneri stimate dall'abburattamento con il modello dell'animazione: non sono un dato del mulino.");st=true}
+  else{st=true;
+    f.push(d.mia?"La scheda che hai inserito non ha ceneri né abburattamento: sono una stima dal tipo dichiarato, con il modello dell'animazione.":d.gen?"Farina tipica, senza scheda: ceneri e abburattamento sono una stima dal tipo, con il modello dell'animazione.":"Le ceneri di questa farina non sono nell'elenco: ceneri e abburattamento sono una stima dal tipo dichiarato, con il modello dell'animazione. Non sono i dati del mulino.");
+    if(d.dc==="")f.push("Non si sa se è 00 o 0: la stima usa il tipo 0.");
+    if(d.mia)f.push("Se la scheda li ha, aggiungili nel calcolatore di impasti («Le tue farine») o nell'Excel delle farine.");}
+  let avv=false;
+  if(d.oC==="s"){
+    if(d.dc==="int"){if(d.c<1.3||d.c>1.7){f.push(`Attenzione: ceneri ${fmt(d.c,2)}% fuori dai limiti di legge dell'integrale (da 1,30% a 1,70%). Ricontrolla la scheda.`);avv=true}}
+    else if(d.c>LIMT[d.dc]+1e-9){f.push(`Attenzione: ceneri ${fmt(d.c,2)}% sopra il limite di legge del tipo dichiarato, massimo ${fmt(LIMT[d.dc],2)}%. Ricontrolla la scheda.`);avv=true}
+  }
+  return {f,st,avv};
 }
 /* il chicco fatto di frammenti: posizione nella sezione (u,v), strato (0 endosperma, 1 germe, 2 crusca) */
 const N=460,KY=.62;
@@ -1459,10 +1563,10 @@ function forno(w,h,k,C){
   const cw=28*zoom;
   const c0=fc,ca=C.cen;
   const mix=bru<.45?mixC(c0,"rgb(60,40,25)",bru/.45):bru<.7?mixC("rgb(60,40,25)","rgb(25,25,25)",(bru-.45)/.25):mixC("rgb(25,25,25)",ca,(bru-.7)/.3);
-  const mh=lerp(9,2+4*cl(ceneri(E)/1.7),ease(bru))*zoom;
+  const mh=lerp(9,2+4*cl(cenNow()/1.7),ease(bru))*zoom;
   cx.fillStyle=mix;cx.beginPath();cx.ellipse(cxp,cyp-2*zoom,cw*.75,mh,0,Math.PI,0);cx.fill();
   cx.fillStyle=C.bg;cx.strokeStyle=C.ink;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(cxp-cw,cyp-2*zoom);cx.lineTo(cxp+cw,cyp-2*zoom);cx.lineTo(cxp+cw*.7,cyp+8*zoom);cx.lineTo(cxp-cw*.7,cyp+8*zoom);cx.closePath();cx.fill();cx.stroke();
-  if(bru>=1&&zoom>1.5){cx.fillStyle=C.min;const n=Math.round(4+ceneri(E)*14);for(let i=0;i<n;i++){const u=Math.sin(i*12.9898)*43758.5453%1,v=Math.sin(i*78.233)*12543.11%1;cx.beginPath();cx.arc(cxp+u*cw*.6,cyp-2*zoom-Math.abs(v)*mh*.8,1.6,0,7);cx.fill()}
+  if(bru>=1&&zoom>1.5){cx.fillStyle=C.min;const n=Math.round(4+cenNow()*14);for(let i=0;i<n;i++){const u=Math.sin(i*12.9898)*43758.5453%1,v=Math.sin(i*78.233)*12543.11%1;cx.beginPath();cx.arc(cxp+u*cw*.6,cyp-2*zoom-Math.abs(v)*mh*.8,1.6,0,7);cx.fill()}
     cx.font="12px Barlow,sans-serif";const tw=Math.max(cx.measureText("Ca · Mg · K · P …").width,cx.measureText("(ingrandite)").width)+4,dx=cxp+cw+8+tw<w-6;
     const lx=dx?cxp+cw+8:cxp-cw-8;cx.textAlign=dx?"left":"right";
     cx.fillStyle=C.ink;cx.font="700 14px Barlow,sans-serif";cx.fillText("Ceneri",lx,cyp-12);cx.font="12px Barlow,sans-serif";cx.fillText("Ca · Mg · K · P …",lx,cyp+2);cx.fillStyle=C.mute;cx.fillText("(ingrandite)",lx,cyp+16)}
@@ -1480,10 +1584,15 @@ function scala(w,h,sk,C){
     if(n){cx.fillStyle=g?C.mute:i>2?"#fff":"#222";cx.font=(g?"":"700 ")+"11px Barlow,sans-serif";cx.textAlign="center";const tw=cx.measureText(n).width;if(tw<X(b)-X(a)-2)cx.fillText(n,(X(a)+X(b))/2,y+4)}});
   cx.font="11px Barlow,sans-serif";cx.fillStyle=C.mute;
   [[0,0],[.55,1],[.65,0],[.8,1],[.95,0],[1.3,1],[1.7,0]].forEach(([v,r])=>{cx.textAlign="center";cx.fillText(fmt(v,2),X(v),r?y+hb/2+24:y+hb/2+12)});
-  const c=ceneri(E),xm=X(lerp(0,c,ease(cl(sk*1.2))));
-  cx.fillStyle=C.red;cx.strokeStyle=C.red;cx.lineWidth=2;cx.beginPath();cx.moveTo(xm,y-hb/2-2);cx.lineTo(xm-6,y-hb/2-12);cx.lineTo(xm+6,y-hb/2-12);cx.closePath();cx.fill();
+  const c=cenNow(),xm=X(lerp(0,c,ease(cl(sk*1.2)))),mc=CMP.length?C.s[0]:C.red;
+  // farine a confronto: triangolo del loro colore con la lettera, sotto quello della farina in prova
+  CMP.map(dati).filter(Boolean).forEach((d,i)=>{const xc=X(lerp(0,cl(d.c,0,1.8),ease(cl(sk*1.2)))),yy=y-hb/2-2;
+    cx.fillStyle=C.s[i+1];cx.beginPath();cx.moveTo(xc,yy);cx.lineTo(xc-5,yy-9);cx.lineTo(xc+5,yy-9);cx.closePath();cx.fill();
+    cx.strokeStyle=C.s[i+1];cx.lineWidth=2;cx.beginPath();cx.moveTo(xc,y-hb/2);cx.lineTo(xc,y+hb/2);cx.stroke();
+    cx.fillStyle=C.ink;cx.font="700 12px Barlow,sans-serif";cx.textAlign="left";cx.fillText("BC"[i],xc+6,yy-1)});
+  cx.fillStyle=mc;cx.strokeStyle=mc;cx.lineWidth=2;cx.beginPath();cx.moveTo(xm,y-hb/2-2);cx.lineTo(xm-6,y-hb/2-12);cx.lineTo(xm+6,y-hb/2-12);cx.closePath();cx.fill();
   cx.beginPath();cx.moveTo(xm,y-hb/2);cx.lineTo(xm,y+hb/2);cx.stroke();
-  cx.font="700 14px Barlow,sans-serif";cx.textAlign=xm<w*.2?"left":xm>w*.8?"right":"center";cx.fillText(fmt(c,2)+"%",xm,y-hb/2-15);
+  cx.fillStyle=C.ink;cx.font="700 14px Barlow,sans-serif";cx.textAlign=xm<w*.2?"left":xm>w*.8?"right":"center";cx.fillText((CMP.length?"A ":"")+fmt(c,2)+"%",xm,y-hb/2-15);
   cx.restore();
 }
 function disegna(){
@@ -1491,7 +1600,7 @@ function disegna(){
   if(!w||!h)return;
   if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
   cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,w,h);
-  const C={ink:col("--ink"),mute:col("--mute"),line:col("--line"),panel:col("--panel"),bg:col("--bg"),red:col("--red"),cru:col("--cnCru"),end:col("--cnEnd"),ger:col("--cnGer"),min:col("--cnMin"),fuoco:col("--cnFuoco"),cen:col("--cnCen")};
+  const C={ink:col("--ink"),mute:col("--mute"),line:col("--line"),panel:col("--panel"),bg:col("--bg"),red:col("--red"),cru:col("--cnCru"),end:col("--cnEnd"),ger:col("--cnGer"),min:col("--cnMin"),fuoco:col("--cnFuoco"),cen:col("--cnCen"),s:[col("--cnS1"),col("--cnS2"),col("--cnS3")]};
   const g=geo(w,h);
   if(t<T[1]+.001&&!(run&&t>=T[1])){
     // fase 1: il chicco in sezione
@@ -1536,9 +1645,9 @@ function fase(){return t<T[1]?0:t<T[2]?1:t<T[3]?2:3}
 function stato(s){if($("lbCst").textContent!==s)$("lbCst").textContent=s}
 function fasiUI(n){[...$("lbCfasi").children].forEach((li,i)=>{li.classList.toggle("on",i===n);li.classList.toggle("ok",i<n||n>=4)})}
 function risultato(fatto){
-  const c=classe(E);
+  const a=datiA(),c=a.cl;
   $("lbCris").hidden=!fatto;$("lbCcl").textContent=fatto?c.f:"";
-  if(fatto){$("lbCrf").textContent=fmt(E*100,0)+"%";$("lbCrr").textContent=fmt(100-E*100,0)+"%";$("lbCrc").textContent=fmt(ceneri(E),2)+"%";$("lbCrt").textContent=c.n}
+  if(fatto){$("lbCrf").textContent=fmt(E*100,0)+"%";$("lbCrr").textContent=fmt(100-E*100,0)+"%";$("lbCrc").textContent=fmt(cenNow(),2)+"%";$("lbCrt").textContent=c.n;$("lbCro").textContent=ORIG[a.oC]}
   [...$("lbCtb").children].forEach(tr=>tr.classList.toggle("sel",fatto&&tr.dataset.t===c.t));
 }
 function passo(now){
@@ -1549,7 +1658,7 @@ function passo(now){
   disegna();raf=requestAnimationFrame(passo);
 }
 function fine(){
-  stato(`Da 100 parti di grano: ${fmt(E*100,0)} di farina e ${fmt(100-E*100,0)} fuori. Ceneri ${fmt(ceneri(E),2)}% sulla sostanza secca.`);
+  stato(`Da 100 parti di grano: ${fmt(E*100,0)} di farina e ${fmt(100-E*100,0)} fuori. Ceneri ${fmt(cenNow(),2)}% sulla sostanza secca.`);
   $("lbCgo").disabled=false;$("lbCstop").disabled=false;risultato(true);
 }
 function nuovo(){
@@ -1559,7 +1668,7 @@ function nuovo(){
   disegna();
 }
 function chip(){const v=Math.round(E*100);$("lbCeo").textContent=v;[...$("lbCtipi").children].forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.e===v)))}
-function imposta(v){E=cl(v/100,.4,1);$("lbCe").value=Math.round(E*100);chip();nuovo()}
+function imposta(v){E=cl(v/100,.4,1);$("lbCe").value=Math.round(E*100);SRC=null;CE=null;if(LF)$("lbCfar").value="";chip();nuovo();mostraFonte();confronto();salvaS()}
 $("lbCtipi").addEventListener("click",e=>{const b=e.target.closest("button[data-e]");if(b)imposta(+b.dataset.e)});
 $("lbCe").addEventListener("input",()=>imposta(+$("lbCe").value));
 $("lbCgo").addEventListener("click",()=>{
@@ -1570,13 +1679,103 @@ $("lbCgo").addEventListener("click",()=>{
 $("lbCstop").addEventListener("click",nuovo);
 $("lbCvel").addEventListener("change",()=>{vel=+$("lbCvel").value;if(run&&!vel){t=FINE-.001}});
 if(RM.matches)$("lbCvel").value="0";
+/* --- farina in prova e confronto --- */
+const escC=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const KEYC="lab-ceneri-v1";
+function salvaS(){try{localStorage.setItem(KEYC,JSON.stringify({f:SRC?SRC.k:"",c:CMP}))}catch(e){}}
+function opzioni(prima){return prima+LF.gruppi().map(([g,ks])=>`<optgroup label="${escC(g)}">${ks.map(k=>`<option value="${escC(k)}">${escC(LF.FT[k][0])}</option>`).join("")}</optgroup>`).join("")}
+function tendineC(){
+  const f=$("lbCfar").value,c=$("lbCcs").value;
+  $("lbCfar").innerHTML=opzioni(`<option value="">Nessuna: scegli tu tipo e abburattamento</option>`);
+  $("lbCcs").innerHTML=opzioni(`<option value="">Scegli una farina</option>`);
+  $("lbCfar").value=SRC&&LF.FT[SRC.k]?SRC.k:f&&LF.FT[f]?f:"";$("lbCcs").value=LF.FT[c]?c:"";
+}
+function mostraFonte(){
+  const b=$("lbCfn");if(!SRC){b.hidden=true;b.innerHTML="";return}
+  const r=fonte(SRC);b.hidden=false;b.className="lbcfn"+(r.st?" stima":"")+(r.avv?" avv":"");
+  b.innerHTML=r.f.map(x=>`<span>${escC(x)}</span>`).join("");
+}
+function farina(k){
+  const d=k?dati(k):null;
+  if(!d){SRC=null;CE=null}else{SRC=d;CE=d.c;E=cl(d.e,.4,1);$("lbCe").value=Math.round(E*100)}
+  CMP=CMP.filter(x=>x!==k);
+  chip();nuovo();mostraFonte();confronto();salvaS();
+}
+const NS="http://www.w3.org/2000/svg";
+function svgEl(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+/* scala con i segnaposto delle farine: pieno = dato della scheda, vuoto = stima; lettera accanto, a righe se sono vicini */
+function righeS(X,vals){const righe=[];const pos=vals.map(v=>({...v,x:X(v.v),r:0}));[...pos].sort((a,b)=>a.x-b.x).forEach(p=>{let r=0;while(righe[r]!=null&&p.x-righe[r]<34)r++;righe[r]=p.x;p.r=r});return {pos,n:righe.length}}
+function segni(g,X,y,vals){
+  const pos=righeS(X,vals).pos;
+  pos.forEach(p=>{const cy=y-12-p.r*18,gg=svgEl("g",{});
+    gg.append(svgEl("title",{},p.tip));
+    gg.append(svgEl("line",{x1:p.x,y1:y,x2:p.x,y2:cy,style:`stroke:${p.k};stroke-width:2`}));
+    gg.append(svgEl("circle",{cx:p.x,cy,r:6,style:`stroke:var(--bg);stroke-width:2;fill:var(--bg)`}));
+    gg.append(svgEl("circle",{cx:p.x,cy,r:5.5,style:`stroke:${p.k};stroke-width:2.5;fill:${p.pieno?p.k:"var(--bg)"}`}));
+    const dx=p.x>X.max-30;gg.append(svgEl("text",{x:p.x+(dx?-10:10),y:cy+4,"text-anchor":dx?"end":"start",style:"fill:var(--ink);font-size:13px;font-weight:700"},p.l));
+    g.append(gg)});
+}
+function confronto(){
+  if(!LF)return;
+  const R=[datiA(),...CMP.map(dati).filter(Boolean)],K=["var(--cnS1)","var(--cnS2)","var(--cnS3)"],L="ABC";
+  $("lbCvs").innerHTML=R.map((d,i)=>`<li><i class="lbcdot pieno" style="--k:${K[i]}">${L[i]}</i><span>${i?"":`<span>in prova:</span> `}${escC(d.nome)}</span>${i?`<button type="button" data-cdel="${escC(d.k)}" aria-label="Togli dal confronto" title="Togli dal confronto">✕</button>`:""}</li>`).join("");
+  $("lbCct").innerHTML=R.map((d,i)=>`<tr><td><i class="lbcdot pieno" style="--k:${K[i]}">${L[i]}</i> ${escC(d.nome)}</td><td>${d.dc==null?"–":TIPON[d.dc]}</td><td>${fmt(d.e*100,0)}%<small>${ORIG[d.oE]}</small></td><td>${fmt(d.c,2)}%<small>${ORIG[d.oC]}</small></td><td>${escC(d.cl.n)}</td></tr>`).join("");
+  const sv=$("lbCsv"),w=Math.max(280,sv.clientWidth||sv.parentNode.clientWidth||600),x0=14,x1=w-14;
+  sv.replaceChildren();sv.setAttribute("width",w);
+  const tx=(x,y,t,a={})=>sv.append(svgEl("text",Object.assign({x,y,style:"fill:var(--mute);font-size:12px"},a),t));
+  const tip=(d,i,v,o)=>`${L[i]} · ${d.nome}: ${v} (${ORIG[o]})`;
+  // 1. abburattamento, da 40 a 100%
+  const XA=Object.assign(v=>x0+(x1-x0)*(v-40)/60,{max:x1});
+  const ra=R.map((d,i)=>({v:cl(d.e*100,40,100),k:K[i],l:L[i],pieno:d.oE==="s",tip:tip(d,i,fmt(d.e*100,0)+"%",d.oE)}));
+  let y=16;tx(x0,y,"Abburattamento: quanta parte del grano diventa farina");
+  y+=12+18*righeS(XA,ra).n+6;
+  const gA=svgEl("g",{});sv.append(svgEl("line",{x1:x0,y1:y,x2:x1,y2:y,style:"stroke:var(--line);stroke-width:2"}));
+  [40,60,80,100].forEach(v=>{sv.append(svgEl("line",{x1:XA(v),y1:y-4,x2:XA(v),y2:y+4,style:"stroke:var(--mute)"}));tx(XA(v),y+16,v+"%",{"text-anchor":v==40?"start":v==100?"end":"middle"})});
+  [[50,"00"],[72,"0"],[80,"1"],[85,"2"],[100,"int."]].forEach(([v,n])=>tx(XA(v),y+31,n,{"text-anchor":v==100?"end":"middle",style:"fill:var(--mute);font-size:11px;font-style:italic"}));
+  sv.append(gA);segni(gA,XA,y,ra);
+  // 2. ceneri e limiti di legge, da 0 a 1,8%
+  y+=52;tx(x0,y,"Ceneri sulla sostanza secca e limiti di legge");
+  const XC=Object.assign(v=>x0+(x1-x0)*v/1.8,{max:x1}),hb=16;
+  const rc=R.map((d,i)=>({v:cl(d.c,0,1.8),k:K[i],l:L[i],pieno:d.oC==="s",tip:tip(d,i,fmt(d.c,2)+"%",d.oC)}));
+  y+=12+18*righeS(XC,rc).n+6;
+  const B=[[0,.55,"00"],[.55,.65,"0"],[.65,.8,"1"],[.8,.95,"2"],[.95,1.3,"nessun tipo"],[1.3,1.7,"integrale"],[1.7,1.8,""]];
+  const end=col("--cnEnd"),cru=col("--cnCru");
+  B.forEach(([a,b,n],i)=>{const vuoto=n==="nessun tipo"||!n;sv.append(svgEl("rect",{x:XC(a),y:y,width:XC(b)-XC(a),height:hb,style:`fill:${vuoto?"var(--panel)":mixC(end,cru,i/5)};stroke:var(--line)`}));
+    if(n&&(XC(b)-XC(a))>n.length*6.5)sv.append(svgEl("text",{x:(XC(a)+XC(b))/2,y:y+12,"text-anchor":"middle",style:`fill:${vuoto?"var(--mute)":i>2?"#fff":"#222"};font-size:11px;font-weight:${vuoto?400:700}`},n))});
+  [[0,0],[.55,1],[.65,0],[.8,1],[.95,0],[1.3,1],[1.7,0]].forEach(([v,r])=>tx(XC(v),y+hb+(r?26:13),fmt(v,2),{"text-anchor":v?"middle":"start",style:"fill:var(--mute);font-size:11px"}));
+  const gC=svgEl("g",{});sv.append(gC);segni(gC,XC,y,rc);
+  y+=hb+34;sv.setAttribute("height",y);sv.setAttribute("viewBox",`0 0 ${w} ${y}`);
+  $("lbCca").disabled=CMP.length>=2;
+  if(!raf&&t>=FINE)disegna();
+}
+if(LF){
+  tendineC();
+  try{const x=JSON.parse(localStorage.getItem(KEYC)||"null");if(x){CMP=(Array.isArray(x.c)?x.c:[]).filter(k=>typeof k=="string"&&LF.FT[k]).slice(0,2);if(x.f&&LF.FT[x.f]){$("lbCfar").value=x.f;const d=dati(x.f);if(d){SRC=d;CE=d.c;E=cl(d.e,.4,1);$("lbCe").value=Math.round(E*100)}}}}catch(e){}
+  $("lbCfar").addEventListener("change",()=>farina($("lbCfar").value));
+  $("lbCca").addEventListener("click",()=>{const k=$("lbCcs").value,st=$("lbCcst");
+    if(!k){st.textContent="Scegli prima una farina da confrontare.";return}
+    if(SRC&&SRC.k===k){st.textContent="È già la farina in prova (A).";return}
+    if(CMP.includes(k)){st.textContent="È già nel confronto.";return}
+    if(CMP.length>=2){st.textContent="Puoi confrontare al massimo tre farine insieme: togline una.";return}
+    CMP.push(k);st.textContent="";$("lbCcs").value="";confronto();salvaS()});
+  $("lbCvs").addEventListener("click",e=>{const b=e.target.closest("button[data-cdel]");if(!b)return;CMP=CMP.filter(x=>x!==b.dataset.cdel);$("lbCcst").textContent="";confronto();salvaS()});
+  document.addEventListener("lb-farine",()=>{
+    CMP=CMP.filter(k=>LF.FT[k]);
+    if(SRC&&!LF.FT[SRC.k]){SRC=null;CE=null}
+    tendineC();
+    if(SRC&&!run){farina(SRC.k);return}
+    mostraFonte();confronto();salvaS();
+  });
+  if(window.ResizeObserver){let lw=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(w&&w!==lw){lw=w;confronto()}}).observe($("lbCsv").parentNode)}
+}else{$("lbCfar").closest("label").hidden=true;$("lbCcmp").hidden=true}
 // colori nella tabella
 const sw=[...$("lbCtb").querySelectorAll(".lbcsw")];
 function swatch(){const C={end:col("--cnEnd"),cru:col("--cnCru")};[.5,.72,.8,.85,1].forEach((e,i)=>{sw[i].style.background=mixC(C.end,C.cru,cl((e-.72)/.28)*.75)})}
 if(window.ResizeObserver)new ResizeObserver(()=>{if(!raf)disegna()}).observe(cv);
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{swatch();if(!raf)disegna()});
 document.addEventListener("ao-unita",()=>{if(!raf)disegna()});
-chip();swatch();nuovo();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>confronto());
+chip();swatch();nuovo();mostraFonte();confronto();
 }
 </script>
 </section>
