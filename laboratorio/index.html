@@ -345,7 +345,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="band dlt off"><div class="in"><span>Un'idea, una cosa che manca, una critica? Di' la tua, anche senza nome: mi aiuta a migliorare il sito.</span><a class="dltbtn" id="dltA" target="_blank" rel="noopener">Di' la tua</a></div></div>
 <script>{const F="https://docs.google.com/forms/d/e/1FAIpQLScts2NJiZ-BcWz77TYoUwKRyyugApnciWFdttUelrUgiQTC9Q/viewform";if(/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(F)){document.getElementById("dltA").href=F;document.querySelector(".dlt").classList.remove("off")}}</script>
 <div class="band lab"><div class="lbin">
-<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Prefermenti</button><button type="button" data-go="lbImp">Calcolatore di impasti</button><button type="button" data-go="lbAlv">Alveografo</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbSim">Licoli virtuale</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
+<nav class="lbgo scroll" aria-label="Sezioni del Laboratorio"><button type="button" data-go="lbMec">Come lievita</button><button type="button" data-go="lbEnz">Enzimi</button><button type="button" data-go="lbLiev">Lieviti</button><button type="button" data-go="lbBirra">Lievito di birra</button><button type="button" data-go="lbPre">Prefermenti</button><button type="button" data-go="lbImp">Calcolatore di impasti</button><button type="button" data-go="lbCen">Ceneri e abburattamento</button><button type="button" data-go="lbAlv">Alveografo</button><button type="button" data-go="lbMio">Il tuo licoli</button><button type="button" data-go="lbSim">Licoli virtuale</button><button type="button" data-go="lbCome">Come funziona la guida</button><button type="button" data-go="lbFonti">Fonti</button></nav>
 
 <section class="lbmec" id="lbMec" aria-labelledby="lbMecH">
   <h2 id="lbMecH">Una lievitazione è una catena: gli enzimi tagliano, i lieviti respirano, i batteri acidificano</h2>
@@ -1250,6 +1250,336 @@ setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
 </script>
 </section>
 
+<section class="lbcen" id="lbCen" aria-labelledby="lbCenH">
+<style>
+.lbcen{--cnCru:light-dark(#8a5a2b,#b8834e);--cnEnd:light-dark(#ecdcae,#e9dcb8);--cnGer:light-dark(#c9951a,#e6b84a);--cnMin:light-dark(#1d3f6e,#9cc0f0);--cnFuoco:light-dark(#e2560b,#ff8a3d);--cnCen:light-dark(#8d8d8d,#c4c4c4)}
+.lbcen .lbcbox{border:2px solid var(--red)}
+.lbcen .lbcset{display:grid;gap:10px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:end}
+.lbcen select{display:block;width:100%;margin-top:4px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.lbctipi{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.lbctipi button{min-width:56px;justify-content:center;padding:0 12px}
+.lbctipi button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lbcen input[type=range]{width:100%;min-height:44px;accent-color:var(--red)}
+.lbcen .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.lbcstage{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:10px}
+.lbcstage canvas{display:block;width:100%;height:340px}
+@media(max-width:520px){.lbcstage canvas{height:320px}}
+.lbcris{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin:12px 0}
+.lbcris div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg)}
+.lbcris small{display:block;color:var(--mute);font-size:13px}
+.lbcris b{display:block;font:700 26px/1.2 "Barlow Condensed",sans-serif}
+.lbcris div.cl b{font-size:20px;color:var(--red)}
+.lbccl{font-weight:600;margin:4px 0 0}
+.lbcen .lbatab table{min-width:520px}
+.lbcen .lbatab tr.sel td{background:var(--heat);color:var(--heatink);font-weight:600}
+.lbcsw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+</style>
+  <h2 id="lbCenH">Abburattamento e ceneri: da dove viene il tipo della farina</h2>
+  <p class="lbsub">00, 0, 1, 2 e integrale non dicono quanto è forte una farina: dicono quanta parte del chicco è finita nel sacco. Qui vedi il grano macinato e setacciato, poi un campione della farina bruciato in muffola: quello che resta, le ceneri, decide il tipo scritto in etichetta.</p>
+  <div class="panel lbcbox">
+    <div class="lbcset">
+      <div class="f">Tipo di farina<div class="lbctipi" id="lbCtipi" role="group" aria-label="Tipo di farina">
+        <button type="button" data-e="50">00</button><button type="button" data-e="72">0</button><button type="button" data-e="80">1</button><button type="button" data-e="85">2</button><button type="button" data-e="100">Integrale</button>
+      </div></div>
+      <label class="f">Abburattamento: <output id="lbCeo">72</output>% del grano diventa farina<input type="range" id="lbCe" min="40" max="100" step="1" value="72"></label>
+      <label class="f">Velocità<select id="lbCvel"><option value="1">normale</option><option value="2.5">veloce</option><option value="0">subito il risultato</option></select></label>
+    </div>
+    <div class="row">
+      <button type="button" class="main" id="lbCgo">▶ Avvia</button>
+      <button type="button" id="lbCstop" disabled>Ricomincia</button>
+    </div>
+    <ol class="lbafasi" id="lbCfasi">
+      <li><b>Il chicco</b>Crusca fuori, germe in un angolo, endosperma al centro. I sali minerali stanno soprattutto negli strati esterni.</li>
+      <li><b>Macinazione</b>I cilindri rompono il chicco in frammenti di ogni grandezza.</li>
+      <li><b>Buratto</b>Il setaccio fa passare la parte più fine e interna: è la farina. Il resto rimane fuori.</li>
+      <li><b>Muffola</b>Un campione della farina brucia a 550 °C: restano solo i sali minerali, le ceneri.</li>
+    </ol>
+    <div class="lbcstage">
+      <canvas id="lbCc" role="img" aria-label="Il chicco di grano macinato, setacciato e un campione di farina bruciato in muffola"></canvas>
+    </div>
+    <p class="lbastato" id="lbCst" aria-live="polite">Scegli un tipo di farina o sposta l'abburattamento, poi premi Avvia.</p>
+    <div class="lbcris" id="lbCris" hidden>
+      <div><small>Farina</small><b id="lbCrf"></b></div>
+      <div><small>Resta fuori</small><b id="lbCrr"></b></div>
+      <div><small>Ceneri sulla sostanza secca</small><b id="lbCrc"></b></div>
+      <div class="cl"><small>Per la legge</small><b id="lbCrt"></b></div>
+    </div>
+    <p class="lbccl" id="lbCcl"></p>
+    <div class="lbatab">
+      <table>
+        <thead><tr><th>Tipo</th><th>Abburattamento indicativo</th><th>Ceneri per legge</th><th>Proteine minime per legge</th><th>Ceneri nell'animazione</th></tr></thead>
+        <tbody id="lbCtb">
+          <tr data-t="00"><td><span class="lbcsw"></span>00</td><td>circa 50%</td><td>massimo 0,55%</td><td>9%</td><td>0,45%</td></tr>
+          <tr data-t="0"><td><span class="lbcsw"></span>0</td><td>circa 72%</td><td>massimo 0,65%</td><td>11%</td><td>0,60%</td></tr>
+          <tr data-t="1"><td><span class="lbcsw"></span>1</td><td>circa 80%</td><td>massimo 0,80%</td><td>12%</td><td>0,75%</td></tr>
+          <tr data-t="2"><td><span class="lbcsw"></span>2</td><td>circa 85%</td><td>massimo 0,95%</td><td>12%</td><td>0,90%</td></tr>
+          <tr data-t="int"><td><span class="lbcsw"></span>Integrale</td><td>100% (macinata intera)</td><td>da 1,30% a 1,70%</td><td>12%</td><td>1,60%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lbnote">Ceneri e proteine sono i valori di legge (DPR 187/2001), calcolati sulla sostanza secca, cioè tolta l'acqua; l'umidità massima ammessa è il 14,5%. La legge non fissa l'abburattamento: fissa le ceneri. Per questo le percentuali di abburattamento sono indicative e cambiano da mulino a mulino. Animazione didattica: le ceneri qui vengono da un modello semplice, tarato perché ogni tipo stia poco sotto il suo limite; nella realtà dipendono anche dalla varietà del grano, dall'annata, dal terreno e dalla macinazione.</p>
+  </div>
+  <details class="lbaexp" id="lbCexp">
+    <summary>Che cosa sono abburattamento e ceneri</summary>
+    <h4>L'abburattamento: la resa della macinazione</h4>
+    <p>È la quantità di farina che si ricava da 100 parti di grano: si chiama anche tasso di estrazione. Il nome viene dal buratto, l'antico setaccio di tessuto a trama rada (detto anche frullone) con cui si separava la farina dalla crusca. Un abburattamento basso, per esempio il 50%, vuol dire setacciare molto e tenere solo il cuore del chicco: farina 00. Un abburattamento alto, dall'80-85% in su, vuol dire trattenere più parti esterne: farine di tipo 1 e 2. La farina integrale, per legge, si ottiene direttamente dalla macinazione, senza togliere niente.</p>
+    <p>Un esempio di resa di un mulino: da 100 parti di grano escono 75 parti di farina, 21 di crusca, tritello e cruschello e 4 di farinaccio. I sottoprodotti, dal più grossolano al più fine, sono la crusca (le scaglie degli strati esterni), il cruschello, il tritello e il farinaccio, il più fine, con frammenti di germe e di endosperma. Con un abburattamento molto basso, come quello della 00, rimane fuori anche una parte di endosperma bianco: nei mulini va in altre farine.</p>
+    <h4>Le ceneri: il controllo di laboratorio</h4>
+    <p>Sono i sali minerali (calcio, magnesio, potassio, fosforo e altri) che restano dopo aver bruciato un campione di farina in un forno a muffola, in genere a 550 °C (alcuni metodi arrivano a 900 °C). Tutto il resto, amido, proteine, grassi, brucia. Poiché i minerali si concentrano negli strati esterni del chicco, più ceneri ci sono, più crusca è rimasta nella farina e meno la farina è raffinata.</p>
+    <p>Le due cose sono legate: l'abburattamento misura il lavoro al mulino, le ceneri il risultato in laboratorio. La legge italiana usa le ceneri per assegnare il tipo: più alto è l'abburattamento, più crusca resta nella farina, più alte sono le ceneri.</p>
+    <h4>Limiti di legge sulla sostanza secca</h4>
+    <ul>
+      <li>Tipo 00: massimo 0,55%.</li>
+      <li>Tipo 0: massimo 0,65%.</li>
+      <li>Tipo 1: massimo 0,80%.</li>
+      <li>Tipo 2: massimo 0,95%.</li>
+      <li>Integrale: tra 1,30% e 1,70%.</li>
+    </ul>
+    <p>Tra 0,95% e 1,30% non c'è nessun tipo: una farina setacciata con quelle ceneri non può chiamarsi né tipo 2 né integrale. Prova a portare l'abburattamento verso il 90% per vederlo.</p>
+    <h4>Che cosa le ceneri non dicono</h4>
+    <p>Non misurano la forza della farina (il W), la qualità del glutine o quanta acqua assorbe: due farine dello stesso tipo possono comportarsi in modo molto diverso nell'impasto. Per quello serve l'alveografo, qui sotto.</p>
+  </details>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$("lbCc"),cx=cv.getContext("2d"),RM=matchMedia("(prefers-reduced-motion: reduce)");
+const probe=document.createElement("i");probe.hidden=true;$("lbCen").append(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const fmt=(x,d)=>(Math.round(x*10**d)/10**d).toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+/* Modello didattico delle ceneri. q = quanto è esterna una parte del chicco (0 il centro, 1 la buccia).
+   CUM = ceneri cumulate (in % del chicco) prese dal centro fino a q: tarate perché i tipi stiano poco sotto il limite di legge
+   (50% → 0,45; 72% → 0,60; 80% → 0,75; 85% → 0,90; chicco intero → 1,60). */
+const CUM=[[0,0],[.5,.225],[.72,.432],[.8,.6],[.85,.765],[1,1.6]];
+const cumA=e=>{for(let i=1;i<CUM.length;i++){const[a,x]=CUM[i-1],[b,y]=CUM[i];if(e<=b)return x+(y-x)*(e-a)/(b-a)}return 1.6};
+const ceneri=e=>cumA(e)/e;
+const dens=q=>{for(let i=1;i<CUM.length;i++){const[a,x]=CUM[i-1],[b,y]=CUM[i];if(q<=b)return (y-x)/(b-a)}return 5.6};
+const LIM=[[.55,"00"],[.65,"0"],[.8,"1"],[.95,"2"]];
+function classe(e){
+  const c=ceneri(e);
+  if(e>=1)return {t:"int",n:"Integrale",f:"Macinata intera, senza buratto: per la legge è una farina integrale."};
+  for(const[l,t]of LIM)if(c<=l+1e-9)return {t,n:"Tipo "+t,f:`Per la legge è una farina di tipo ${t}.`};
+  return {t:"",n:"Nessun tipo",f:"Più ceneri del limite del tipo 2 (0,95%) e non è macinata intera: non rientra in nessun tipo di legge."};
+}
+/* il chicco fatto di frammenti: posizione nella sezione (u,v), strato (0 endosperma, 1 germe, 2 crusca) */
+const N=460,KY=.62;
+let h0=2166136261;const R1=()=>{h0=Math.imul(h0^(h0>>>15),2246822507);h0=Math.imul(h0^(h0>>>13),3266489909);h0^=h0>>>16;return (h0>>>0)/4294967296};
+const P=[];
+while(P.length<N){const u=R1()*2-1,v=(R1()*2-1)*KY,r=Math.hypot(u,v/KY);if(r>1)continue;
+  const ger=Math.hypot((u+.8)/.18,(v-.13)/.16)<1&&r<.93,s=r>.925?2:ger?1:0;P.push({u,v,s,k:s+r,a:R1(),b:R1(),c:R1()})}
+P.sort((x,y)=>x.k-y.k).forEach((p,i)=>{p.q=(i+.5)/N;p.m=dens(p.q)});
+/* tempi delle fasi (secondi a velocità normale) */
+const T=[0,3.5,7,13,19.5],FINE=T[4];
+let E=.72,t=T[1],run=false,vel=1,raf=0,last=0,ord=null,cnt={f:0,r:0};
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,k)=>a+(b-a)*k;
+function prepara(){
+  // ordine di arrivo sul setaccio e posto nel mucchio (farina o resta fuori)
+  const ix=P.map((p,i)=>i).sort((i,j)=>P[i].a-P[j].a);let f=0,r=0;
+  ord=[];ix.forEach(i=>{const p=P[i],pass=p.q<=E;ord[i]={pass,slot:pass?f++:r++}});cnt={f,r};
+}
+function geo(w,h){
+  const R=Math.min(w*.3,h*.36),m=Math.max(10,w*.06),Wj=Math.min(w*.32,210),Hj=h*.3,yB=h*.96;
+  const fx=m,rx=w-m-Wj,d=Math.sqrt(Wj*Hj/N),cols=Math.max(4,Math.floor(Wj/d)),rr=Math.min(w*.055,24);
+  return {R,cx:w/2,cy:h*.47,rr,yR:h*.21,sx0:fx+Wj*.2,sy0:h*.42,sx1:rx+Wj*.45,sy1:yB-Hj-56,Wj,Hj,yB,fx,rx,d,cols};
+}
+function slot(g,x0,k){const c=k%g.cols,r=Math.floor(k/g.cols),dx=g.Wj/g.cols;return [x0+(c+.5)*dx,g.yB-(r+.5)*g.d]}
+function vaso(g,x0,lab,sub,pc,C){
+  cx.strokeStyle=C.line;cx.lineWidth=2;cx.beginPath();cx.moveTo(x0-3,g.yB-g.Hj-6);cx.lineTo(x0-3,g.yB+3);cx.lineTo(x0+g.Wj+3,g.yB+3);cx.lineTo(x0+g.Wj+3,g.yB-g.Hj-6);cx.stroke();
+  cx.fillStyle=C.ink;cx.textAlign="center";cx.font="700 15px Barlow,sans-serif";cx.fillText(lab+" "+fmt(pc,0)+"%",x0+g.Wj/2,g.yB-g.Hj-12);
+  if(sub){cx.fillStyle=C.mute;cx.font="12px Barlow,sans-serif";cx.fillText(sub,x0+g.Wj/2,g.yB-g.Hj-28)}
+}
+function chicco(x,y,R,a,C,min){
+  cx.save();cx.globalAlpha=a;
+  cx.fillStyle=C.cru;cx.beginPath();cx.ellipse(x,y,R,R*KY,0,0,7);cx.fill();
+  cx.fillStyle=C.end;cx.beginPath();cx.ellipse(x,y,R*.925,R*KY*.925,0,0,7);cx.fill();
+  cx.save();cx.beginPath();cx.ellipse(x,y,R*.93,R*KY*.93,0,0,7);cx.clip();cx.fillStyle=C.ger;cx.beginPath();cx.ellipse(x-.8*R,y+.13*R,.18*R,.16*R,0,0,7);cx.fill();cx.restore();
+  cx.strokeStyle=C.line;cx.lineWidth=1;cx.beginPath();cx.ellipse(x,y,R,R*KY,0,0,7);cx.stroke();
+  if(min>0){cx.fillStyle=C.min;for(const p of P){const al=Math.min(1,p.m/4)*min;if(al<.08)continue;cx.globalAlpha=a*al;cx.beginPath();cx.arc(x+p.u*R,y+p.v*R,Math.max(1.2,R/70),0,7);cx.fill()}}
+  cx.restore();
+}
+function etichetta(x,y,tx,ty,t1,t2,al,C){
+  cx.strokeStyle=C.mute;cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y);cx.lineTo(tx,ty);cx.stroke();
+  cx.fillStyle=C.ink;cx.beginPath();cx.arc(x,y,2.5,0,7);cx.fill();
+  cx.textAlign=al;cx.font="700 14px Barlow,sans-serif";cx.fillText(t1,tx,ty-4);
+  cx.fillStyle=C.mute;cx.font="12px Barlow,sans-serif";cx.fillText(t2,tx,ty+11);
+}
+const colP=(p,C)=>p.s===2?C.cru:p.s===1?C.ger:C.end;
+function cilindri(g,ang,C){
+  for(const s of[-1,1]){const x=g.cx+s*g.rr*1.04,y=g.yR;cx.fillStyle=C.panel;cx.strokeStyle=C.ink;cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,g.rr,0,7);cx.fill();cx.stroke();
+    for(let k=0;k<6;k++){const a=ang*s+k*Math.PI/3;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+Math.cos(a)*g.rr*.85,y+Math.sin(a)*g.rr*.85);cx.strokeStyle=C.line;cx.stroke()}}
+}
+function setaccio(g,sh,C){
+  const x0=g.sx0+sh,x1=g.sx1+sh;
+  cx.strokeStyle=C.ink;cx.lineWidth=2;cx.beginPath();cx.moveTo(x0,g.sy0);cx.lineTo(x1,g.sy1);cx.stroke();
+  cx.lineWidth=1;cx.strokeStyle=C.mute;const n=Math.floor((x1-x0)/7);
+  for(let i=0;i<=n;i++){const k=i/n,x=lerp(x0,x1,k),y=lerp(g.sy0,g.sy1,k);cx.beginPath();cx.moveTo(x,y-3);cx.lineTo(x,y+3);cx.stroke()}
+}
+const ySet=(g,x)=>lerp(g.sy0,g.sy1,cl((x-g.sx0)/(g.sx1-g.sx0)));
+/* dove sta il frammento i al tempo tt (dalla macinazione al mucchio) */
+function pos(g,p,o,tt){
+  const R=g.R*.18,kx=g.cx,ky=g.yR-g.rr-R*KY-4;
+  const t1=(tt-T[1])/(T[2]-T[1]);
+  const home=[kx+p.u*R,ky+p.v*R],cloud=[g.cx+(p.b-.5)*(g.sx1-g.sx0)*.9,g.yR+g.rr+10+p.c*(g.sy0-g.yR-g.rr-24)];
+  if(tt<T[2]){
+    const k=cl((t1-.35-p.a*.4)/.25);if(k<=0)return home;
+    if(k<.4){const z=ease(k/.4);return [lerp(home[0],g.cx,z),lerp(home[1],g.yR,z)]}
+    const z=ease((k-.4)/.6);return [lerp(g.cx,cloud[0],z),lerp(g.yR,cloud[1],z)];
+  }
+  const s=T[2]+.3+p.a*(T[3]-T[2]-2.2),dt=tt-s;
+  const sx=cl(cloud[0],g.sx0+6,g.sx1-6),sv=[sx,ySet(g,sx)-3];
+  if(dt<0)return cloud;
+  if(dt<.35){const z=ease(dt/.35);return [lerp(cloud[0],sv[0],z),lerp(cloud[1],sv[1],z)]}
+  if(o.pass){const tg=slot(g,g.fx,o.slot),z=ease((dt-.35)/.8);if(z>=1)return tg;return [lerp(sv[0],tg[0],z),lerp(sv[1],tg[1],z)+Math.sin(z*Math.PI)*-6]}
+  const z1=ease((dt-.35)/.55);if(z1<1){const x=lerp(sv[0],g.sx1,z1);return [x,ySet(g,x)-3]}
+  const tg=slot(g,g.rx,o.slot),z=ease((dt-.9)/.6);return z>=1?tg:[lerp(g.sx1,tg[0],z),lerp(g.sy1,tg[1],z)];
+}
+function arrivato(p,tt){return tt>=T[2]+.3+p.a*(T[3]-T[2]-2.2)+1.5}
+function forno(w,h,k,C){
+  // scena della muffola: k da 0 a 1
+  const ow=Math.min(w*.5,320),ox=w-Math.max(10,w*.06)-ow,oy=h*.05,oh=h*.5;
+  const calore=cl((k-.18)/.12)*(1-cl((k-.62)/.1));
+  cx.fillStyle=C.panel;cx.strokeStyle=C.ink;cx.lineWidth=2;cx.beginPath();cx.roundRect(ox,oy,ow,oh,10);cx.fill();cx.stroke();
+  const ix=ox+ow*.12,iy=oy+oh*.2,iw=ow*.76,ih=oh*.66;
+  const gr=cx.createRadialGradient(ix+iw/2,iy+ih*.7,4,ix+iw/2,iy+ih*.7,iw*.7);
+  gr.addColorStop(0,`rgba(255,${Math.round(200-80*calore)},60,${.15+.85*calore})`);gr.addColorStop(1,`rgba(120,20,0,${.25+.6*calore})`);
+  cx.fillStyle=gr;cx.beginPath();cx.roundRect(ix,iy,iw,ih,6);cx.fill();
+  if(calore>.05){cx.strokeStyle=C.fuoco;cx.lineWidth=2;for(let i=0;i<5;i++){const x=ix+iw*(.15+i*.17),fl=Math.sin(k*90+i*2)*4;cx.globalAlpha=calore;cx.beginPath();cx.moveTo(x,iy+ih-3);cx.quadraticCurveTo(x+fl,iy+ih-16,x,iy+ih-26-6*Math.sin(k*70+i));cx.stroke()}cx.globalAlpha=1}
+  cx.fillStyle=C.ink;cx.textAlign="center";cx.font="700 15px Barlow,sans-serif";cx.fillText("Muffola",ox+ow/2,oy+oh*.13);
+  // vasetto della farina a sinistra
+  const jx=Math.max(10,w*.06),jw=Math.min(w*.26,150),jy=oy+oh*.3,jh=oh*.7;
+  cx.strokeStyle=C.line;cx.lineWidth=2;cx.beginPath();cx.moveTo(jx,jy);cx.lineTo(jx,jy+jh);cx.lineTo(jx+jw,jy+jh);cx.lineTo(jx+jw,jy);cx.stroke();
+  const fc=farCol(C);cx.fillStyle=fc;cx.fillRect(jx+2,jy+jh*(1-.75*E),jw-4,jh*.75*E-2);
+  cx.fillStyle=C.ink;cx.font="700 14px Barlow,sans-serif";cx.fillText("La tua farina",jx+jw/2,jy-8);
+  // crogiolo: dal vasetto al forno e ritorno
+  const a=ease(cl(k/.16)),b=ease(cl((k-.66)/.12));
+  const fx2=w<520?w*.3:ox+ow/2,cxp=lerp(lerp(jx+jw/2,ix+iw/2,a),fx2,b),cyp=lerp(lerp(jy-14,iy+ih-14,a),oy+oh+24,b)+(a>0&&a<1?-Math.sin(a*Math.PI)*30:0)+(b>0&&b<1?-Math.sin(b*Math.PI)*16:0);
+  const bru=cl((k-.22)/.38);// 0 farina, 1 ceneri
+  const zoom=1+(w<520?.8:1.2)*ease(cl((k-.7)/.1));
+  const cw=28*zoom;
+  const c0=fc,ca=C.cen;
+  const mix=bru<.45?mixC(c0,"rgb(60,40,25)",bru/.45):bru<.7?mixC("rgb(60,40,25)","rgb(25,25,25)",(bru-.45)/.25):mixC("rgb(25,25,25)",ca,(bru-.7)/.3);
+  const mh=lerp(9,2+4*cl(ceneri(E)/1.7),ease(bru))*zoom;
+  cx.fillStyle=mix;cx.beginPath();cx.ellipse(cxp,cyp-2*zoom,cw*.75,mh,0,Math.PI,0);cx.fill();
+  cx.fillStyle=C.bg;cx.strokeStyle=C.ink;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(cxp-cw,cyp-2*zoom);cx.lineTo(cxp+cw,cyp-2*zoom);cx.lineTo(cxp+cw*.7,cyp+8*zoom);cx.lineTo(cxp-cw*.7,cyp+8*zoom);cx.closePath();cx.fill();cx.stroke();
+  if(bru>=1&&zoom>1.5){cx.fillStyle=C.min;const n=Math.round(4+ceneri(E)*14);for(let i=0;i<n;i++){const u=Math.sin(i*12.9898)*43758.5453%1,v=Math.sin(i*78.233)*12543.11%1;cx.beginPath();cx.arc(cxp+u*cw*.6,cyp-2*zoom-Math.abs(v)*mh*.8,1.6,0,7);cx.fill()}
+    cx.font="12px Barlow,sans-serif";const tw=Math.max(cx.measureText("Ca · Mg · K · P …").width,cx.measureText("(ingrandite)").width)+4,dx=cxp+cw+8+tw<w-6;
+    const lx=dx?cxp+cw+8:cxp-cw-8;cx.textAlign=dx?"left":"right";
+    cx.fillStyle=C.ink;cx.font="700 14px Barlow,sans-serif";cx.fillText("Ceneri",lx,cyp-12);cx.font="12px Barlow,sans-serif";cx.fillText("Ca · Mg · K · P …",lx,cyp+2);cx.fillStyle=C.mute;cx.fillText("(ingrandite)",lx,cyp+16)}
+  // scala dei limiti di legge
+  const sk=ease(cl((k-.78)/.1));if(sk>0)scala(w,h,sk,C);
+}
+function mixC(a,b,k){const p=s=>s.match(/[\d.]+/g).map(Number),x=p(a),y=p(b);return `rgb(${[0,1,2].map(i=>Math.round(lerp(x[i],y[i],cl(k)))).join(",")})`}
+const farCol=C=>mixC(C.end,C.cru,cl((E-.72)/.28)*.75);
+function scala(w,h,sk,C){
+  const x0=w*.06,x1=w*.94,y=h*.86,hb=16,X=v=>lerp(x0,x1,v/1.8);
+  cx.save();cx.globalAlpha=sk;
+  cx.fillStyle=C.mute;cx.font="12px Barlow,sans-serif";cx.textAlign="left";cx.fillText("Ceneri sulla sostanza secca e limiti di legge",x0,y-hb/2-26);
+  const B=[[0,.55,"00"],[.55,.65,"0"],[.65,.8,"1"],[.8,.95,"2"],[.95,1.3,"nessun tipo"],[1.3,1.7,"integrale"],[1.7,1.8,""]];
+  B.forEach(([a,b,n],i)=>{const g=n==="nessun tipo"||!n;cx.fillStyle=g?C.panel:mixC(C.end,C.cru,i/5);cx.fillRect(X(a),y-hb/2,X(b)-X(a),hb);cx.strokeStyle=C.line;cx.strokeRect(X(a),y-hb/2,X(b)-X(a),hb);
+    if(n){cx.fillStyle=g?C.mute:i>2?"#fff":"#222";cx.font=(g?"":"700 ")+"11px Barlow,sans-serif";cx.textAlign="center";const tw=cx.measureText(n).width;if(tw<X(b)-X(a)-2)cx.fillText(n,(X(a)+X(b))/2,y+4)}});
+  cx.font="11px Barlow,sans-serif";cx.fillStyle=C.mute;
+  [[0,0],[.55,1],[.65,0],[.8,1],[.95,0],[1.3,1],[1.7,0]].forEach(([v,r])=>{cx.textAlign="center";cx.fillText(fmt(v,2),X(v),r?y+hb/2+24:y+hb/2+12)});
+  const c=ceneri(E),xm=X(lerp(0,c,ease(cl(sk*1.2))));
+  cx.fillStyle=C.red;cx.strokeStyle=C.red;cx.lineWidth=2;cx.beginPath();cx.moveTo(xm,y-hb/2-2);cx.lineTo(xm-6,y-hb/2-12);cx.lineTo(xm+6,y-hb/2-12);cx.closePath();cx.fill();
+  cx.beginPath();cx.moveTo(xm,y-hb/2);cx.lineTo(xm,y+hb/2);cx.stroke();
+  cx.font="700 14px Barlow,sans-serif";cx.textAlign=xm<w*.2?"left":xm>w*.8?"right":"center";cx.fillText(fmt(c,2)+"%",xm,y-hb/2-15);
+  cx.restore();
+}
+function disegna(){
+  const w=cv.clientWidth,h=cv.clientHeight,dp=Math.min(2,devicePixelRatio||1);
+  if(!w||!h)return;
+  if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
+  cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,w,h);
+  const C={ink:col("--ink"),mute:col("--mute"),line:col("--line"),panel:col("--panel"),bg:col("--bg"),red:col("--red"),cru:col("--cnCru"),end:col("--cnEnd"),ger:col("--cnGer"),min:col("--cnMin"),fuoco:col("--cnFuoco"),cen:col("--cnCen")};
+  const g=geo(w,h);
+  if(t<T[1]+.001&&!(run&&t>=T[1])){
+    // fase 1: il chicco in sezione
+    const k=t/T[1],a=ease(cl(k/.3)),mn=ease(cl((k-.35)/.35)),lb=ease(cl((k-.55)/.3));
+    chicco(g.cx,g.cy,g.R,a,C,mn);
+    if(lb>0){cx.save();cx.globalAlpha=lb;
+      const R=g.R,y0=g.cy;
+      etichetta(g.cx-R*.62,y0-R*KY*.82,Math.max(8,g.cx-R*.9),y0-R*KY-26,"Crusca","strati esterni, circa 14%","left",C);
+      etichetta(g.cx-R*.8,y0+R*.13,Math.max(8,g.cx-R),y0+R*KY+34,"Germe","circa 3%","left",C);
+      etichetta(g.cx+R*.15,y0,Math.min(w-8,g.cx+R),y0+R*KY+34,"Endosperma","il cuore del chicco, circa 83%","right",C);
+      cx.fillStyle=C.ink;cx.font="12px Barlow,sans-serif";cx.textAlign="right";const xl=Math.min(w-8,g.cx+R),tl=cx.measureText("sali minerali").width;cx.fillText("sali minerali",xl,y0-R*KY-26);
+      cx.fillStyle=C.min;cx.beginPath();cx.arc(xl-tl-8,y0-R*KY-30,3,0,7);cx.fill();
+      cx.restore()}
+    return;
+  }
+  if(t<T[3]+.001&&t<T[3]){
+    // fasi 2 e 3: macinazione e buratto
+    const t1=(t-T[1])/(T[2]-T[1]);
+    const mv=ease(cl(t1/.3)),Rk=lerp(g.R,g.R*.18,mv),kx=g.cx,ky=lerp(g.cy,g.yR-g.rr-g.R*.18*KY-4,mv);
+    cilindri(g,t*4,C);
+    cx.fillStyle=C.mute;cx.font="12px Barlow,sans-serif";cx.textAlign="left";cx.fillText("cilindri",g.cx+g.rr*2.2+6,g.yR+4);
+    if(t1<.38)chicco(kx,ky,Rk,1,C,1-mv);
+    const sh=t>=T[2]?Math.sin(t*28)*3:0;
+    const sa=ease(cl((t-T[2]+1.2)/.8));
+    if(sa>0){cx.save();cx.globalAlpha=sa;setaccio(g,sh,C);cx.fillStyle=C.mute;cx.font="12px Barlow,sans-serif";cx.textAlign="left";cx.fillText("buratto (setaccio)",g.sx0+sh,g.sy0-8);cx.restore()}
+    if(t1>=.3||t>=T[2]){const s=Math.max(1.6,g.d*.48);for(let i=0;i<N;i++){const p=P[i],[x,y]=pos(g,p,ord[i],t);cx.fillStyle=colP(p,C);cx.beginPath();cx.arc(x,y,s,0,7);cx.fill()}}
+    if(t>=T[2]-1.2){
+      let nf=0,nr=0;
+      for(let i=0;i<N;i++)if(t>=T[2]&&arrivato(P[i],t))ord[i].pass?nf++:nr++;
+      if(t>=T[3]-.3){nf=cnt.f;nr=cnt.r}
+      const al=ease(cl((t-T[2]+1.2)/.8));cx.save();cx.globalAlpha=al;
+      vaso(g,g.fx,"Farina",null,E*100*nf/Math.max(1,cnt.f),C);vaso(g,g.rx,"Resta fuori",g.Wj>150?"crusca, cruschello, tritello, farinaccio":"crusca e altro",(100-E*100)*nr/Math.max(1,cnt.r),C);cx.restore();
+    }
+    return;
+  }
+  // fase 4: muffola
+  const k=cl((t-T[3])/(T[4]-T[3]));
+  forno(w,h,k,C);
+}
+const FRASI=["Il chicco: i sali minerali stanno soprattutto negli strati esterni, nella crusca.","Macinazione: i cilindri rompono il chicco in frammenti di ogni grandezza.","","Muffola a 550 °C: la farina brucia, restano solo i sali minerali."];
+function fase(){return t<T[1]?0:t<T[2]?1:t<T[3]?2:3}
+function stato(s){if($("lbCst").textContent!==s)$("lbCst").textContent=s}
+function fasiUI(n){[...$("lbCfasi").children].forEach((li,i)=>{li.classList.toggle("on",i===n);li.classList.toggle("ok",i<n||n>=4)})}
+function risultato(fatto){
+  const c=classe(E);
+  $("lbCris").hidden=!fatto;$("lbCcl").textContent=fatto?c.f:"";
+  if(fatto){$("lbCrf").textContent=fmt(E*100,0)+"%";$("lbCrr").textContent=fmt(100-E*100,0)+"%";$("lbCrc").textContent=fmt(ceneri(E),2)+"%";$("lbCrt").textContent=c.n}
+  [...$("lbCtb").children].forEach(tr=>tr.classList.toggle("sel",fatto&&tr.dataset.t===c.t));
+}
+function passo(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt*vel;
+  const n=fase();
+  if(t>=FINE){t=FINE;run=false;raf=0;disegna();fasiUI(4);fine();return}
+  fasiUI(n);stato(n===2?`Buratto: passa solo il ${fmt(E*100,0)}% più interno del chicco, il resto resta fuori.`:FRASI[n]);
+  disegna();raf=requestAnimationFrame(passo);
+}
+function fine(){
+  stato(`Da 100 parti di grano: ${fmt(E*100,0)} di farina e ${fmt(100-E*100,0)} fuori. Ceneri ${fmt(ceneri(E),2)}% sulla sostanza secca.`);
+  $("lbCgo").disabled=false;$("lbCstop").disabled=false;risultato(true);
+}
+function nuovo(){
+  cancelAnimationFrame(raf);raf=0;run=false;t=T[1];prepara();
+  fasiUI(-1);risultato(false);$("lbCgo").disabled=false;$("lbCstop").disabled=true;
+  stato("Scegli un tipo di farina o sposta l'abburattamento, poi premi Avvia.");
+  disegna();
+}
+function chip(){const v=Math.round(E*100);$("lbCeo").textContent=v;[...$("lbCtipi").children].forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.e===v)))}
+function imposta(v){E=cl(v/100,.4,1);$("lbCe").value=Math.round(E*100);chip();nuovo()}
+$("lbCtipi").addEventListener("click",e=>{const b=e.target.closest("button[data-e]");if(b)imposta(+b.dataset.e)});
+$("lbCe").addEventListener("input",()=>imposta(+$("lbCe").value));
+$("lbCgo").addEventListener("click",()=>{
+  vel=+$("lbCvel").value;prepara();risultato(false);
+  if(!vel){t=FINE;disegna();fasiUI(4);fine();return}
+  t=0;run=true;$("lbCgo").disabled=true;$("lbCstop").disabled=false;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(passo);
+});
+$("lbCstop").addEventListener("click",nuovo);
+$("lbCvel").addEventListener("change",()=>{vel=+$("lbCvel").value;if(run&&!vel){t=FINE-.001}});
+if(RM.matches)$("lbCvel").value="0";
+// colori nella tabella
+const sw=[...$("lbCtb").querySelectorAll(".lbcsw")];
+function swatch(){const C={end:col("--cnEnd"),cru:col("--cnCru")};[.5,.72,.8,.85,1].forEach((e,i)=>{sw[i].style.background=mixC(C.end,C.cru,cl((e-.72)/.28)*.75)})}
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!raf)disegna()}).observe(cv);
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{swatch();if(!raf)disegna()});
+document.addEventListener("ao-unita",()=>{if(!raf)disegna()});
+chip();swatch();nuovo();
+}
+</script>
+</section>
 <section class="lbalv" id="lbAlv" aria-labelledby="lbAlvH">
 <style>
 .lbalv .lbabox{border:2px solid var(--red)}
@@ -2151,6 +2481,9 @@ mostra();misura();anima();
     <li>Molino Vigevano 1936, pagine <a href="https://molinovigevano.com/prodotto/verace/" target="_blank" rel="noopener">Verace</a>, <a href="https://molinovigevano.com/prodotto/costiera/" target="_blank" rel="noopener">Costiera</a>, <a href="https://molinovigevano.com/prodotto/pizza-in-teglia/" target="_blank" rel="noopener">Pizza in Teglia</a>, <a href="https://molinovigevano.com/prodotto/oro-fibra-due/" target="_blank" rel="noopener">Oro Fibra Due</a>.</li>
     <li>Molino Vigevano 1936, schede prodotto <a href="https://molinovigevano.com/wp-content/uploads/2026/06/SCHEDA-PRODOTTO_Vesuvio-eng.pdf" target="_blank" rel="noopener">Vesuvio</a>, <a href="https://molinovigevano.com/wp-content/uploads/2026/05/molino-vigevano-SCHEDA-PRODOTTO_OroFibraUno-ita-.pdf" target="_blank" rel="noopener">Oro Fibra Uno</a>, <a href="https://molinovigevano.com/wp-content/uploads/2026/05/SCHEDA-PRODOTTO_Tramonti_DIGITAL_ita.pdf" target="_blank" rel="noopener">Tramonti</a> e pagina <a href="https://molinovigevano.com/prodotto/vera-napoli/" target="_blank" rel="noopener">Vera Napoli</a> (W, P/L, ore di lievitazione).</li>
     <li>Molino Quaglia, <a href="https://www.farinapetra.it/pg23/?bn=farinapetra&amp;ct=card&amp;dfbg=catalogopetra&amp;mt=no&amp;nosh=1&amp;nmm=1&amp;urlplk=alta-cucina&amp;permalink=petra-9&amp;codice=10555" target="_blank" rel="noopener">scheda Petra 9</a>: integrale, proteine 14–15%, assorbimento oltre il 90%, idratazione 60–90%, fino a 16 ore a 20 °C o 48 ore a +4 °C; W e P/L non dichiarati perché le fibre non danno letture significative all'alveografo.</li>
+    <li>DPR 9 febbraio 2001, n. 187, <a href="https://www.normattiva.it/eli/id/2001/05/22/001G0242/CONSOLIDATED" target="_blank" rel="noopener">Regolamento per la revisione della normativa sulla produzione e commercializzazione di sfarinati e paste alimentari</a>, articolo 1 (tipi di farina, ceneri e proteine sulla sostanza secca, umidità massima; integrale ottenuta direttamente dalla macinazione).</li>
+    <li>Dietista Valentina Masi, <a href="https://www.dietistavalentinamasi.com/le-diverse-farine-di-grano-tenero/" target="_blank" rel="noopener">Le diverse farine di grano tenero</a> (abburattamento indicativo: 00 50%, 0 72%, 1 80%, 2 85%, integrale 100%).</li>
+    <li>Molino Moras, abburattamento della farina (esempio di resa: 75% farina, 21% crusca, tritello e cruschello, 4% farinaccio); Mulino Padano e Su Mori, ceneri della farina (incenerimento in muffola a 550 °C, o 900 °C con alcuni metodi).</li>
     <li><a href="https://it.wikipedia.org/wiki/Alveografo_di_Chopin" target="_blank" rel="noopener">Alveografo di Chopin</a>, Wikipedia (prova con 250 g di farina e soluzione salina al 2,5%; P, L, W, G, P/L; W per uso).</li>
     <li>Pizza Italian Academy, <a href="https://www.pizzaitalianacademy.it/detnews.asp?idnews=37" target="_blank" rel="noopener">L'alveografo di Chopin</a> (idratazione circa 50%, 8 minuti di impasto, 5 dischetti, riposo a 25 °C; lettura di P/L e classi di W).</li>
   </ul>
