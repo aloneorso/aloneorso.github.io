@@ -1287,6 +1287,8 @@ setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
 .lbaexp>summary{cursor:pointer;font:700 20px "Barlow Condensed",sans-serif;color:var(--red);min-height:36px}
 .lbaexp h4{margin:14px 0 4px;font:700 18px "Barlow Condensed",sans-serif}
 .lbaexp dl{margin:0}.lbaexp dt{font-weight:700;margin-top:8px}.lbaexp dd{margin:0 0 0 0}
+.lbaform{display:table;margin:8px 0 2px;padding:6px 12px;border-left:4px solid var(--red);background:var(--panel);border-radius:6px;font:700 18px ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;letter-spacing:.01em}
+.lbaf2{margin:2px 0 0;font-size:14px;color:var(--mute)}
 </style>
   <h2 id="lbAlvH">L'alveografo di Chopin: quanto è forte la tua farina</h2>
   <p class="lbsub">È lo strumento da cui vengono il W e il P/L scritti sulle schede delle farine. Qui lo trovi come animazione: scegli una farina, anche una delle tue, guarda gonfiarsi i dischetti di pasta virtuali fino a quando scoppiano e leggi accanto il grafico che ne esce, l'alveogramma.</p>
@@ -1331,11 +1333,19 @@ setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
     <dl>
       <dt>Asse orizzontale</dt><dd>Quanto si allunga la bolla prima di rompersi: più la curva è lunga, più la pasta si estende.</dd>
       <dt>Asse verticale</dt><dd>La pressione dell'aria dentro la bolla: più la curva è alta, più la pasta resiste.</dd>
-      <dt>P, tenacità (mm)</dt><dd>L'altezza massima della curva: quanto la pasta resiste a deformarsi. Una farina con P alto vuole più acqua per arrivare alla giusta consistenza.</dd>
-      <dt>L, estensibilità (mm)</dt><dd>La lunghezza della curva fino alla rottura: quanto la pasta si allunga e trattiene i gas della lievitazione.</dd>
+      <dt>P, tenacità (mm)</dt><dd>L'altezza massima della curva: quanto la pasta resiste a deformarsi. Una farina con P alto vuole più acqua per arrivare alla giusta consistenza.<p class="lbaform">P = altezza massima × 1,1</p><p class="lbaf2">Il fattore 1,1 viene dai primi strumenti, che misuravano la pressione con un manometro ad acqua.</p></dd>
+      <dt>L, estensibilità (mm)</dt><dd>La lunghezza della curva fino alla rottura: quanto la pasta si allunga e trattiene i gas della lievitazione. In realtà è un tempo: la carta (oggi lo schermo) scorre a 5,5 mm al secondo, quindi L misura per quanto tempo la bolla si gonfia prima di rompersi.</dd>
       <dt>P/L, equilibrio</dt><dd>La forma della curva. Sotto 0,40 la farina è estensibile (curva bassa e lunga) e la pasta può essere collosa; tra 0,40 e 0,70 è equilibrata; sopra 0,70 è tenace (curva alta e corta), difficile da lavorare, con pani poco voluminosi e mollica compatta.</dd>
-      <dt>W, forza (10⁻⁴ J)</dt><dd>L'area sotto la curva: l'energia che serve per gonfiare la bolla fino a romperla. È il numero che trovi sul sacco.</dd>
-      <dt>G, indice di rigonfiamento</dt><dd>La radice quadrata del volume d'aria alla rottura: si ricava da L. Per la panificazione l'intervallo migliore è tra 20 e 25.</dd>
+      <dt>W, forza (10⁻⁴ J)</dt><dd>L'area sotto la curva: il lavoro di deformazione, cioè l'energia che serve per gonfiare la bolla fino a romperla. È il numero che trovi sul sacco.<p class="lbaform">W = 6,54 × S</p><p class="lbaf2">S è l'area sotto la curva in cm²; 6,54 è la costante dello strumento che trasforma l'area in decimillesimi di joule (10⁻⁴ J).</p></dd>
+      <dt>G, indice di rigonfiamento</dt><dd>Quanta aria serve per gonfiare la bolla fino a romperla: è la radice quadrata di quel volume, in millilitri. Per la panificazione l'intervallo migliore è tra 20 e 25.<p class="lbaform">G = √V = 2,226 × √L</p><p class="lbaf2">Da dove viene 2,226: l'aria entra a flusso costante e il grafico scorre a velocità fissa, quindi il volume d'aria è proporzionale a L: V ≈ 4,955 × L millilitri. La radice di 4,955 è 2,226, e così G = √(4,955 × L) = 2,226 × √L. Per esempio, a 40 mm di curva sono entrati circa 200 ml d'aria. Alcuni manuali arrotondano la costante a 2,22.</p></dd>
+      <dt>Ie, indice di elasticità (%)</dt><dd>Quanta pressione la pasta tiene ancora dopo il massimo: la pressione a 40 mm di allungamento (circa 200 ml d'aria, per questo si chiama P200) divisa per P. Se la bolla si rompe prima di 40 mm, Ie non si può calcolare.<p class="lbaform">Ie = P200 ÷ P × 100</p></dd>
+    </dl>
+    <h4>Estensibilità ed elasticità non sono la stessa cosa</h4>
+    <dl>
+      <dt>Estensibilità (L, e G che ne deriva)</dt><dd>Quanto la pasta si lascia allungare prima di strapparsi. Una pasta estensibile si stende bene e si allarga; se lo è troppo, cede e non tiene la forma.</dd>
+      <dt>Elasticità (Ie)</dt><dd>Quanto la pasta reagisce allo stiramento e tende a tornare indietro, come un elastico. Una pasta elastica tiene la forma e il gas; se lo è troppo, quando la stendi si ritira.</dd>
+      <dt>Tenacità (P)</dt><dd>Quanta forza serve per cominciare a deformarla. Non è elasticità: una pasta può essere dura da deformare e poi strapparsi subito.</dd>
+      <dt>In pratica</dt><dd>Per la pizza si cerca una pasta che si stenda senza ritirarsi (abbastanza estensibile) ma che tenga le bolle (abbastanza elastica). Il P/L dice l'equilibrio tra tenacità ed estensibilità, l'Ie dice quanto la pasta resiste anche dopo il massimo.</dd>
     </dl>
     <h4>Che cosa dice il W</h4>
     <ul>
@@ -1346,7 +1356,7 @@ setTimeout(()=>{disegna();if(S.wake)wake(true)},600);
       <li>Sopra 310: molto forte, per impasti difficili e lunghe lievitazioni.</li>
     </ul>
     <h4>Come sono calcolati i numeri qui</h4>
-    <p>Le schede dei mulini danno il W e, spesso, il P/L, ma quasi mai P e L. L'animazione li ricava con la regola dell'alveografo: il W è proporzionale all'area sotto la curva (W = 6,54 × area in cm², con un'altezza in mm pari a P diviso 1,1) e G = 2,226 × √L. La forma della curva è un modello semplice: i valori di P, L e G sono quindi indicativi, mentre la media dei 5 dischetti torna sempre al W e al P/L della farina scelta. I 5 dischetti differiscono un poco tra loro, come nella prova vera.</p>
+    <p>Le schede dei mulini danno il W e, spesso, il P/L, ma quasi mai P e L. L'animazione li ricava con la regola dell'alveografo: il W è proporzionale all'area sotto la curva (W = 6,54 × area in cm², con un'altezza in mm pari a P diviso 1,1) e G = 2,226 × √L. La forma della curva è un modello semplice (dopo il massimo la pressione cala più piano nelle farine forti): i valori di P, L, G e Ie sono quindi indicativi, mentre la media dei 5 dischetti torna sempre al W e al P/L della farina scelta. I 5 dischetti differiscono un poco tra loro, come nella prova vera.</p>
     <p class="lbnote">Un limite della prova vera: l'idratazione è fissa, ma le farine non assorbono tutte la stessa acqua, quindi il risultato di una farina molto assorbente va letto con cautela.</p>
   </details>
 <script>
@@ -1359,12 +1369,19 @@ const FT=LF.FT;
 const PLT=[0.55,0.65,0.75,0.9]; // P/L stimato dal tipo quando la scheda non lo dà
 const GEN=new Set(["00d","00","0f","man","t1","t2","int","mia"]);
 const fmt=(x,d)=>(Math.round(x*10**d)/10**d).toLocaleString("it-IT",{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
-/* forma della curva: sale fino al massimo P (in u0), poi scende piano fino alla rottura in L */
-const forma=(u,u0)=>u<=u0?1-Math.pow(1-u/u0,2.2):1-0.5*Math.pow((u-u0)/(1-u0),1.3);
-const area=u0=>{let a=0;const n=200;for(let i=0;i<n;i++)a+=forma((i+.5)/n,u0)/n;return a};
+/* forma della curva: sale fino al massimo P (in u0), poi scende fino alla rottura in L;
+   dopo il massimo la pressione cala prima in fretta e poi più piano, fino a circa il 30% di P alla rottura;
+   t = quanto è lenta la discesa (in frazioni di L): le farine più forti tengono la pressione più a lungo (Ie più alto) */
+const forma=(u,u0,t=.2)=>u<=u0?1-Math.pow(1-u/u0,2.2):1-0.7*(1-Math.exp(-(u-u0)/t))/(1-Math.exp(-(1-u0)/t));
+const area=(u0,t)=>{let a=0;const n=200;for(let i=0;i<n;i++)a+=forma((i+.5)/n,u0,t)/n;return a};
+const picco=L=>Math.min(.45,Math.max(.12,22/L)); // il massimo P arriva verso 22 mm di allungamento
+const lenta=(W,L)=>(8+W/25)/L;                    // discesa: circa 14 mm (W 150) … 24 mm (W 400)
+/* Ie, indice di elasticità: pressione a 40 mm di allungamento (circa 200 ml d'aria, P200) diviso P, in %.
+   Se la bolla si rompe prima di 40 mm l'indice non si può calcolare. */
+const Ie=d=>d.L>=40?100*forma(40/d.L,d.u0,d.t):NaN;
 // dal W e dal P/L: W = 6,54 × area (cm²), altezza in mm = P/1,1 → P·L = W·110/(6,54·A)
-function PL(W,r){let u0=.2,P=0,L=0;for(let k=0;k<6;k++){const A=area(u0),pl=W*110/(6.54*A);P=Math.sqrt(pl*r);L=Math.sqrt(pl/r);u0=Math.min(.45,Math.max(.12,28/L))}return {P,L,u0}}
-const Wda=(P,L,u0)=>6.54*(P/1.1)*L*area(u0)/100;
+function PL(W,r){let u0=.2,t=.2,P=0,L=0;for(let k=0;k<8;k++){const A=area(u0,t),pl=W*110/(6.54*A);P=Math.sqrt(pl*r);L=Math.sqrt(pl/r);u0=picco(L);t=lenta(W,L)}return {P,L,u0,t}}
+const Wda=(P,L,u0,t)=>6.54*(P/1.1)*L*area(u0,t)/100;
 /* numeri pseudocasuali ripetibili per farina: la stessa farina dà sempre gli stessi 5 dischetti */
 function rnd(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
 const centra=a=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return a.map(x=>x-m)};
@@ -1373,8 +1390,8 @@ function prova(k){
   const W=d[1],tipo=d[2]|0,plD=+d[3]||0,r=plD||PLT[tipo];
   const m=PL(W,r),R=rnd(k+"|"+W+"|"+r);
   const dP=centra([0,0,0,0,0].map(()=>R()-.5)),dL=centra([0,0,0,0,0].map(()=>R()-.5));
-  const dischi=dP.map((x,i)=>{const P=m.P*(1+x*.07),L=m.L*(1+dL[i]*.1),u0=Math.min(.45,Math.max(.12,28/L));return {P,L,u0,W:Wda(P,L,u0)}});
-  return {k,nome:d[0],W,r,P:m.P,L:m.L,u0:m.u0,plStima:!plD,gen:GEN.has(k),mia:/^u\d+$/.test(k),wStima:/stima|non dichiarato/.test(d[0]),wRange:/W \d+–\d+/.test(d[0]),dischi};
+  const dischi=dP.map((x,i)=>{const P=m.P*(1+x*.07),L=m.L*(1+dL[i]*.1),u0=picco(L),t=lenta(W,L);return {P,L,u0,t,W:Wda(P,L,u0,t)}});
+  return {k,nome:d[0],W,r,P:m.P,L:m.L,u0:m.u0,t:m.t,plStima:!plD,gen:GEN.has(k),mia:/^u\d+$/.test(k),wStima:/stima|non dichiarato/.test(d[0]),wRange:/W \d+–\d+/.test(d[0]),dischi};
 }
 /* tendine: stesso elenco del calcolatore, con «Le mie farine» */
 let sel="0f",cmp="";
@@ -1407,13 +1424,13 @@ function dischiUI(){
     const t=i<fatti?`rotto a L ${fmt(d.L,0)}`:c?"in prova":"da gonfiare";
     return `<button type="button" class="${c}" data-d="${i}" aria-pressed="${vedi===i}"${i<fatti?"":" disabled"}><i></i>Dischetto ${i+1}<small>${t}</small></button>`}).join("");
 }
-function riga(n,P,L,W,cl){return `<tr class="${cl||""}"><td>${n}</td><td>${fmt(P,0)}</td><td>${fmt(L,0)}</td><td>${fmt(P/L,2)}</td><td>${fmt(W,0)}</td><td>${fmt(2.226*Math.sqrt(L),1)}</td></tr>`}
+function riga(n,d,cl){const e=Ie(d);return `<tr class="${cl||""}"><td>${n}</td><td>${fmt(d.P,0)}</td><td>${fmt(d.L,0)}</td><td>${fmt(d.P/d.L,2)}</td><td>${fmt(d.W,0)}</td><td>${fmt(2.226*Math.sqrt(d.L),1)}</td><td>${isNaN(e)?"–":fmt(e,0)}</td></tr>`}
 function tabella(){
   if(S.f!=="done"){$("lbAt").innerHTML="";return}
-  let h=`<table><thead><tr><th>Dischetto</th><th>P (mm)</th><th>L (mm)</th><th>P/L</th><th>W</th><th>G</th></tr></thead><tbody>`;
-  h+=A.dischi.map((d,i)=>riga(`Dischetto ${i+1}`,d.P,d.L,d.W,vedi===i?"sel":"")).join("");
-  h+=riga("Risultato (media dei 5)",A.P,A.L,A.W,"media");
-  if(B)h+=riga("Confronto (media dei 5)",B.P,B.L,B.W,"cmp");
+  let h=`<table><thead><tr><th>Dischetto</th><th>P (mm)</th><th>L (mm)</th><th>P/L</th><th>W</th><th>G</th><th>Ie (%)</th></tr></thead><tbody>`;
+  h+=A.dischi.map((d,i)=>riga(`Dischetto ${i+1}`,d,vedi===i?"sel":"")).join("");
+  h+=riga("Risultato (media dei 5)",A,"media");
+  if(B)h+=riga("Confronto (media dei 5)",B,"cmp");
   $("lbAt").innerHTML=h+"</tbody></table>";
 }
 function frasi(x){
@@ -1421,6 +1438,8 @@ function frasi(x){
   o.push(W<150?`W ${fmt(W,0)}: farina debole, non adatta alla panificazione.`:W<170?`W ${fmt(W,0)}: forza mediocre, per il metodo diretto, biscotti e grissini.`:W<250?`W ${fmt(W,0)}: forza media, buona anche per le lavorazioni con biga.`:W<=310?`W ${fmt(W,0)}: farina forte, adatta anche al metodo indiretto.`:`W ${fmt(W,0)}: molto forte, per impasti difficili e lunghe lievitazioni.`);
   o.push(r<.4?`P/L ${fmt(r,2)}: farina estensibile, la curva è bassa e lunga; la pasta si allarga e può essere collosa.`:r<=.7?`P/L ${fmt(r,2)}: farina equilibrata tra tenacità ed estensibilità.`:`P/L ${fmt(r,2)}: farina tenace, la curva è alta e corta; pasta più difficile da stendere, mollica più compatta.`);
   o.push(G>=20&&G<=25?`G ${fmt(G,1)}: nell'intervallo migliore per la panificazione (da 20 a 25).`:G<20?`G ${fmt(G,1)}: sotto l'intervallo migliore per la panificazione (da 20 a 25): la bolla si rompe presto.`:`G ${fmt(G,1)}: sopra l'intervallo migliore per la panificazione (da 20 a 25): pasta molto estensibile.`);
+  const e=Ie(x);
+  o.push(isNaN(e)?"Ie: la bolla si rompe prima di 40 mm, quindi l'indice di elasticità non si può calcolare (succede con le farine poco estensibili).":`Ie ${fmt(e,0)}%: a 40 mm di allungamento la pasta tiene ancora il ${fmt(e,0)}% della pressione massima. Più è alto, più la pasta è elastica: reagisce e tende a tornare indietro.`);
   return o;
 }
 function giudizio(){
@@ -1436,7 +1455,7 @@ function stime(){
   if(x.wStima)o.push("Il mulino non dichiara il W di questa farina: qui si usa una stima.");
   else if(x.wRange)o.push("Il mulino dichiara un intervallo di W: qui si usa il valore medio.");
   if(x.plStima)o.push("Il P/L non è sulla scheda: qui è stimato dal tipo di farina (raffinata, tipo 1, tipo 2, integrale).");
-  o.push("P, L e G sono calcolati dal W e dal P/L: sono stime indicative, non misure.");
+  o.push("P, L, G e Ie sono calcolati dal W e dal P/L: sono stime indicative, non misure.");
   if(B&&(B.wStima||B.plStima||B.gen))o.push("Anche per la farina di confronto alcuni valori sono stimati o tipici.");
   $("lbAs").innerHTML=o.map(t=>`<li>${t}</li>`).join("");
 }
@@ -1481,7 +1500,7 @@ function bolla(){
     }
     if(S.f==="disk"){
       // manometro
-      const p=dd.P*forma(Math.min(1,x/dd.L),dd.u0);
+      const p=dd.P*forma(Math.min(1,x/dd.L),dd.u0,dd.t);
       bx.fillStyle=ink;bx.font="600 14px Barlow,sans-serif";bx.textAlign="left";bx.fillText(`Dischetto ${S.i+1}`,8,18);
       bx.fillStyle=mute;bx.font="13px Barlow,sans-serif";bx.fillText(`pressione ${fmt(p,0)} mm`,8,36);
     }else{
@@ -1513,20 +1532,22 @@ function grafico(){
   for(let p=0;p<=Ym;p+=sy){gx.strokeStyle=ln;gx.beginPath();gx.moveTo(Lm,Y(p));gx.lineTo(Lm+pw,Y(p));gx.stroke();gx.fillStyle=mute;gx.textAlign="right";gx.fillText(String(p),Lm-5,Y(p)+4)}
   gx.textAlign="center";gx.fillText("allungamento della bolla, L (mm)",Lm+pw/2,h-4);
   gx.save();gx.translate(11,T+ph/2);gx.rotate(-Math.PI/2);gx.fillText("pressione, P (mm)",0,0);gx.restore();
-  const curva=(d,fino,c,lw,tr,dash)=>{gx.strokeStyle=c;gx.lineWidth=lw;gx.globalAlpha=tr;gx.setLineDash(dash||[]);gx.beginPath();const n=120,xm=Math.min(fino,d.L);for(let i=0;i<=n;i++){const x=xm*i/n,p=d.P*forma(x/d.L,d.u0);i?gx.lineTo(X(x),Y(p)):gx.moveTo(X(x),Y(p))}if(fino>=d.L)gx.lineTo(X(d.L),Y(0));gx.stroke();gx.globalAlpha=1;gx.setLineDash([])};
-  const media={P:A.P,L:A.L,u0:A.u0};
-  if(B)curva({P:B.P,L:B.L,u0:B.u0},1e9,gr,2.5,1,[7,5]);
+  const curva=(d,fino,c,lw,tr,dash)=>{gx.strokeStyle=c;gx.lineWidth=lw;gx.globalAlpha=tr;gx.setLineDash(dash||[]);gx.beginPath();const n=120,xm=Math.min(fino,d.L);for(let i=0;i<=n;i++){const x=xm*i/n,p=d.P*forma(x/d.L,d.u0,d.t);i?gx.lineTo(X(x),Y(p)):gx.moveTo(X(x),Y(p))}if(fino>=d.L)gx.lineTo(X(d.L),Y(0));gx.stroke();gx.globalAlpha=1;gx.setLineDash([])};
+  const media={P:A.P,L:A.L,u0:A.u0,t:A.t};
+  if(B)curva({P:B.P,L:B.L,u0:B.u0,t:B.t},1e9,gr,2.5,1,[7,5]);
   const fatti=S.f==="done"?5:S.f==="disk"||S.f==="pop"?S.i+(S.f==="pop"?1:0):0;
   for(let i=0;i<fatti;i++)curva(A.dischi[i],1e9,rd,vedi===i?3:1.2,vedi===i?1:.45);
-  if(S.f==="disk"){const d=A.dischi[S.i];curva(d,S.x,rd,3,1);const p=d.P*forma(Math.min(1,S.x/d.L),d.u0);gx.fillStyle=rd;gx.beginPath();gx.arc(X(S.x),Y(p),4,0,Math.PI*2);gx.fill()}
+  if(S.f==="disk"){const d=A.dischi[S.i];curva(d,S.x,rd,3,1);const p=d.P*forma(Math.min(1,S.x/d.L),d.u0,d.t);gx.fillStyle=rd;gx.beginPath();gx.arc(X(S.x),Y(p),4,0,Math.PI*2);gx.fill()}
   if(S.f==="done"&&vedi<0){
     // risultato: area W, P e L
-    gx.fillStyle=rd;gx.globalAlpha=.13;gx.beginPath();gx.moveTo(X(0),Y(0));for(let i=0;i<=120;i++){const x=media.L*i/120;gx.lineTo(X(x),Y(media.P*forma(x/media.L,media.u0)))}gx.lineTo(X(media.L),Y(0));gx.closePath();gx.fill();gx.globalAlpha=1;
+    gx.fillStyle=rd;gx.globalAlpha=.13;gx.beginPath();gx.moveTo(X(0),Y(0));for(let i=0;i<=120;i++){const x=media.L*i/120;gx.lineTo(X(x),Y(media.P*forma(x/media.L,media.u0,media.t)))}gx.lineTo(X(media.L),Y(0));gx.closePath();gx.fill();gx.globalAlpha=1;
     curva(media,1e9,rd,3.2,1);
     gx.strokeStyle=ink;gx.lineWidth=1;gx.setLineDash([4,4]);gx.beginPath();gx.moveTo(Lm,Y(media.P));gx.lineTo(X(media.u0*media.L),Y(media.P));gx.stroke();gx.setLineDash([]);
     gx.fillStyle=ink;gx.font="700 14px Barlow,sans-serif";gx.textAlign="left";gx.fillText("P",X(media.u0*media.L)+6,Y(media.P)-4);
     gx.textAlign="right";gx.fillText("L",X(media.L)-5,Y(0)-6);
     gx.fillText("W = area",X(media.L*.45),Y(media.P*.35));
+    if(media.L>=40){const p2=media.P*forma(40/media.L,media.u0,media.t);gx.strokeStyle=ink;gx.lineWidth=1;gx.setLineDash([2,3]);gx.beginPath();gx.moveTo(X(40),Y(0));gx.lineTo(X(40),Y(p2));gx.stroke();gx.setLineDash([]);
+      gx.fillStyle=ink;gx.beginPath();gx.arc(X(40),Y(p2),3.5,0,Math.PI*2);gx.fill();gx.font="600 12px Barlow,sans-serif";gx.textAlign="left";gx.fillText("P200 (40 mm)",X(40)+5,Y(p2)-6)}
   }
   if(B){gx.fillStyle=gr;gx.font="600 12px Barlow,sans-serif";gx.textAlign="right";gx.fillText("- - confronto",Lm+pw-2,T+12)}
   if(S.f==="idle"){gx.fillStyle=mute;gx.font="600 14px Barlow,sans-serif";gx.textAlign="center";gx.fillText("Premi Avvia la prova",Lm+pw/2,T+ph/2)}
