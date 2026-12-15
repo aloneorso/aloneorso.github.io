@@ -414,7 +414,7 @@
 .ao-btn{all:unset;box-sizing:border-box;cursor:pointer;color:#f1f4f7;font:600 15px Barlow,system-ui,sans-serif;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;margin-left:auto;border-bottom:3px solid transparent}
 .ao-btn:hover{color:#39ff88}.ao-btn:focus-visible{outline:3px solid #39ff88;outline-offset:-3px}
 .ao-btn.ao-float{position:fixed;right:10px;bottom:10px;z-index:99998;margin:0;background:#0b0f14;border-radius:999px;min-height:40px;border:0}
-.ao-pan{position:fixed;z-index:99999;left:10px;top:56px;width:min(320px,calc(100vw - 20px));box-sizing:border-box;padding:16px;border-radius:12px;background:#0b0f14;color:#f1f4f7;border:1px solid #2b333d;box-shadow:0 10px 30px #0008;font:15px/1.4 Barlow,system-ui,sans-serif}
+.ao-pan{position:fixed;z-index:99999;left:10px;top:56px;width:min(320px,calc(100vw - 20px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:16px;border-radius:12px;background:#0b0f14;color:#f1f4f7;border:1px solid #2b333d;box-shadow:0 10px 30px #0008;font:15px/1.4 Barlow,system-ui,sans-serif}
 .ao-pan[hidden]{display:none}
 .ao-pan h2{margin:0 0 10px;font-size:18px}
 .ao-pan fieldset{border:0;margin:0 0 12px;padding:0}
@@ -546,6 +546,7 @@
     const sc = pan && !pan.hidden;
     pan.setAttribute("aria-label", ui("imp"));
     pan.innerHTML = `<button type="button" class="ao-x" aria-label="${ui("chiudi")}">×</button><h2>${ui("imp")}</h2>
+${INST.si() ? `<fieldset class="ao-inst"><legend>${ui("app")}</legend>${INST.html()}</fieldset><fieldset class="ao-condf">${INST.condividi()}</fieldset>` : ""}
 <fieldset class="ao-lin"><legend>${ui("lingua")}</legend>
 ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio" name="ao-g" value="${k}"> ${bandiera(k)} ${v.nome}</label>`).join("\n")}
 <small>${ui("linguaS")}</small></fieldset>
@@ -563,7 +564,6 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
 <fieldset><legend>${ui("luogo")}</legend>
 <label><input type="checkbox" name="ao-l"> ${ui("luogoL")}</label>
 <small>${ui("luogoS")}</small></fieldset>
-${INST.si() ? `<fieldset class="ao-inst"><legend>${ui("app")}</legend>${INST.html()}</fieldset><fieldset class="ao-condf">${INST.condividi()}</fieldset>` : ""}
 <small>${ui("nota")}</small>`;
     pan.querySelector(`[name=ao-g][value=${imp.lingua}]`).checked = true;
     pan.querySelector(`[name=ao-s][value=${imp.s}]`).checked = true;
