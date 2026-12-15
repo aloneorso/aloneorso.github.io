@@ -167,9 +167,9 @@
   const NM = "\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?";
   const numM = s => /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) ? parseFloat(s.replace(/\./g, "").replace(",", ".")) : num(s);
   const cifre = (v, dec) => { const s = virgola(v, dec); return lingua() === "en" ? s.replace(",", ".") : s; };
-  // grammi: sotto 2 libbre in once (2 decimali sotto l'oncia), sopra in libbre
+  // grammi: sotto 2 libbre in once (2 decimali sotto l'oncia, 3 sotto il decimo: le dosi di lievito), sopra in libbre
   const unitaPeso = g => g / G_OZ >= 32 ? "lb" : "oz";
-  const inPeso = (g, u) => u === "lb" ? cifre(g / G_OZ / 16, 2) : cifre(g / G_OZ, g / G_OZ < 1 ? 2 : 1);
+  const inPeso = (g, u) => u === "lb" ? cifre(g / G_OZ / 16, 2) : cifre(g / G_OZ, g / G_OZ < .1 ? 3 : g / G_OZ < 1 ? 2 : 1);
   // tazze arrotondate al quarto: 1 ½, ¾
   const FR = ["", "¼", "½", "¾"];
   const tazze = ml => { const q = Math.round(ml / ML_CUP * 4); if (!q) return ""; const i = Math.floor(q / 4), f = FR[q % 4]; return (i ? i + (f ? " " + f : "") : f) + (q === 4 ? (lingua() === "en" ? " cup" : " tazza") : (lingua() === "en" ? " cups" : " tazze")); };
@@ -290,7 +290,7 @@
   }
   const CONV = {
     C: { a: c => Math.round(aF(c) * 10) / 10, da: f => Math.round(aC(f) * 10) / 10, on: () => imp.t === "F" },
-    g: { a: g => Math.round(g / G_OZ * 100) / 100, da: o => Math.round(o * G_OZ * 10) / 10, on: () => imperiale() }
+    g: { a: g => { const o = g / G_OZ, k = o < .1 ? 1000 : 100; return Math.round(o * k) / k; }, da: o => Math.round(o * G_OZ * 10) / 10, on: () => imperiale() }
   };
   function unitaCampo(inp) {
     const t = testoEtichetta(inp);
