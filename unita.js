@@ -73,10 +73,7 @@
       instAltro: "Dal menu del browser scegli «Installa app» o «Aggiungi a schermata Home».",
       sez: "Sezioni", sezAria: "Sezioni della pagina: vai subito a una sezione, apri o chiudi tutto", apriTutto: "Apri tutto", chiudiTutto: "Chiudi tutto",
       sezApri: "Apri la sezione", sezChiudi: "Chiudi la sezione", sezS: "Tocca un titolo per andarci. Le sezioni chiuse restano chiuse anche la prossima volta.",
-      cond: "Passalo a qualcuno", condS: "Chi riceve il link apre il sito e lo installa da qui, con il pulsante «Installa l'app».",
-      condBtn: "Condividi", mail: "Invia per email", copia: "Copia link", copiato: "Link copiato",
-      mailOgg: "alone.orso · Gusto e tridimensionalità",
-      mailTesto: "Ciao! Ti passo alone.orso, il sito-app sul gusto in tre dimensioni, il laboratorio degli impasti e le tabelle degli alimenti. Si apre dal browser e, se vuoi, lo installi come app (anche su Windows) con il pulsante «Installa l'app» nelle impostazioni ⚙. Funziona anche senza internet:"
+      su: "Torna in alto", suAria: "Torna all'inizio della pagina", szAtt: "strumento"
     },
     en: {
       sis: "Measurement system", met: "Metric", metS: "g, kg, ml, l, °C", ing: "Imperial (US)", ingS: "oz, lb, fl oz, cups, °F",
@@ -102,10 +99,7 @@
       instAltro: "From the browser menu choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.",
       sez: "Sections", sezAria: "Page sections: jump straight to a section, open or close them all", apriTutto: "Open all", chiudiTutto: "Close all",
       sezApri: "Open the section", sezChiudi: "Close the section", sezS: "Tap a title to go there. Closed sections stay closed next time too.",
-      cond: "Pass it on", condS: "Whoever gets the link opens the site and installs it from here, with the \u201cInstall the app\u201d button.",
-      condBtn: "Share", mail: "Send by email", copia: "Copy link", copiato: "Link copied",
-      mailOgg: "alone.orso · Taste in three dimensions",
-      mailTesto: "Hi! Here's alone.orso, the web app about taste in three dimensions, with a dough lab and food tables. It opens in the browser and, if you like, you can install it as an app (Windows too) with the \u201cInstall the app\u201d button in the ⚙ settings. It works without internet too:"
+      su: "Back to top", suAria: "Back to the top of the page", szAtt: "tool"
     }
   };
   const ui = k => (UI[imp.lingua] || UI.it)[k] ?? UI.it[k];
@@ -447,10 +441,6 @@
 .ao-pan .ao-instb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:#39ff88;color:#0b0f14;font-weight:600;margin:2px 0 6px}
 .ao-pan .ao-instb:focus-visible{outline:3px solid #f1f4f7;outline-offset:2px}
 .ao-pan .ao-inst p{margin:0 0 6px;font-size:14px}
-.ao-pan .ao-cond{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
-.ao-pan .ao-cond button,.ao-pan .ao-cond a{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #39ff88;color:#f1f4f7;font-size:14px}
-.ao-pan .ao-cond button:hover,.ao-pan .ao-cond a:hover{background:#39ff8822}
-.ao-pan .ao-cond button:focus-visible,.ao-pan .ao-cond a:focus-visible{outline:3px solid #39ff88;outline-offset:2px}
 .ao-sz-x{display:none!important}
 .ao-sz-t{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;width:34px;height:34px;margin-left:8px;vertical-align:middle;border-radius:50%;border:2px solid currentColor;font:700 16px/1 system-ui,sans-serif;opacity:.75;transition:transform .2s}
 .ao-sz-t:hover{opacity:1}.ao-sz-t:focus-visible{outline:3px solid #39ff88;outline-offset:2px}
@@ -475,7 +465,13 @@
 .ao-szl .ao-chiusa{opacity:.6}
 .ao-szp small{display:block;opacity:.7;font-size:13px;margin-top:8px}
 @media (max-width:600px){.ao-sztab{top:auto;bottom:70px;padding:12px 6px;font-size:14px}}
-@media print{.ao-btn,.ao-pan,.ao-sztab,.ao-szp,.ao-sz-t{display:none!important}.ao-sz-x{display:revert!important}}`;
+.ao-szl .ao-att{flex:none;margin-left:auto;align-self:center;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#39ff88;border:1px solid #39ff88;border-radius:999px;padding:1px 7px}
+.ao-su{display:flex;justify-content:center;padding:18px 16px 26px;border-top:1px solid var(--line,#8885);background:var(--bg,transparent)}
+.ao-su[hidden]{display:none}
+.ao-su button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line,#8888);color:var(--ink,inherit);font:600 15px Barlow,system-ui,sans-serif}
+.ao-su button:hover{border-color:var(--red,#39ff88);color:var(--red,inherit)}
+.ao-su button:focus-visible{outline:3px solid var(--red,#39ff88);outline-offset:2px}
+@media print{.ao-btn,.ao-pan,.ao-sztab,.ao-szp,.ao-sz-t,.ao-su{display:none!important}.ao-sz-x{display:revert!important}}`;
 
   let btn, pan, insBtn;
   function etichettaIns() {
@@ -505,17 +501,6 @@
     const html = () => app() ? `<p>${ui("instGia")}</p>`
       : fatto ? `<p>${ui("instFatto")}</p>`
       : `${evento ? `<button type="button" class="ao-instb"><span aria-hidden="true">⬇</span> ${ui("inst")}</button>` : ""}<p>${ui("instS")}</p>${evento ? "" : `<small>${consiglio()}</small>`}`;
-    // condividere il sito: sempre l'indirizzo pubblico della home, mai la pagina in cui si è
-    const SITO = "https://aloneorso.github.io/";
-    const condividi = () => `<legend>${ui("cond")}</legend><div class="ao-cond">${navigator.share ? `<button type="button" data-ao="sh">↗ ${ui("condBtn")}</button>` : ""}<a data-ao="ml" href="mailto:?subject=${encodeURIComponent(ui("mailOgg"))}&amp;body=${encodeURIComponent(ui("mailTesto") + "\n" + SITO)}">✉ ${ui("mail")}</a><button type="button" data-ao="cp">🔗 ${ui("copia")}</button></div><small>${ui("condS")}</small>`;
-    const collegaCond = f => {
-      f.querySelector('[data-ao="sh"]')?.addEventListener("click", () => navigator.share({ title: ui("mailOgg"), text: ui("mailTesto"), url: SITO }).catch(() => {}));
-      const cp = f.querySelector('[data-ao="cp"]');
-      cp?.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(SITO); } catch { const t = document.createElement("textarea"); t.value = SITO; document.body.append(t); t.select(); try { document.execCommand("copy"); } catch {} t.remove(); }
-        cp.textContent = "✓ " + ui("copiato"); setTimeout(() => { if (cp.isConnected) cp.textContent = "🔗 " + ui("copia"); }, 2000);
-      });
-    };
     const ridisegna = () => {
       if (insBtn) insBtn.hidden = !pronto();
       if (pan) { const f = pan.querySelector(".ao-inst"); if (f) { f.innerHTML = `<legend>${ui("app")}</legend>${html()}`; f.querySelector(".ao-instb")?.addEventListener("click", installa); } }
@@ -528,7 +513,7 @@
     }
     addEventListener("beforeinstallprompt", e => { e.preventDefault(); evento = e; ridisegna(); });
     addEventListener("appinstalled", () => { fatto = true; evento = null; ridisegna(); });
-    return { si, pronto, html, installa, condividi, collegaCond };
+    return { si, pronto, html, installa };
   })();
 
   function etichetta() {
@@ -546,7 +531,7 @@
     const sc = pan && !pan.hidden;
     pan.setAttribute("aria-label", ui("imp"));
     pan.innerHTML = `<button type="button" class="ao-x" aria-label="${ui("chiudi")}">×</button><h2>${ui("imp")}</h2>
-${INST.si() ? `<fieldset class="ao-inst"><legend>${ui("app")}</legend>${INST.html()}</fieldset><fieldset class="ao-condf">${INST.condividi()}</fieldset>` : ""}
+${INST.si() ? `<fieldset class="ao-inst"><legend>${ui("app")}</legend>${INST.html()}</fieldset>` : ""}
 <fieldset class="ao-lin"><legend>${ui("lingua")}</legend>
 ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio" name="ao-g" value="${k}"> ${bandiera(k)} ${v.nome}</label>`).join("\n")}
 <small>${ui("linguaS")}</small></fieldset>
@@ -573,7 +558,6 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
     if (!("geolocation" in navigator)) pan.querySelector("[name=ao-l]").closest("fieldset").hidden = true;
     pan.querySelector(".ao-x").addEventListener("click", () => { apriPan(false); btn.focus(); });
     pan.querySelector(".ao-instb")?.addEventListener("click", INST.installa);
-    const cf = pan.querySelector(".ao-condf"); if (cf) INST.collegaCond(cf);
     if (sc) pan.querySelector("[name=ao-g]:checked").focus({ preventScroll: true });
   }
   let apriPan = () => {};
@@ -712,7 +696,7 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
   (function batti() { segna(); setTimeout(batti, 1000 - Date.now() % 1000 + 5); })();
 
   function aggiorna() {
-    etichetta(); segna(); sezEtichette();
+    etichetta(); segna(); sezEtichette(); suEtichetta();
     albero(document.body); titolo();
     copie.forEach((k, inp) => applicaCampo(inp));
     campiData.forEach((k, inp) => scriviData(inp, true));
@@ -783,7 +767,10 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
       b.type = "button"; b.dataset.i = i; if (z === qui) { b.classList.add("ao-qui"); b.setAttribute("aria-current", "true"); }
       seg.textContent = z.chiusa ? "▸" : "▾"; seg.setAttribute("aria-hidden", "true");
       t.textContent = sezTitolo(z); if (z.chiusa) t.className = "ao-chiusa";
-      b.append(seg, t); li.append(b); ul.append(li);
+      b.append(seg, t);
+      // nel Laboratorio le sezioni con strumenti da usare (data-ao-att) hanno un'etichetta, le teoriche no
+      if (z.s.hasAttribute("data-ao-att")) { const k = document.createElement("span"); k.className = "ao-att"; k.textContent = ui("szAtt"); b.append(k); }
+      li.append(b); ul.append(li);
     });
     sezPan.querySelector(".ao-x").addEventListener("click", () => { sezApriPan(false); sezTab.focus(); });
   }
@@ -843,10 +830,34 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
     document.addEventListener("input", e => { if (sezNome === "glossario" && e.target.matches && e.target.matches("input") && e.target.value) sezioni.forEach(z => z.chiusa && sezImposta(z, false, false)); });
   }
 
+  /* «Torna in alto» in fondo a ogni pagina (solo se la pagina è più lunga dello schermo). */
+  let suBox;
+  function suEtichetta() {
+    if (!suBox) return;
+    const b = suBox.firstChild;
+    b.innerHTML = `<span aria-hidden="true">↑</span> ${ui("su")}`; b.setAttribute("aria-label", ui("suAria"));
+  }
+  function suAvvia() {
+    if (fuoriLingua || suBox) return;
+    suBox = document.createElement("div");
+    suBox.className = "ao-su"; suBox.setAttribute("data-no-unita", "");
+    const b = document.createElement("button"); b.type = "button"; suBox.append(b);
+    document.body.append(suBox);
+    suEtichetta();
+    b.addEventListener("click", () => {
+      // il fuoco torna in cima (così chi usa la tastiera ricomincia dall'inizio), poi si scorre
+      document.querySelector(".nav a, nav a, a[href], button")?.focus({ preventScroll: true });
+      scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+    const misura = () => { suBox.hidden = document.documentElement.scrollHeight - suBox.offsetHeight < innerHeight * 1.3; };
+    misura(); addEventListener("resize", misura); addEventListener("load", misura);
+    if ("ResizeObserver" in window) new ResizeObserver(misura).observe(document.body);
+  }
+
   function avvia() {
     if (!document.body) return;
     document.documentElement.lang = lingua();
-    interfaccia(); orologio(); sezAvvia();
+    interfaccia(); orologio(); sezAvvia(); suAvvia();
     const via = () => {
       mancanti.clear(); // quelli segnati prima che arrivassero i dizionari non contano
       albero(document.body); titolo();

@@ -877,6 +877,8 @@ aoLinguaAggiungi("en", {
       ": integrale, proteine 14–15%, assorbimento oltre il 90%, idratazione 60–90%, fino a 16 ore a 20 °C o 48 ore a +4 °C; W e P/L non dichiarati perché le fibre non danno letture significative all'alveografo.": ": wholemeal, protein 14–15%, absorption over 90%, hydration 60–90%, up to 16 hours at 20 °C or 48 hours at +4 °C; W and P/L not declared because the fibres don't give meaningful alveograph readings.",
       "Tempi e temperature sono indicazioni medie: farina, acqua, stagione e il tuo barattolo cambiano i risultati. Il diario serve proprio a imparare come si comporta il tuo.": "Times and temperatures are average guidelines: flour, water, season and your jar change the results. The diary is there precisely to learn how yours behaves.",
       "Sezioni del Laboratorio": "Laboratory sections",
+      "Teoria: da leggere": "Theory: to read",
+      "Strumenti: da usare, con calcoli e prove": "Tools: to use, with calculations and tests",
       "Tipi di farina (valori tipici)": "Flour types (typical values)",
       "per esempio 0,55": "for example 0.55",
       "Lievito naturale": "Natural leaven",
