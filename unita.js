@@ -505,7 +505,11 @@
 
   function etichetta() {
     etichettaIns();
-    btn.innerHTML = `⚙ ${bandiera(imp.lingua)} °${imp.t}${imp.s === "i" ? " oz" : ""}`;
+    // costruita con nodi, non con innerHTML: i valori vengono dal localStorage
+    const img = document.createElement("img");
+    img.className = "ao-flag"; img.alt = ""; img.width = 24; img.height = 16;
+    img.src = (LINGUE[imp.lingua] || LINGUE.it).bandiera;
+    btn.replaceChildren("⚙ ", img, ` °${imp.t === "F" ? "F" : "C"}${imp.s === "i" ? " oz" : ""}`);
     btn.title = `${ui("imp")}: ${LINGUE[imp.lingua].nome}, ${ui(imp.s === "i" ? "ing" : "met")}, °${imp.t}, ${ui("fmt")[imp.d]}`;
     btn.setAttribute("aria-label", ui("btnAria"));
   }
