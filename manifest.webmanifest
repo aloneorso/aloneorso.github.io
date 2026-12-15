@@ -6,20 +6,118 @@
   "id": "/",
   "start_url": "/",
   "scope": "/",
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#0b0f14",
   "theme_color": "#1d3f6e",
-  "categories": ["food", "education", "lifestyle"],
+  "categories": [
+    "food",
+    "education",
+    "lifestyle"
+  ],
   "icons": [
-    {"src": "/icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/icone/icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    {"src": "/icone/icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {
+      "src": "/icone/icona-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone/icona-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone/icona-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icone/icona-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icone/icona.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
-    {"name": "Ricettario", "url": "/ricettario/", "icons": [{"src": "/icone/icona-192.png", "sizes": "192x192"}]},
-    {"name": "Tabelle merceologiche", "short_name": "Tabelle", "url": "/tabelle/", "icons": [{"src": "/icone/icona-192.png", "sizes": "192x192"}]},
-    {"name": "Laboratorio", "url": "/laboratorio/", "icons": [{"src": "/icone/icona-192.png", "sizes": "192x192"}]}
+    {
+      "name": "Ricettario",
+      "url": "/ricettario/",
+      "icons": [
+        {
+          "src": "/icone/icona-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tabelle merceologiche",
+      "short_name": "Tabelle",
+      "url": "/tabelle/",
+      "icons": [
+        {
+          "src": "/icone/icona-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Laboratorio",
+      "url": "/laboratorio/",
+      "icons": [
+        {
+          "src": "/icone/icona-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/icone/schermate/larga-home.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "La home: teoria del gusto e le pagine del sito"
+    },
+    {
+      "src": "/icone/schermate/larga-laboratorio.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Il Laboratorio: lieviti, prefermenti e calcolatore di impasti"
+    },
+    {
+      "src": "/icone/schermate/stretta-home.webp",
+      "sizes": "412x915",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "La home sul telefono"
+    },
+    {
+      "src": "/icone/schermate/stretta-pizzamaker.webp",
+      "sizes": "412x915",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Il minigioco Pizza maker"
+    }
   ]
 }

@@ -30,7 +30,13 @@
   const CHIAVE = "aloneorso-unita-v1";
   const FORMATI = { gma: "gg/mm/aaaa", mga: "mm/gg/aaaa", agm: "aaaa-mm-gg" };
   // lingue del sito: per aggiungerne una, una voce qui, una in UI e la cartella lingua/<codice>/
-  const LINGUE = { it: { nome: "Italiano", bandiera: "🇮🇹" }, en: { nome: "English", bandiera: "🇬🇧" } };
+  // le bandiere sono piccoli disegni SVG, non emoji: su Windows gli emoji bandiera non si vedono (diventano "IT", "GB")
+  const svgBand = s => "data:image/svg+xml," + encodeURIComponent(s);
+  const LINGUE = {
+    it: { nome: "Italiano", bandiera: svgBand('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><path fill="#009246" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ce2b37" d="M2 0h1v2H2z"/></svg>') },
+    en: { nome: "English", bandiera: svgBand('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30"><clipPath id="s"><path d="M0 0v30h60V0z"/></clipPath><clipPath id="t"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#s)"><path d="M0 0v30h60V0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#t)" stroke="#c8102e" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/></g></svg>') }
+  };
+  const bandiera = k => `<img class="ao-flag" src="${LINGUE[k].bandiera}" alt="" width="24" height="16">`;
   let imp = { t: "C", d: "gma", l: false, lingua: "it", s: "m" };
   try { Object.assign(imp, JSON.parse(localStorage.getItem(CHIAVE) || "{}")); } catch {}
   if (imp.t !== "F") imp.t = "C";
@@ -54,7 +60,21 @@
       linguaS: "Le ricette e i testi che scrivi tu restano come li hai scritti.",
       btnAria: "Impostazioni: lingua, sistema di misura, gradi e formato delle date",
       mostra: "📍 mostra luogo", nonTrovato: "📍 luogo non trovato", nonPermessa: "📍 posizione non permessa", nonDisp: "📍 posizione non disponibile",
-      fmt: { gma: "gg/mm/aaaa", mga: "mm/gg/aaaa", agm: "aaaa-mm-gg" }
+      fmt: { gma: "gg/mm/aaaa", mga: "mm/gg/aaaa", agm: "aaaa-mm-gg" },
+      app: "App", inst: "Installa l'app", instBreve: "App", instAria: "Installa il sito come app su questo dispositivo",
+      instS: "Si apre in una finestra sua, con l'icona nel menu Start o nella schermata Home, e funziona anche senza internet. Nessun programma da scaricare.",
+      instGia: "Stai usando l'app installata. Funziona anche senza internet.",
+      instFatto: "App installata. Su Windows la trovi nel menu Start (e puoi aggiungerla alla barra delle applicazioni).",
+      instIos: "Su iPhone e iPad: tocca Condividi (il quadrato con la freccia) e poi «Aggiungi alla schermata Home».",
+      instMac: "Su Safari per Mac: menu File → «Aggiungi al Dock».",
+      instFf: "Firefox non installa i siti come app su tutti i sistemi: apri questo sito con Microsoft Edge o Google Chrome e usa il pulsante qui sopra.",
+      instEdge: "In Microsoft Edge: menu ··· → App → «Installa questo sito come app» (oppure l'icona ⊕ nella barra degli indirizzi). Se c'è già, la trovi nel menu Start.",
+      instChrome: "In Google Chrome: l'icona di installazione nella barra degli indirizzi, oppure menu ⋮ → «Trasmetti, salva e condividi» → «Installa pagina come app». Se c'è già, la trovi nel menu Start.",
+      instAltro: "Dal menu del browser scegli «Installa app» o «Aggiungi a schermata Home».",
+      cond: "Passalo a qualcuno", condS: "Chi riceve il link apre il sito e lo installa da qui, con il pulsante «Installa l'app».",
+      condBtn: "Condividi", mail: "Invia per email", copia: "Copia link", copiato: "Link copiato",
+      mailOgg: "alone.orso · Gusto e tridimensionalità",
+      mailTesto: "Ciao! Ti passo alone.orso, il sito-app sul gusto in tre dimensioni, il laboratorio degli impasti e le tabelle degli alimenti. Si apre dal browser e, se vuoi, lo installi come app (anche su Windows) con il pulsante «Installa l'app» nelle impostazioni ⚙. Funziona anche senza internet:"
     },
     en: {
       sis: "Measurement system", met: "Metric", metS: "g, kg, ml, l, °C", ing: "Imperial (US)", ingS: "oz, lb, fl oz, cups, °F",
@@ -67,7 +87,21 @@
       linguaS: "Recipes and texts you write yourself stay as you wrote them.",
       btnAria: "Settings: language, measurement system, degrees and date format",
       mostra: "📍 show location", nonTrovato: "📍 location not found", nonPermessa: "📍 location not allowed", nonDisp: "📍 location unavailable",
-      fmt: { gma: "dd/mm/yyyy", mga: "mm/dd/yyyy", agm: "yyyy-mm-dd" }
+      fmt: { gma: "dd/mm/yyyy", mga: "mm/dd/yyyy", agm: "yyyy-mm-dd" },
+      app: "App", inst: "Install the app", instBreve: "App", instAria: "Install the site as an app on this device",
+      instS: "It opens in its own window, with an icon in the Start menu or on the Home screen, and works without internet too. No program to download.",
+      instGia: "You're using the installed app. It works without internet too.",
+      instFatto: "App installed. On Windows you'll find it in the Start menu (and you can pin it to the taskbar).",
+      instIos: "On iPhone and iPad: tap Share (the square with the arrow), then \u201cAdd to Home Screen\u201d.",
+      instMac: "In Safari on Mac: File menu → \u201cAdd to Dock\u201d.",
+      instFf: "Firefox can't install sites as apps on every system: open this site in Microsoft Edge or Google Chrome and use the button above.",
+      instEdge: "In Microsoft Edge: ··· menu → Apps → \u201cInstall this site as an app\u201d (or the ⊕ icon in the address bar). If it's already installed, you'll find it in the Start menu.",
+      instChrome: "In Google Chrome: the install icon in the address bar, or ⋮ menu → \u201cCast, save and share\u201d → \u201cInstall page as app\u201d. If it's already installed, you'll find it in the Start menu.",
+      instAltro: "From the browser menu choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.",
+      cond: "Pass it on", condS: "Whoever gets the link opens the site and installs it from here, with the \u201cInstall the app\u201d button.",
+      condBtn: "Share", mail: "Send by email", copia: "Copy link", copiato: "Link copied",
+      mailOgg: "alone.orso · Taste in three dimensions",
+      mailTesto: "Hi! Here's alone.orso, the web app about taste in three dimensions, with a dough lab and food tables. It opens in the browser and, if you like, you can install it as an app (Windows too) with the \u201cInstall the app\u201d button in the ⚙ settings. It works without internet too:"
     }
   };
   const ui = k => (UI[imp.lingua] || UI.it)[k] ?? UI.it[k];
@@ -381,7 +415,7 @@
 .ao-pan h2{margin:0 0 10px;font-size:18px}
 .ao-pan fieldset{border:0;margin:0 0 12px;padding:0}
 .ao-pan legend{font-weight:600;padding:0;margin-bottom:6px}
-.ao-pan .ao-flag{font-size:20px;line-height:1}
+.ao-flag{width:24px;height:16px;display:inline-block;vertical-align:middle;border-radius:2px;box-shadow:0 0 0 1px #fff3;flex:none}
 .ao-pan label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
 .ao-pan input{accent-color:#39ff88;width:18px;height:18px;margin:0}
 .ao-pan small{display:block;opacity:.7;font-size:13px}
@@ -400,11 +434,82 @@
 .ao-dove{text-align:center;color:#f1f4f7;font:500 13px/1.2 Barlow,system-ui,sans-serif;opacity:.9;min-height:1.2em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ao-dovebtn{all:unset;cursor:pointer;color:#f1f4f7;opacity:.75;font:inherit;text-decoration:underline;text-underline-offset:2px}
 .ao-dovebtn:hover{opacity:1;color:#39ff88}.ao-dovebtn:focus-visible{outline:2px solid #39ff88;outline-offset:2px}
+.ao-ins{margin-left:auto;color:#0b0f14;background:#39ff88;border-radius:999px;min-height:34px;align-self:center;padding:0 14px;border:0}
+.ao-ins:hover{color:#0b0f14;background:#7dffb0}
+.ao-ins + .ao-btn{margin-left:0}
+.ao-btn.ao-float.ao-ins{right:auto;left:10px}
+@media (max-width:560px){.ao-ins .ao-l{display:none}}
+@media (min-width:561px){.ao-ins .ao-s{display:none}}
+.ao-pan .ao-instb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:#39ff88;color:#0b0f14;font-weight:600;margin:2px 0 6px}
+.ao-pan .ao-instb:focus-visible{outline:3px solid #f1f4f7;outline-offset:2px}
+.ao-pan .ao-inst p{margin:0 0 6px;font-size:14px}
+.ao-pan .ao-cond{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.ao-pan .ao-cond button,.ao-pan .ao-cond a{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #39ff88;color:#f1f4f7;font-size:14px}
+.ao-pan .ao-cond button:hover,.ao-pan .ao-cond a:hover{background:#39ff8822}
+.ao-pan .ao-cond button:focus-visible,.ao-pan .ao-cond a:focus-visible{outline:3px solid #39ff88;outline-offset:2px}
 @media print{.ao-btn,.ao-pan{display:none!important}}`;
 
-  let btn, pan;
+  let btn, pan, insBtn;
+  function etichettaIns() {
+    if (!insBtn) return;
+    insBtn.innerHTML = `<span aria-hidden="true">⬇</span> <span class="ao-l">${ui("inst")}</span><span class="ao-s">${ui("instBreve")}</span>`;
+    insBtn.title = ui("instS"); insBtn.setAttribute("aria-label", ui("instAria"));
+  }
+
+  /* ---------- installare il sito come app (Windows, Android, Mac, iPhone) ----------
+     Chrome e Edge mandano "beforeinstallprompt" quando il sito si può installare: allora compare il pulsante
+     "Installa l'app" nella barra e nel riquadro ⚙. Dove l'evento non c'è (Safari, Firefox, app già installata)
+     il riquadro ⚙ spiega come fare a mano. Nella versione offline in un file solo (niente manifest) non compare nulla. */
+  const INST = (() => {
+    let evento = null, fatto = false;
+    const app = () => matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)").matches || navigator.standalone === true;
+    const si = () => /^https?:$/.test(location.protocol) && !!document.querySelector('link[rel="manifest"]') && window.top === window;
+    const pronto = () => !!evento && !app() && !fatto;
+    const ua = navigator.userAgent;
+    const consiglio = () => {
+      if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return ui("instIos");
+      if (/Firefox\//.test(ua)) return ui("instFf");
+      if (/Edg\//.test(ua)) return ui("instEdge");
+      if (/Chrome\//.test(ua) && !/OPR\/|SamsungBrowser/.test(ua)) return ui("instChrome");
+      if (/Safari\//.test(ua) && /Macintosh/.test(ua)) return ui("instMac");
+      return ui("instAltro");
+    };
+    const html = () => app() ? `<p>${ui("instGia")}</p>`
+      : fatto ? `<p>${ui("instFatto")}</p>`
+      : `${evento ? `<button type="button" class="ao-instb"><span aria-hidden="true">⬇</span> ${ui("inst")}</button>` : ""}<p>${ui("instS")}</p>${evento ? "" : `<small>${consiglio()}</small>`}`;
+    // condividere il sito: sempre l'indirizzo pubblico della home, mai la pagina in cui si è
+    const SITO = "https://aloneorso.github.io/";
+    const condividi = () => `<legend>${ui("cond")}</legend><div class="ao-cond">${navigator.share ? `<button type="button" data-ao="sh">↗ ${ui("condBtn")}</button>` : ""}<a data-ao="ml" href="mailto:?subject=${encodeURIComponent(ui("mailOgg"))}&amp;body=${encodeURIComponent(ui("mailTesto") + "\n" + SITO)}">✉ ${ui("mail")}</a><button type="button" data-ao="cp">🔗 ${ui("copia")}</button></div><small>${ui("condS")}</small>`;
+    const collegaCond = f => {
+      f.querySelector('[data-ao="sh"]')?.addEventListener("click", () => navigator.share({ title: ui("mailOgg"), text: ui("mailTesto"), url: SITO }).catch(() => {}));
+      const cp = f.querySelector('[data-ao="cp"]');
+      cp?.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(SITO); } catch { const t = document.createElement("textarea"); t.value = SITO; document.body.append(t); t.select(); try { document.execCommand("copy"); } catch {} t.remove(); }
+        cp.textContent = "✓ " + ui("copiato"); setTimeout(() => { if (cp.isConnected) cp.textContent = "🔗 " + ui("copia"); }, 2000);
+      });
+    };
+    const ridisegna = () => {
+      if (insBtn) insBtn.hidden = !pronto();
+      if (pan) { const f = pan.querySelector(".ao-inst"); if (f) { f.innerHTML = `<legend>${ui("app")}</legend>${html()}`; f.querySelector(".ao-instb")?.addEventListener("click", installa); } }
+    };
+    async function installa() {
+      if (!evento) return;
+      const e = evento; evento = null;
+      try { e.prompt(); const r = await e.userChoice; if (r && r.outcome === "accepted") fatto = true; else evento = null; } catch {}
+      ridisegna();
+    }
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); evento = e; ridisegna(); });
+    addEventListener("appinstalled", () => { fatto = true; evento = null; ridisegna(); });
+    return { si, pronto, html, installa, condividi, collegaCond };
+  })();
+
   function etichetta() {
-    btn.textContent = `⚙ ${LINGUE[imp.lingua].bandiera} °${imp.t}${imp.s === "i" ? " oz" : ""}`;
+    etichettaIns();
+    // costruita con nodi, non con innerHTML: i valori vengono dal localStorage
+    const img = document.createElement("img");
+    img.className = "ao-flag"; img.alt = ""; img.width = 24; img.height = 16;
+    img.src = (LINGUE[imp.lingua] || LINGUE.it).bandiera;
+    btn.replaceChildren("⚙ ", img, ` °${imp.t === "F" ? "F" : "C"}${imp.s === "i" ? " oz" : ""}`);
     btn.title = `${ui("imp")}: ${LINGUE[imp.lingua].nome}, ${ui(imp.s === "i" ? "ing" : "met")}, °${imp.t}, ${ui("fmt")[imp.d]}`;
     btn.setAttribute("aria-label", ui("btnAria"));
   }
@@ -414,7 +519,7 @@
     pan.setAttribute("aria-label", ui("imp"));
     pan.innerHTML = `<button type="button" class="ao-x" aria-label="${ui("chiudi")}">×</button><h2>${ui("imp")}</h2>
 <fieldset class="ao-lin"><legend>${ui("lingua")}</legend>
-${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio" name="ao-g" value="${k}"> <span class="ao-flag" aria-hidden="true">${v.bandiera}</span> ${v.nome}</label>`).join("\n")}
+${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio" name="ao-g" value="${k}"> ${bandiera(k)} ${v.nome}</label>`).join("\n")}
 <small>${ui("linguaS")}</small></fieldset>
 <fieldset><legend>${ui("sis")}</legend>
 <label><input type="radio" name="ao-s" value="m"> ${ui("met")} <small>${ui("metS")}</small></label>
@@ -430,6 +535,7 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
 <fieldset><legend>${ui("luogo")}</legend>
 <label><input type="checkbox" name="ao-l"> ${ui("luogoL")}</label>
 <small>${ui("luogoS")}</small></fieldset>
+${INST.si() ? `<fieldset class="ao-inst"><legend>${ui("app")}</legend>${INST.html()}</fieldset><fieldset class="ao-condf">${INST.condividi()}</fieldset>` : ""}
 <small>${ui("nota")}</small>`;
     pan.querySelector(`[name=ao-g][value=${imp.lingua}]`).checked = true;
     pan.querySelector(`[name=ao-s][value=${imp.s}]`).checked = true;
@@ -438,6 +544,8 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
     pan.querySelector("[name=ao-l]").checked = imp.l;
     if (!("geolocation" in navigator)) pan.querySelector("[name=ao-l]").closest("fieldset").hidden = true;
     pan.querySelector(".ao-x").addEventListener("click", () => { apriPan(false); btn.focus(); });
+    pan.querySelector(".ao-instb")?.addEventListener("click", INST.installa);
+    const cf = pan.querySelector(".ao-condf"); if (cf) INST.collegaCond(cf);
     if (sc) pan.querySelector("[name=ao-g]:checked").focus({ preventScroll: true });
   }
   let apriPan = () => {};
@@ -453,6 +561,13 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
     const nav = document.querySelector(".nav .in, nav .in, .nav");
     if (nav) nav.append(btn); else { btn.classList.add("ao-float"); document.body.append(btn); }
     etichetta();
+    if (INST.si()) {
+      insBtn = document.createElement("button");
+      insBtn.type = "button"; insBtn.className = "ao-btn ao-ins"; insBtn.setAttribute("data-no-unita", "");
+      insBtn.hidden = !INST.pronto(); insBtn.addEventListener("click", INST.installa);
+      etichettaIns();
+      if (nav) btn.before(insBtn); else { insBtn.classList.add("ao-float"); document.body.append(insBtn); }
+    }
     pan = document.createElement("div");
     pan.className = "ao-pan"; pan.hidden = true; pan.setAttribute("role", "dialog");
     pan.setAttribute("data-no-unita", "");
@@ -495,7 +610,7 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
     addEventListener("scroll", () => { if (!pan.hidden) posiziona(); }, { passive: true });
     btn.addEventListener("click", () => apri(pan.hidden));
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !pan.hidden) { apri(false); btn.focus(); } });
-    document.addEventListener("click", e => { if (!pan.hidden && !pan.contains(e.target) && e.target !== btn) apri(false); });
+    document.addEventListener("click", e => { if (!pan.hidden && !pan.contains(e.target) && !btn.contains(e.target)) apri(false); });
   }
 
   /* ---------- orologio sotto il logo ---------- */
