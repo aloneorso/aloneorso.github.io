@@ -413,7 +413,10 @@ function prepara() {
   if (!motorePronto()) { if (++tentativi < 40) return setTimeout(prepara, 250); $("ldSt").textContent = "Il calcolatore del Laboratorio non si è caricato: il gioco ha bisogno della pagina Laboratorio del sito. Ricarica la pagina con la connessione attiva."; return; }
   /* nomi delle farine dal calcolatore: solo i tipi generici */
   const og = D.querySelector("#lbIfar select[data-k=t] optgroup");
-  [...og.querySelectorAll("option")].filter(o => o.value != "mia").forEach(o => { const t = o.text.replace(/\s*\(.*\)$/, "") + (farW(o.value) ? ` (W ${farW(o.value)})` : ""); FN[o.value] = t; $("gFar").add(new Option(t, o.value)); });
+  // prepara() può girare più volte (pagina già carica e poi evento load del motore): la tendina si rifà da zero, senza doppioni
+  const gf = $("gFar"), prima = gf.value; gf.length = 0;
+  [...og.querySelectorAll("option")].filter(o => o.value != "mia").forEach(o => { const t = o.text.replace(/\s*\(.*\)$/, "") + (farW(o.value) ? ` (W ${farW(o.value)})` : ""); FN[o.value] = t; gf.add(new Option(t, o.value)); });
+  if (prima && [...gf.options].some(o => o.value == prima)) gf.value = prima;
   /* dosi giuste di ogni scenario, dal calcolatore */
   for (const R of RIC) {
     const r = giudica(base(Object.assign(R, {Yg: undefined})));
