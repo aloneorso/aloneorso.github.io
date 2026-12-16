@@ -95,6 +95,8 @@ aoLinguaAggiungi("en", {
     [/^Modificata il (.+)$/, "Edited on $1"],
     [/^Ultima copia scaricata il (.+)\.$/, "Last copy downloaded on $1."],
     [/^Dall'ultima copia \((.+)\) hai (\d+) ricett[ae] nuov[ae] o modificat[ae]\.$/, (m, d, n) => `Since the last copy (${d}) you have ${n} new or edited recipe${n === "1" ? "" : "s"}.`],
+    // promemoria della copia: frase sul numero di ricette + frase fissa, tradotte una per una
+    [/^(?:Dall'ultima copia|Hai \d+ ricett).+?\. Le ricette sono salvate solo .+$/, s => s.split(/(?<=\.) (?=Le ricette sono salvate)/).map(f => window.aoUnita ? aoUnita.tr(f) : f).join(" ")],
     [/^Hai (\d+) ricette e non ne hai ancora una copia\.$/, "You have $1 recipes and no copy of them yet."],
     [/^Hai (\d+) ricetta e non ne hai ancora una copia\.$/, "You have $1 recipe and no copy of it yet."],
     [/^Importate (\d+) ricette: (\d+) nuove(.*)$/, (m, n, a, r) => `Imported ${n} recipes: ${a} new` + r.replace(/(\d+) aggiornate/, "$1 updated")],
