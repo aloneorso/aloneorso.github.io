@@ -482,8 +482,8 @@
 
   /* ---------- installare il sito come app (Windows, Android, Mac, iPhone) ----------
      Chrome e Edge mandano "beforeinstallprompt" quando il sito si può installare: allora compare il pulsante
-     "Installa l'app" nella barra e nel riquadro ⚙. Dove l'evento non c'è (Safari, Firefox, app già installata)
-     il riquadro ⚙ spiega come fare a mano. Nella versione offline in un file solo (niente manifest) non compare nulla. */
+     "Installa l'app" nella barra. Dal 16 dic 2026 il riquadro ⚙ non ha più la parte "App" (richiesta dell'utente):
+     dove l'evento non c'è (Safari, Firefox, app già installata) non compare nulla. */
   const INST = (() => {
     let evento = null, fatto = false;
     const app = () => matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)").matches || navigator.standalone === true;
@@ -531,7 +531,6 @@
     const sc = pan && !pan.hidden;
     pan.setAttribute("aria-label", ui("imp"));
     pan.innerHTML = `<button type="button" class="ao-x" aria-label="${ui("chiudi")}">×</button><h2>${ui("imp")}</h2>
-${INST.si() ? `<fieldset class="ao-inst"><legend>${ui("app")}</legend>${INST.html()}</fieldset>` : ""}
 <fieldset class="ao-lin"><legend>${ui("lingua")}</legend>
 ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio" name="ao-g" value="${k}"> ${bandiera(k)} ${v.nome}</label>`).join("\n")}
 <small>${ui("linguaS")}</small></fieldset>
