@@ -1034,6 +1034,7 @@ aoLinguaAggiungi("en", {
       "Le bolle le fanno i batteri dei primi giorni (come Leuconostoc), non il lievito. Producono acido e così si eliminano da soli.": "The bubbles are made by the early-days bacteria (such as Leuconostoc), not by yeast. They produce acid and so eliminate themselves.",
       "formaggio, latte acido": "cheese, sour milk",
       "Lieviti selvatici e batteri lattici adatti all'acidità prendono il sopravvento: cresce di più a ogni rinfresco, ma non ancora in modo regolare.": "Wild yeasts and acid-tolerant lactic acid bacteria take over: it grows more at every feeding, but not yet regularly.",
+      "I microbi giusti sono ancora pochissimi: si va avanti a rinfreschi.": "The right microbes are still very few: keep going with the feedings.",
       "I batteri lattici si moltiplicano: il pH scende e il profumo diventa acidulo.": "The lactic acid bacteria multiply: the pH drops and the smell turns tangy.",
       "L'acidità sale e i batteri del falso avvio spariscono: sembra fermo e può profumare di aceto. I lieviti selvatici sono ancora pochi. Non mollare.": "Acidity rises and the false-start bacteria disappear: it seems still and may smell of vinegar. The wild yeasts are still few. Don't give up.",
       "I lieviti selvatici si svegliano: d'ora in poi le bolle le fanno soprattutto loro.": "The wild yeasts wake up: from now on they make most of the bubbles.",

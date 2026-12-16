@@ -78,7 +78,7 @@ html = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 {HEAD_PWA}
-<title>Gusto e tridimensionalità · alone.orso</title>
+<title>Gusto 3D · Gusto e tridimensionalità · alone.orso</title>
 <meta name="description" content="La teoria del gusto in tre dimensioni di alone.orso: cenni storici e un cubo interattivo dove l'umami è un alone che persiste nel tempo.">
 <style>:root{{box-sizing:border-box}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 {fonts}
