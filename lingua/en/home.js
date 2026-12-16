@@ -6,7 +6,7 @@ const ASSI = { salato: "salty", insipido: "bland", dolce: "sweet", amaro: "bitte
 const assi = s => s.replace(/\b(salato|insipido|dolce|amaro|acido|rotondo|umami|centro)\b/g, w => ASSI[w]);
 aoLinguaAggiungi("en", {
   testi: {
-    "Gusto e tridimensionalità · alone.orso": "Taste and three-dimensionality · alone.orso",
+    "Gusto 3D · Gusto e tridimensionalità · alone.orso": "Gusto 3D · Taste and three-dimensionality · alone.orso",
     "Gusto e tridimensionalità": "Taste and three-dimensionality",
     "La teoria del gusto di alone.orso, la sua storia e il cubo da esplorare.": "alone.orso's theory of taste, its history and the cube to explore.",
     "Le pagine": "The pages",
