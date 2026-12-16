@@ -61,16 +61,7 @@
       btnAria: "Impostazioni: lingua, sistema di misura, gradi e formato delle date",
       mostra: "📍 mostra luogo", nonTrovato: "📍 luogo non trovato", nonPermessa: "📍 posizione non permessa", nonDisp: "📍 posizione non disponibile",
       fmt: { gma: "gg/mm/aaaa", mga: "mm/gg/aaaa", agm: "aaaa-mm-gg" },
-      app: "App", inst: "Installa l'app", instBreve: "App", instAria: "Installa il sito come app su questo dispositivo",
-      instS: "Si apre in una finestra sua, con l'icona nel menu Start o nella schermata Home, e funziona anche senza internet. Nessun programma da scaricare.",
-      instGia: "Stai usando l'app installata. Funziona anche senza internet.",
-      instFatto: "App installata. Su Windows la trovi nel menu Start (e puoi aggiungerla alla barra delle applicazioni).",
-      instIos: "Su iPhone e iPad: tocca Condividi (il quadrato con la freccia) e poi «Aggiungi alla schermata Home».",
-      instMac: "Su Safari per Mac: menu File → «Aggiungi al Dock».",
-      instFf: "Firefox non installa i siti come app su tutti i sistemi: apri questo sito con Microsoft Edge o Google Chrome e usa il pulsante qui sopra.",
-      instEdge: "In Microsoft Edge: menu ··· → App → «Installa questo sito come app» (oppure l'icona ⊕ nella barra degli indirizzi). Se c'è già, la trovi nel menu Start.",
-      instChrome: "In Google Chrome: l'icona di installazione nella barra degli indirizzi, oppure menu ⋮ → «Trasmetti, salva e condividi» → «Installa pagina come app». Se c'è già, la trovi nel menu Start.",
-      instAltro: "Dal menu del browser scegli «Installa app» o «Aggiungi a schermata Home».",
+      inst: "Installa l'app", instBreve: "App", instAria: "Installa il sito come app su questo dispositivo",
       sez: "Sezioni", sezAria: "Sezioni della pagina: vai subito a una sezione, apri o chiudi tutto", apriTutto: "Apri tutto", chiudiTutto: "Chiudi tutto",
       sezApri: "Apri la sezione", sezChiudi: "Chiudi la sezione", sezS: "Tocca un titolo per andarci. Le sezioni chiuse restano chiuse anche la prossima volta.",
       su: "Torna in alto", suAria: "Torna all'inizio della pagina", szAtt: "strumento"
@@ -87,16 +78,7 @@
       btnAria: "Settings: language, measurement system, degrees and date format",
       mostra: "📍 show location", nonTrovato: "📍 location not found", nonPermessa: "📍 location not allowed", nonDisp: "📍 location unavailable",
       fmt: { gma: "dd/mm/yyyy", mga: "mm/dd/yyyy", agm: "yyyy-mm-dd" },
-      app: "App", inst: "Install the app", instBreve: "App", instAria: "Install the site as an app on this device",
-      instS: "It opens in its own window, with an icon in the Start menu or on the Home screen, and works without internet too. No program to download.",
-      instGia: "You're using the installed app. It works without internet too.",
-      instFatto: "App installed. On Windows you'll find it in the Start menu (and you can pin it to the taskbar).",
-      instIos: "On iPhone and iPad: tap Share (the square with the arrow), then \u201cAdd to Home Screen\u201d.",
-      instMac: "In Safari on Mac: File menu → \u201cAdd to Dock\u201d.",
-      instFf: "Firefox can't install sites as apps on every system: open this site in Microsoft Edge or Google Chrome and use the button above.",
-      instEdge: "In Microsoft Edge: ··· menu → Apps → \u201cInstall this site as an app\u201d (or the ⊕ icon in the address bar). If it's already installed, you'll find it in the Start menu.",
-      instChrome: "In Google Chrome: the install icon in the address bar, or ⋮ menu → \u201cCast, save and share\u201d → \u201cInstall page as app\u201d. If it's already installed, you'll find it in the Start menu.",
-      instAltro: "From the browser menu choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.",
+      inst: "Install the app", instBreve: "App", instAria: "Install the site as an app on this device",
       sez: "Sections", sezAria: "Page sections: jump straight to a section, open or close them all", apriTutto: "Open all", chiudiTutto: "Close all",
       sezApri: "Open the section", sezChiudi: "Close the section", sezS: "Tap a title to go there. Closed sections stay closed next time too.",
       su: "Back to top", suAria: "Back to the top of the page", szAtt: "tool"
@@ -438,9 +420,6 @@
 .ao-btn.ao-float.ao-ins{right:auto;left:10px}
 @media (max-width:560px){.ao-ins .ao-l{display:none}}
 @media (min-width:561px){.ao-ins .ao-s{display:none}}
-.ao-pan .ao-instb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:#39ff88;color:#0b0f14;font-weight:600;margin:2px 0 6px}
-.ao-pan .ao-instb:focus-visible{outline:3px solid #f1f4f7;outline-offset:2px}
-.ao-pan .ao-inst p{margin:0 0 6px;font-size:14px}
 .ao-sz-x{display:none!important}
 .ao-sz-t{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;width:34px;height:34px;margin-left:8px;vertical-align:middle;border-radius:50%;border:2px solid currentColor;font:700 16px/1 system-ui,sans-serif;opacity:.75;transition:transform .2s}
 .ao-sz-t:hover{opacity:1}.ao-sz-t:focus-visible{outline:3px solid #39ff88;outline-offset:2px}
@@ -477,33 +456,20 @@
   function etichettaIns() {
     if (!insBtn) return;
     insBtn.innerHTML = `<span aria-hidden="true">⬇</span> <span class="ao-l">${ui("inst")}</span><span class="ao-s">${ui("instBreve")}</span>`;
-    insBtn.title = ui("instS"); insBtn.setAttribute("aria-label", ui("instAria"));
+    insBtn.title = ui("instAria"); insBtn.setAttribute("aria-label", ui("instAria"));
   }
 
   /* ---------- installare il sito come app (Windows, Android, Mac, iPhone) ----------
      Chrome e Edge mandano "beforeinstallprompt" quando il sito si può installare: allora compare il pulsante
-     "Installa l'app" nella barra e nel riquadro ⚙. Dove l'evento non c'è (Safari, Firefox, app già installata)
-     il riquadro ⚙ spiega come fare a mano. Nella versione offline in un file solo (niente manifest) non compare nulla. */
+     "Installa l'app" nella barra. Dove l'evento non c'è (Safari, Firefox, app già installata) non compare nulla,
+     e il riquadro ⚙ non parla di installazione (scelta dell'utente). Nella versione offline (niente manifest) neppure. */
   const INST = (() => {
     let evento = null, fatto = false;
     const app = () => matchMedia("(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)").matches || navigator.standalone === true;
     const si = () => /^https?:$/.test(location.protocol) && !!document.querySelector('link[rel="manifest"]') && window.top === window;
     const pronto = () => !!evento && !app() && !fatto;
-    const ua = navigator.userAgent;
-    const consiglio = () => {
-      if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return ui("instIos");
-      if (/Firefox\//.test(ua)) return ui("instFf");
-      if (/Edg\//.test(ua)) return ui("instEdge");
-      if (/Chrome\//.test(ua) && !/OPR\/|SamsungBrowser/.test(ua)) return ui("instChrome");
-      if (/Safari\//.test(ua) && /Macintosh/.test(ua)) return ui("instMac");
-      return ui("instAltro");
-    };
-    const html = () => app() ? `<p>${ui("instGia")}</p>`
-      : fatto ? `<p>${ui("instFatto")}</p>`
-      : `${evento ? `<button type="button" class="ao-instb"><span aria-hidden="true">⬇</span> ${ui("inst")}</button>` : ""}<p>${ui("instS")}</p>${evento ? "" : `<small>${consiglio()}</small>`}`;
     const ridisegna = () => {
       if (insBtn) insBtn.hidden = !pronto();
-      if (pan) { const f = pan.querySelector(".ao-inst"); if (f) { f.innerHTML = `<legend>${ui("app")}</legend>${html()}`; f.querySelector(".ao-instb")?.addEventListener("click", installa); } }
     };
     async function installa() {
       if (!evento) return;
@@ -513,7 +479,7 @@
     }
     addEventListener("beforeinstallprompt", e => { e.preventDefault(); evento = e; ridisegna(); });
     addEventListener("appinstalled", () => { fatto = true; evento = null; ridisegna(); });
-    return { si, pronto, html, installa };
+    return { si, pronto, installa };
   })();
 
   function etichetta() {
@@ -531,7 +497,6 @@
     const sc = pan && !pan.hidden;
     pan.setAttribute("aria-label", ui("imp"));
     pan.innerHTML = `<button type="button" class="ao-x" aria-label="${ui("chiudi")}">×</button><h2>${ui("imp")}</h2>
-${INST.si() ? `<fieldset class="ao-inst"><legend>${ui("app")}</legend>${INST.html()}</fieldset>` : ""}
 <fieldset class="ao-lin"><legend>${ui("lingua")}</legend>
 ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio" name="ao-g" value="${k}"> ${bandiera(k)} ${v.nome}</label>`).join("\n")}
 <small>${ui("linguaS")}</small></fieldset>
@@ -557,7 +522,6 @@ ${Object.entries(LINGUE).map(([k, v]) => `<label lang="${k}"><input type="radio"
     pan.querySelector("[name=ao-l]").checked = imp.l;
     if (!("geolocation" in navigator)) pan.querySelector("[name=ao-l]").closest("fieldset").hidden = true;
     pan.querySelector(".ao-x").addEventListener("click", () => { apriPan(false); btn.focus(); });
-    pan.querySelector(".ao-instb")?.addEventListener("click", INST.installa);
     if (sc) pan.querySelector("[name=ao-g]:checked").focus({ preventScroll: true });
   }
   let apriPan = () => {};
